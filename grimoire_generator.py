@@ -42,6 +42,8 @@ def fmt(text):
             return f'<span title="{t}" class="{cls}"></span>'
         return m.group(0)
     s = re.sub(r'\[([a-z_0-9]+)\]', rep, s)
+    # 카드 언급 표기 통일: ‘이름’(기호 번호) → ‘이름(기호 번호)’ (챕터 1과 같은 형태, 카드 링크 연결용)
+    s = re.sub(r'’\s*\((<span title="[^"]*" class="(?:sym2|symbol)-[a-z0-9]+"></span>\s*\d+(?:\s*,\s*(?:<span title="[^"]*" class="(?:sym2|symbol)-[a-z0-9]+"></span>\s*)?\d+)*)\)', r'(\1)’', s)
     if 'slot-icon' in s:   # 슬롯 기호 표: 항목마다 칸을 나눠 2열 격자로 표시(.slot-grid)
         items = re.split(r'\s*(?=<span title="[^"]*" class="slot-icon)', s.replace('\n', ' ').strip())
         s = '<span class="slot-grid">' + ''.join(f'<span class="slot-item">{it.strip()}</span>' for it in items if it.strip()) + '</span>'
