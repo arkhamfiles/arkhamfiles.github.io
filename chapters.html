@@ -322,6 +322,25 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   transition:background .15s,transform .1s;}
 .quicknav a small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;margin-top:.15rem;line-height:1.4;}
 .quicknav a:hover{background:var(--surface2);transform:translateY(-1px);}
+/* ---- 카드 이름 링크 + ArkhamDB 카드 팝업(PC 마우스 오버) ---- */
+a.card-link{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#9a8a70;text-underline-offset:2px;}
+a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
+#card-pop{position:fixed;z-index:90;width:24rem;max-width:calc(100vw - 1.5rem);background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);padding:.8rem .95rem;
+  font-size:.86rem;line-height:1.55;pointer-events:none;display:none;}
+#card-pop.show{display:block;}
+#card-pop .cp-head{display:flex;gap:.7rem;align-items:flex-start;}
+#card-pop .cp-head>div{flex:1 1 auto;min-width:0;}
+#card-pop .cp-img{flex:none;width:4.6rem;border-radius:3px;box-shadow:var(--shadow);}
+#card-pop .cp-name{font-size:1.05rem;font-weight:700;color:var(--crim);line-height:1.3;}
+#card-pop .cp-sub{color:var(--muted);font-size:.8rem;margin-top:.1rem;}
+#card-pop .cp-meta{margin-top:.3rem;font-size:.8rem;}
+#card-pop .cp-traits{font-style:italic;font-weight:700;font-size:.8rem;color:#4a3f33;}
+#card-pop .cp-text{margin-top:.5rem;padding-left:.6rem;border-left:3px solid var(--crim2);}
+#card-pop .cp-back{margin-top:.6rem;padding-top:.5rem;border-top:1px solid var(--line);}
+#card-pop .cp-flavor{margin-top:.45rem;font-style:italic;color:var(--muted);font-size:.8rem;}
+#card-pop .cp-foot{margin-top:.5rem;font-size:.74rem;color:#9a8a70;}
+#card-pop .cp-msg{color:var(--muted);}
 /* ---- 넓은 화면(1600px 이상): 글자·간격 12% 확대로 좌우 여백 채움, 머리글 메뉴를 본문 폭에 맞춰 정렬 ---- */
 @media(min-width:1600px){
   html,body{font-size:18px;}
@@ -10445,7 +10464,8 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
     var rx=new RegExp(esc(q),'gi'), ql=q.toLowerCase();
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null), nodes=[], n;
     while((n=w.nextNode())){
-      if(n.parentElement.closest('script,style,a,.block-title,.subsec-title')) continue;
+      var pa=n.parentElement.closest('a'); if(pa&&!pa.classList.contains('card-link')) continue;
+      if(n.parentElement.closest('script,style,.block-title,.subsec-title')) continue;
       if(n.parentElement.closest('.rules-block.hide')) continue;
       if(n.nodeValue.toLowerCase().indexOf(ql)>=0) nodes.push(n);
     }
@@ -10649,6 +10669,122 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   search.addEventListener('keydown',function(e){ if(e.key==='Enter'&&narrowMQ.matches){ search.blur(); closeToc(); window.scrollTo({top:0}); } });
   search.addEventListener('input',setTocBarCur);
   (narrowMQ.addEventListener?narrowMQ.addEventListener('change',closeToc):narrowMQ.addListener(closeToc));
+
+  /* ---------- 카드 이름 → ArkhamDB 링크 + PC 마우스 오버 팝업 ----------
+     본문의 ‘카드 이름(제품 기호 번호)’ 표기를 카드 코드로 바꿔 ko.arkhamdb.com 카드 페이지에 연결.
+     카드 코드 = 제품군 접두 2자리 + 카드 번호 3자리. 팝업 내용은 ArkhamDB 공개 API에서 받아옴. */
+  (function(){
+    var PFX={core:'01',tdl:'02',tpc:'03',tfa:'04',tcu:'05',tde:'06',tic:'07',eoep:'08',eoec:'08',tskp:'09',tskc:'09',
+      fhvp:'10',fhvc:'10',tdcp:'11',tdcc:'11',rtdl:'51',rtpc:'52',rtfa:'53',rtcu:'54',par:'90'};
+    var NAME_STOP=/[‘“'"「『,.:;·\n]/;
+    function codeOf(sp){
+      var m=(sp.className||'').match(/(?:^|\s)symbol-([a-z]+)/); if(!m||!PFX[m[1]]) return null;
+      var nx=sp.nextSibling; if(!nx||nx.nodeType!==3) return null;
+      var mm=nx.data.match(/^\s*(\d{1,3})(?!\d)/); if(!mm) return null;
+      return {code:PFX[m[1]]+('00'+mm[1]).slice(-3), after:nx, endIdx:mm[0].length};
+    }
+    function linkify(root){
+      root.querySelectorAll('span[class*="symbol-"]').forEach(function(sp){
+        if(sp.closest('a,.block-title,.subsec-title,.toc-panel')) return;
+        var c=codeOf(sp); if(!c) return;
+        var a=document.createElement('a');
+        a.className='card-link'; a.href='https://ko.arkhamdb.com/card/'+c.code;
+        a.target='_blank'; a.rel='noopener'; a.dataset.code=c.code;
+        var r=document.createRange(), pv=sp.previousSibling, end=c.endIdx;
+        // 번호 뒤의 닫는 괄호까지 포함
+        if(c.after.data.charAt(end)===')') end++;
+        r.setEnd(c.after,end);
+        if(pv&&pv.nodeType===3&&/\s?\($/.test(pv.data)){
+          var t=pv.data.replace(/\s?\($/,''), i=t.length;
+          // 이름 안의 괄호 묶음(예: 순찰 경찰 (레벨 2))은 포함하고, 짝 없는 여는 괄호에서 멈춤
+          for(var depth=0;i>0;i--){
+            var ch=t.charAt(i-1);
+            if(ch===')') depth++;
+            else if(ch==='('){ if(depth) depth--; else break; }
+            else if(!depth&&NAME_STOP.test(ch)) break;
+          }
+          while(i<t.length&&/\s/.test(t.charAt(i))) i++;
+          if(t.length-i>28) i=t.length;            // 너무 길면 이름이 아닌 문장으로 보고 기호만 연결
+          r.setStart(pv,i);
+        } else {
+          // 이름이 <i>…</i> 등 요소이고 바로 뒤가 " (" 인 경우 요소까지 포함
+          var pp=pv&&pv.previousSibling;
+          if(pv&&pv.nodeType===3&&/^\s?\($/.test(pv.data)&&pp&&pp.nodeType===1&&/^(I|EM)$/.test(pp.tagName)) r.setStartBefore(pp);
+          else r.setStartBefore(sp);
+        }
+        try{ r.surroundContents(a); }catch(e){}
+      });
+    }
+    document.querySelectorAll('.content-panel').forEach(linkify);
+
+    if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;   // 팝업은 마우스 쓰는 PC에서만
+    var pop=document.createElement('div'); pop.id='card-pop'; pop.setAttribute('role','tooltip');
+    document.body.appendChild(pop);
+    var cache={}, cur=null, timer=null, lastXY=[0,0];
+    var ICONS={action:1,reaction:1,free:1,fast:'free',elder_sign:1,skull:1,cultist:1,tablet:1,elder_thing:1,auto_fail:1,
+      willpower:1,intellect:1,combat:1,agility:1,wild:1,guardian:1,seeker:1,rogue:1,mystic:1,survivor:1,
+      per_investigator:1,bless:1,curse:1,frost:1,unique:1};
+    function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function fmt(t){
+      if(!t) return '';
+      var h=esc(t)
+        .replace(/&lt;(\/?)(b|i|em|strong|u|cite)&gt;/g,'<$1$2>')
+        .replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>')
+        .replace(/\[([a-z_]+)\]/g,function(m,k){var v=ICONS[k]; if(!v) return m; return '<span class="icon-'+(v===1?k:v)+'"></span>';})
+        .replace(/\n/g,'<br>');
+      return h;
+    }
+    function load(code){
+      if(!cache[code]) cache[code]=fetch('https://ko.arkhamdb.com/api/public/card/'+code+'.json')
+        .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+        .catch(function(e){ delete cache[code]; throw e; });
+      return cache[code];
+    }
+    function render(c){
+      var h='<div class="cp-head"><div><div class="cp-name">'+(c.is_unique?'<span class="icon-unique"></span> ':'')+esc(c.name)+'</div>';
+      if(c.subname) h+='<div class="cp-sub">'+esc(c.subname)+'</div>';
+      var meta=[c.faction_name,c.type_name].filter(Boolean).join(' · ');
+      if(c.xp) meta+=' · 레벨 '+c.xp;
+      if(c.cost!=null&&c.cost!=='') meta+=' · 비용 '+(c.cost<0?'X':c.cost);
+      h+='<div class="cp-meta">'+esc(meta)+'</div>';
+      if(c.traits) h+='<div class="cp-traits">'+esc(c.traits)+'</div>';
+      h+='</div>';
+      if(c.imagesrc) h+='<img class="cp-img" alt="" src="https://arkhamdb.com'+esc(c.imagesrc)+'">';
+      h+='</div>';
+      if(c.type_code==='investigator') h+='<div class="cp-meta">의지 '+c.skill_willpower+' · 지식 '+c.skill_intellect+' · 힘 '+c.skill_combat+' · 민첩 '+c.skill_agility+' · 체력 '+c.health+' · 정신력 '+c.sanity+'</div>';
+      if(c.text) h+='<div class="cp-text">'+fmt(c.text)+'</div>';
+      if(c.flavor) h+='<div class="cp-flavor">'+fmt(c.flavor)+'</div>';
+      if(c.back_text) h+='<div class="cp-back">'+fmt(c.back_text)+'</div>';
+      h+='<div class="cp-foot">'+esc(c.pack_name||'')+(c.position?' #'+c.position:'')+' · ArkhamDB</div>';
+      return h;
+    }
+    function place(){
+      var x=lastXY[0]+16, y=lastXY[1]+18, w=pop.offsetWidth, hh=pop.offsetHeight;
+      if(x+w>innerWidth-8) x=Math.max(8,lastXY[0]-w-16);
+      if(y+hh>innerHeight-8) y=Math.max(8,innerHeight-hh-8);
+      pop.style.left=x+'px'; pop.style.top=y+'px';
+    }
+    function show(a){
+      var code=a.dataset.code; cur=a;
+      pop.innerHTML='<div class="cp-msg">카드 정보를 불러오는 중…</div>'; pop.classList.add('show'); place();
+      load(code).then(function(c){ if(cur!==a) return; pop.innerHTML=render(c); place();
+        var im=pop.querySelector('img'); if(im) im.addEventListener('load',place); })
+      .catch(function(){ if(cur!==a) return; pop.innerHTML='<div class="cp-msg">카드 정보를 불러오지 못했습니다. 클릭하면 ArkhamDB에서 볼 수 있습니다.</div>'; place(); });
+    }
+    function hide(){ cur=null; clearTimeout(timer); pop.classList.remove('show'); }
+    document.addEventListener('mouseover',function(e){
+      var a=e.target.closest&&e.target.closest('a.card-link'); if(!a||a===cur) return;
+      clearTimeout(timer); lastXY=[e.clientX,e.clientY];
+      timer=setTimeout(function(){show(a);},180);
+    });
+    document.addEventListener('mousemove',function(e){ if(!cur&&!timer) return; lastXY=[e.clientX,e.clientY]; if(cur) place(); },{passive:true});
+    document.addEventListener('mouseout',function(e){
+      var a=e.target.closest&&e.target.closest('a.card-link'); if(!a) return;
+      if(e.relatedTarget&&a.contains(e.relatedTarget)) return;
+      hide(); timer=null;
+    });
+    window.addEventListener('scroll',hide,{passive:true});
+  })();
 
   /* ---------- init ---------- */
   var params=new URL(location).searchParams;
