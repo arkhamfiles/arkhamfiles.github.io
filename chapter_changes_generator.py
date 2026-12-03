@@ -12,8 +12,18 @@ TOC_TAG = '<div class="toc-panel toc" data-sub="changes" data-ch="c2">'
 CONTENT_BEFORE = '<div class="content-panel grimoire-list" data-sub="faq" data-ch="c2">'
 TOC_BEFORE = '<div class="toc-panel toc" data-sub="faq" data-ch="c2">'
 
+def smart_quotes(t):
+    """곧은 따옴표를 둥근 따옴표로: 앞이 줄 시작·공백·여는 괄호면 여는 따옴표, 아니면 닫는 따옴표."""
+    def rep(m):
+        i = m.start(); q = m.group(0)
+        prev = t[i-1] if i else ' '
+        opening = prev.isspace() or prev in '([{/·“‘—-'
+        if q == '"': return '“' if opening else '”'
+        return '‘' if opening else '’'
+    return re.sub(r'["\']', rep, t)
+
 def inline(t):
-    t = html.escape(t, quote=False)
+    t = html.escape(smart_quotes(t), quote=False)
     t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
     t = re.sub(r'`([^`]+)`', r'\1', t)
     # 검토용 대조표 번호·부록 표시 제거

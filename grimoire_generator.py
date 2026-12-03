@@ -31,9 +31,19 @@ ICON = {
 }
 DROP_MARKERS = set()
 
+def smart_quotes(t):
+    """곧은 따옴표를 둥근 따옴표로: 앞이 줄 시작·공백·여는 괄호면 여는 따옴표, 아니면 닫는 따옴표."""
+    def rep(m):
+        i = m.start(); q = m.group(0)
+        prev = t[i-1] if i else ' '
+        opening = prev.isspace() or prev in '([{/·“‘—-'
+        if q == '"': return '“' if opening else '”'
+        return '‘' if opening else '’'
+    return re.sub(r'["\']', rep, t)
+
 def fmt(text):
     if text is None: return ''
-    s = html.escape(str(text).strip(), quote=False)
+    s = html.escape(smart_quotes(str(text).strip()), quote=False)
     def rep(m):
         k = m.group(1)
         if k in DROP_MARKERS: return ''
