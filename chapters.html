@@ -320,9 +320,57 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   transition:background .15s,transform .1s;}
 .quicknav a small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;margin-top:.15rem;line-height:1.4;}
 .quicknav a:hover{background:var(--surface2);transform:translateY(-1px);}
+/* ---- 모바일·태블릿(60rem 미만): 목차는 접이식 서랍, 머리글은 압축 ----
+   목차가 본문 위를 수천 px 차지하고 고정 머리글이 화면 1/3을 가리던 문제 해결 */
+.toc-bar,.toc-backdrop,.toc-close{display:none;}
+@media(max-width:59.99rem){
+  .topwrap{position:static;}
+  .appbar{padding:.5rem .9rem;gap:.5rem;flex-wrap:nowrap;}
+  .appbar .brand{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .appbar .hdr-toggle{font-size:.72rem;padding:.25rem .5rem;white-space:nowrap;flex:none;}
+  .tabs{padding:.4rem .9rem 0;}
+  .tab{font-size:.9rem;padding:.45rem .95rem;}
+  .subtabs{flex-wrap:nowrap;overflow-x:auto;padding:.45rem .9rem;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .subtabs::-webkit-scrollbar{display:none;}
+  .subtab{flex:none;white-space:nowrap;}
+  .container{padding:0 .9rem 4rem;}
+  /* 화면 위에 붙는 얇은 목차 막대 */
+  .toc-bar{display:flex;align-items:center;gap:.6rem;position:sticky;top:0;z-index:45;
+    margin:0 -.9rem .9rem;padding:.5rem .9rem;width:calc(100% + 1.8rem);
+    appearance:none;border:none;border-bottom:1px solid var(--line);background:var(--sidebar);
+    box-shadow:var(--shadow);font:inherit;text-align:left;cursor:pointer;color:var(--ink);}
+  .toc-bar .tb-label{flex:none;font-size:.85rem;font-weight:700;color:#fff;background:var(--crim);
+    border-radius:1rem;padding:.2rem .75rem;}
+  .toc-bar .tb-cur{flex:1 1 auto;min-width:0;font-size:.85rem;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .toc-bar .tb-caret{flex:none;color:var(--muted);font-size:.8rem;}
+  body.no-toc .toc-bar{display:none;}
+  /* 목차 본체: 왼쪽에서 열리는 서랍 */
+  .toc-container{position:fixed;top:0;left:0;bottom:0;z-index:80;width:min(22rem,88vw);margin:0;
+    border-radius:0 var(--rounded) var(--rounded) 0;border-left:none;
+    display:flex;flex-direction:column;transform:translateX(-105%);visibility:hidden;
+    transition:transform .22s ease,visibility .22s;box-shadow:var(--shadow-lg);}
+  body.toc-open .toc-container{transform:none;visibility:visible;}
+  .toc-title{position:relative;}
+  .toc-close{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);
+    appearance:none;border:none;background:transparent;color:var(--muted);font-size:1.1rem;
+    width:2.2rem;height:2.2rem;border-radius:50%;cursor:pointer;}
+  .toc-close:hover{background:var(--surface2);color:var(--crim);}
+  .toc-scroll{overscroll-behavior:contain;}
+  .toc .idx-item{padding-top:.35rem;padding-bottom:.35rem;}
+  .toc-backdrop{display:block;position:fixed;inset:0;z-index:75;background:rgb(20 10 10/.45);
+    opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s;}
+  body.toc-open .toc-backdrop{opacity:1;visibility:visible;}
+  body.toc-open{overflow:hidden;}
+  /* 머리글이 고정되지 않으므로 앵커 여백은 목차 막대 높이만큼 */
+  section.ch1-subsection,section.ch2-section,.rules-block,.subsec-title,
+  .block-body h4.fw-step,.content-panel[data-sub="starter"] .block-body h3[id]{scroll-margin-top:3.6rem;}
+  .rules-block{padding:.85rem .95rem;}
+  .util-iframe{height:calc(100dvh - 2rem);}
+}
 /* print */
 @media print{
-  .topwrap,.toc-container,#floatTop,.anchor-copy,.quicknav{display:none!important;}
+  .topwrap,.toc-container,.toc-bar,.toc-backdrop,#floatTop,.anchor-copy,.quicknav{display:none!important;}
   .container{display:block!important;max-width:none;padding:0;}
   body{background:#fff!important;}
   .rules-block{box-shadow:none;break-inside:avoid;}
@@ -10123,7 +10171,8 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   function activeContent(){return document.querySelector('.content-panel.active');}
 
   /* ---------- 거리와 무관하게 일정 시간(최대 0.45초) 안에 도착하는 스크롤 ---------- */
-  function anchorY(el){return el.getBoundingClientRect().top+window.scrollY-144;}
+  var narrowMQ=window.matchMedia('(max-width:59.99rem)');
+  function anchorY(el){return el.getBoundingClientRect().top+window.scrollY-(narrowMQ.matches?58:144);}
   function smoothTo(y){
     y=Math.max(0,y);
     var start=window.scrollY, dist=y-start;
@@ -10207,6 +10256,10 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
       tp=(ch==='c2'?'챕터 2':'챕터 1')+(sl?' '+sl:'')+' · '+tp;
     }
     document.title=tp;
+    if(typeof setTocBarCur==='function') setTimeout(setTocBarCur,0);
+    // 좁은 화면: 가로로 넘기는 하위 탭 줄에서 선택한 탭이 보이도록
+    var sa=document.querySelector('.subtab.active:not(.utilonly)');
+    if(sa&&sa.parentNode.scrollWidth>sa.parentNode.clientWidth) sa.parentNode.scrollLeft=sa.offsetLeft-sa.parentNode.clientWidth/2+sa.offsetWidth/2;
     setTimeout(function(){ if(typeof layoutFcLoops==='function') layoutFcLoops(); },0);
   }
 
@@ -10352,6 +10405,7 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
       var link=toc.querySelector('.idx-item[href="#'+cssEsc(en.target.id)+'"]');
       if(link){
         link.classList.add('active');
+        if(typeof setTocBarCur==='function') setTocBarCur();
         // keep the highlighted entry visible inside the sidebar scroll area
         var ts=document.getElementById('toc-scroll');
         if(ts){
@@ -10387,6 +10441,7 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
     });
   }
   function runSearch(){
+    if(typeof setTocBarCur==='function') setTimeout(setTocBarCur,0);
     var content=activeContent(), toc=activeToc();
     clearMarks(content);
     var q=(search.value||'').trim();
@@ -10536,6 +10591,46 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
     });
     t.appendChild(b);
   });
+
+  /* ---------- 모바일: 접이식 목차 서랍 ---------- */
+  var tocBox=document.querySelector('.toc-container');
+  var tocBar=document.createElement('button');
+  tocBar.type='button'; tocBar.className='toc-bar'; tocBar.setAttribute('aria-label','목차 열기');
+  tocBar.setAttribute('aria-expanded','false');
+  tocBar.innerHTML='<span class="tb-label">목차</span><span class="tb-cur"></span><span class="tb-caret">▾</span>';
+  tocBox.parentNode.insertBefore(tocBar,tocBox);
+  var tocBack=document.createElement('div'); tocBack.className='toc-backdrop';
+  document.body.appendChild(tocBack);
+  var tocClose=document.createElement('button');
+  tocClose.type='button'; tocClose.className='toc-close'; tocClose.textContent='✕';
+  tocClose.title='목차 닫기'; tocClose.setAttribute('aria-label','목차 닫기');
+  tocBox.querySelector('.toc-title').appendChild(tocClose);
+  var tbCur=tocBar.querySelector('.tb-cur');
+  function setTocBarCur(){
+    var q=(search.value||'').trim();
+    if(q.length>1){ tbCur.textContent='검색: '+q+(count.textContent?' ('+count.textContent+')':''); return; }
+    var toc=activeToc(), a=toc&&toc.querySelector('.idx-item.active');
+    var sb=document.querySelector('.subtab.active:not(.utilonly)');
+    tbCur.textContent=a?a.textContent.trim():(sb?sb.textContent.trim():'');
+  }
+  function openToc(){
+    body.classList.add('toc-open'); tocBar.setAttribute('aria-expanded','true');
+    var ts=document.getElementById('toc-scroll'), a=activeToc()&&activeToc().querySelector('.idx-item.active');
+    if(ts&&a) setTimeout(function(){ ts.scrollTop=a.offsetTop-ts.offsetTop-ts.clientHeight/3; },30);
+  }
+  function closeToc(){ body.classList.remove('toc-open'); tocBar.setAttribute('aria-expanded','false'); }
+  tocBar.addEventListener('click',openToc);
+  tocBack.addEventListener('click',closeToc);
+  tocClose.addEventListener('click',closeToc);
+  // 목차 항목을 누르면 서랍을 먼저 닫고(캡처 단계) 기존 이동 처리가 이어짐
+  document.addEventListener('click',function(e){
+    if(!body.classList.contains('toc-open')) return;
+    if(e.target.closest('.toc-panel a, .util-tool, #back-top')) closeToc();
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&body.classList.contains('toc-open')) closeToc(); });
+  search.addEventListener('keydown',function(e){ if(e.key==='Enter'&&narrowMQ.matches){ search.blur(); closeToc(); window.scrollTo({top:0}); } });
+  search.addEventListener('input',setTocBarCur);
+  (narrowMQ.addEventListener?narrowMQ.addEventListener('change',closeToc):narrowMQ.addListener(closeToc));
 
   /* ---------- init ---------- */
   var params=new URL(location).searchParams;
