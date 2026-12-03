@@ -324,27 +324,28 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
    목차가 본문 위를 수천 px 차지하고 고정 머리글이 화면 1/3을 가리던 문제 해결 */
 .toc-bar,.toc-backdrop,.toc-close{display:none;}
 @media(max-width:59.99rem){
-  .topwrap{position:static;}
-  .appbar{padding:.5rem .9rem;gap:.5rem;flex-wrap:nowrap;}
-  .appbar .brand{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-  .appbar .hdr-toggle{font-size:.72rem;padding:.25rem .5rem;white-space:nowrap;flex:none;}
-  .tabs{padding:.4rem .9rem 0;}
-  .tab{font-size:.9rem;padding:.45rem .95rem;}
-  .subtabs{flex-wrap:nowrap;overflow-x:auto;padding:.45rem .9rem;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  /* 앱바·챕터 탭은 스크롤되어 사라지고, 하위 탭 줄(목차 버튼 포함)만 화면 위에 붙음 */
+  .topwrap{top:-4.8rem;}
+  .appbar{height:2.5rem;padding:0 .9rem;gap:.5rem;flex-wrap:nowrap;overflow:hidden;}
+  .appbar .brand{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .appbar .hdr-toggle{font-size:.7rem;padding:.2rem .5rem;white-space:nowrap;flex:none;}
+  .tabs{height:2.3rem;align-items:flex-end;padding:0 .9rem;}
+  .tab{font-size:.86rem;padding:.3rem .9rem;line-height:1.5;}
+  .subrow{display:flex;align-items:center;gap:.5rem;padding-left:.9rem;background:var(--paper);border-bottom:1px solid var(--line);}
+  .subtabs{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:.4rem .9rem .4rem 0;border-bottom:none;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;}
   .subtabs::-webkit-scrollbar{display:none;}
-  .subtab{flex:none;white-space:nowrap;}
-  .container{padding:0 .9rem 4rem;}
-  /* 화면 위에 붙는 얇은 목차 막대 */
-  .toc-bar{display:flex;align-items:center;gap:.6rem;position:sticky;top:0;z-index:45;
-    margin:0 -.9rem .9rem;padding:.5rem .9rem;width:calc(100% + 1.8rem);
-    appearance:none;border:none;border-bottom:1px solid var(--line);background:var(--sidebar);
-    box-shadow:var(--shadow);font:inherit;text-align:left;cursor:pointer;color:var(--ink);}
-  .toc-bar .tb-label{flex:none;font-size:.85rem;font-weight:700;color:#fff;background:var(--crim);
-    border-radius:1rem;padding:.2rem .75rem;}
-  .toc-bar .tb-cur{flex:1 1 auto;min-width:0;font-size:.85rem;color:var(--muted);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .toc-bar .tb-caret{flex:none;color:var(--muted);font-size:.8rem;}
+  .subtab{flex:none;white-space:nowrap;font-size:.8rem;padding:.28rem .7rem;}
+  .container{padding:.9rem .9rem 4rem;}
+  .toc-bar{display:flex;align-items:center;gap:.3rem;flex:none;appearance:none;cursor:pointer;
+    font:inherit;font-size:.8rem;font-weight:700;color:var(--crim);background:#fff;
+    border:1.5px solid var(--crim);border-radius:1rem;padding:.2rem .65rem;}
+  .toc-bar .tb-cur:not(:empty){font-weight:400;font-size:.72rem;color:#fff;background:var(--crim);border-radius:.6rem;padding:0 .4rem;}
+  .toc-bar .tb-caret{font-size:.7rem;}
+  .toc-bar[aria-expanded="true"]{background:var(--crim);color:#fff;}
   body.no-toc .toc-bar{display:none;}
+  body[data-chapter="home"] .subrow{padding:.4rem .9rem;}
+  body[data-chapter="home"].no-toc .subrow{display:none;}
   /* 목차 본체: 왼쪽에서 열리는 서랍 */
   .toc-container{position:fixed;top:0;left:0;bottom:0;z-index:80;width:min(22rem,88vw);margin:0;
     border-radius:0 var(--rounded) var(--rounded) 0;border-left:none;
@@ -10172,7 +10173,7 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
 
   /* ---------- 거리와 무관하게 일정 시간(최대 0.45초) 안에 도착하는 스크롤 ---------- */
   var narrowMQ=window.matchMedia('(max-width:59.99rem)');
-  function anchorY(el){return el.getBoundingClientRect().top+window.scrollY-(narrowMQ.matches?58:144);}
+  function anchorY(el){return el.getBoundingClientRect().top+window.scrollY-(narrowMQ.matches?56:144);}
   function smoothTo(y){
     y=Math.max(0,y);
     var start=window.scrollY, dist=y-start;
@@ -10598,7 +10599,10 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   tocBar.type='button'; tocBar.className='toc-bar'; tocBar.setAttribute('aria-label','목차 열기');
   tocBar.setAttribute('aria-expanded','false');
   tocBar.innerHTML='<span class="tb-label">목차</span><span class="tb-cur"></span><span class="tb-caret">▾</span>';
-  tocBox.parentNode.insertBefore(tocBar,tocBox);
+  // 하위 탭 줄을 감싸 목차 버튼을 맨 앞에 둠(좁은 화면에서만 보임)
+  var subEl=document.querySelector('.subtabs'), subRow=document.createElement('div');
+  subRow.className='subrow'; subEl.parentNode.insertBefore(subRow,subEl);
+  subRow.appendChild(tocBar); subRow.appendChild(subEl);
   var tocBack=document.createElement('div'); tocBack.className='toc-backdrop';
   document.body.appendChild(tocBack);
   var tocClose=document.createElement('button');
@@ -10608,10 +10612,8 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   var tbCur=tocBar.querySelector('.tb-cur');
   function setTocBarCur(){
     var q=(search.value||'').trim();
-    if(q.length>1){ tbCur.textContent='검색: '+q+(count.textContent?' ('+count.textContent+')':''); return; }
-    var toc=activeToc(), a=toc&&toc.querySelector('.idx-item.active');
-    var sb=document.querySelector('.subtab.active:not(.utilonly)');
-    tbCur.textContent=a?a.textContent.trim():(sb?sb.textContent.trim():'');
+    // 검색 중이면 목차 버튼에 결과 수 표시
+    tbCur.textContent=(q.length>1&&count.textContent)?count.textContent:'';
   }
   function openToc(){
     body.classList.add('toc-open'); tocBar.setAttribute('aria-expanded','true');
