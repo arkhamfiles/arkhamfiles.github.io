@@ -175,6 +175,8 @@ body.no-toc .toc-container{display:none;}
 body[data-chapter="home"] .subtabs{display:none;}
 body[data-chapter="util"] .subtab:not(.utilonly){display:none;}
 body:not([data-chapter="util"]) .subtab.utilonly{display:none;}
+/* 유틸리티 도구 이름 탭은 조금 크게 */
+@media(min-width:60rem){ body[data-chapter="util"] .subtab{font-size:.95rem;padding:.4rem .95rem;} }
 /* 개정되어 재수록된 카드 is a chapter-2-only subtab */
 body:not([data-chapter="c2"]) .subtab.c2only{display:none;}
 .util-tool{cursor:pointer;}
