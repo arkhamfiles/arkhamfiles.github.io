@@ -322,6 +322,16 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   transition:background .15s,transform .1s;}
 .quicknav a small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;margin-top:.15rem;line-height:1.4;}
 .quicknav a:hover{background:var(--surface2);transform:translateY(-1px);}
+/* ---- 넓은 화면(1600px 이상): 글자·간격 12% 확대로 좌우 여백 채움, 머리글 메뉴를 본문 폭에 맞춰 정렬 ---- */
+@media(min-width:1600px){
+  html,body{font-size:18px;}
+  .container{max-width:82rem;grid-template-columns:22rem minmax(0,1fr);gap:2.6rem;}
+  .grimoire-list,.content-panel.active{max-width:none;margin-inline:0;}
+  .toc-container{top:10.2rem;max-height:calc(100dvh - 11rem);}
+  section.ch1-subsection,section.ch2-section,.rules-block,.subsec-title,
+  .block-body h4.fw-step,.content-panel[data-sub="starter"] .block-body h3[id]{scroll-margin-top:10.4rem;}
+  .appbar,.tabs,.subtabs{padding-left:max(1.2rem,calc((100% - 82rem)/2 + 1.2rem));padding-right:max(1.2rem,calc((100% - 82rem)/2 + 1.2rem));}
+}
 /* ---- 모바일·태블릿(60rem 미만): 목차는 접이식 서랍, 머리글은 압축 ----
    목차가 본문 위를 수천 px 차지하고 고정 머리글이 화면 1/3을 가리던 문제 해결 */
 .toc-bar,.toc-backdrop,.toc-close{display:none;}
@@ -10175,7 +10185,11 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
 
   /* ---------- 거리와 무관하게 일정 시간(최대 0.45초) 안에 도착하는 스크롤 ---------- */
   var narrowMQ=window.matchMedia('(max-width:59.99rem)');
-  function anchorY(el){return el.getBoundingClientRect().top+window.scrollY-(narrowMQ.matches?56:144);}
+  function anchorY(el){
+    var hdr=document.querySelector('.topwrap');
+    var off=narrowMQ.matches?56:Math.max(144,(hdr?hdr.offsetHeight:0)+14);
+    return el.getBoundingClientRect().top+window.scrollY-off;
+  }
   function smoothTo(y){
     y=Math.max(0,y);
     var start=window.scrollY, dist=y-start;
