@@ -12,8 +12,18 @@ TOC_TAG = '<div class="toc-panel toc" data-sub="changes" data-ch="c2">'
 CONTENT_BEFORE = '<div class="content-panel grimoire-list" data-sub="faq" data-ch="c2">'
 TOC_BEFORE = '<div class="toc-panel toc" data-sub="faq" data-ch="c2">'
 
+def smart_quotes(t):
+    """곧은 따옴표를 둥근 따옴표로: 앞이 줄 시작·공백·여는 괄호면 여는 따옴표, 아니면 닫는 따옴표."""
+    def rep(m):
+        i = m.start(); q = m.group(0)
+        prev = t[i-1] if i else ' '
+        opening = prev.isspace() or prev in '([{/·“‘—-'
+        if q == '"': return '“' if opening else '”'
+        return '‘' if opening else '’'
+    return re.sub(r'["\']', rep, t)
+
 def inline(t):
-    t = html.escape(t, quote=False)
+    t = html.escape(smart_quotes(t), quote=False)
     t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
     t = re.sub(r'`([^`]+)`', r'\1', t)
     # 검토용 대조표 번호·부록 표시 제거
@@ -66,15 +76,27 @@ def build(secs):
         if s['head']:
             hd = s['head']
             body.append('<table class="chg-table"><thead><tr>%s</tr></thead><tbody>' % ''.join('<th>%s</th>' % inline(h) for h in hd))
-            for k, r in enumerate(s['rows'], 1):
+            rows = s['rows']
+            for k, r in enumerate(rows, 1):
                 r = [strip_q(c) if i in (1, 2) else c for i, c in enumerate(r)]
-                cells = ''.join('<td data-label="%s">%s</td>' % (html.escape(hd[i] if i < len(hd) else ''), inline(c)) for i, c in enumerate(r))
-                body.append('<tr id="%s-%d">%s</tr>' % (sid, k, cells))
+                # 같은 주제가 연달아 나오면 주제 칸을 병합(rowspan)
+                same_prev = k > 1 and rows[k-2][0] == r[0]
+                span = 1
+                while k - 1 + span < len(rows) and rows[k - 1 + span][0] == r[0]: span += 1
+                cells = ''
+                for i, c in enumerate(r):
+                    lab = html.escape(hd[i] if i < len(hd) else '')
+                    if i == 0:
+                        if same_prev: continue
+                        cells += '<td class="chg-topic" data-label="%s"%s>%s</td>' % (lab, ' rowspan="%d"' % span if span > 1 else '', inline(c))
+                    else:
+                        cells += '<td data-label="%s">%s</td>' % (lab, inline(c))
+                body.append('<tr id="%s-%d"%s>%s</tr>' % (sid, k, ' class="chg-cont"' if same_prev else '', cells))
             body.append('</tbody></table>')
         if s['items']:
             body.append('<ul>%s</ul>' % ''.join('<li>%s</li>' % inline(i) for i in s['items']))
         out.append('<article class="rules-block entry chg-block"><div class="block-body">%s</div></article></section>' % ''.join(body))
-        items = ''.join('<a class="idx-item" href="#%s-%d">%s</a>' % (sid, k, inline(r[0])) for k, r in enumerate(s['rows'], 1))
+        items = ''.join('<a class="idx-item" href="#%s-%d">%s</a>' % (sid, k, inline(r[0])) for k, r in enumerate(s['rows'], 1) if k == 1 or s['rows'][k-2][0] != r[0])
         toc.append('<div class="idx-section" data-section="%s"><div class="idx-section-title"><a class="sec-jump" href="#%s">%d. %s</a></div>%s</div>'
                    % (sid, sid, s['n'], inline(s['title']), items))
     return '\n'.join(out), '\n'.join(toc)
