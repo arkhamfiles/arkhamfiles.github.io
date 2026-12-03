@@ -24,6 +24,10 @@ def inline(t):
     t = t.replace('◐', '<span class="chg-mark open" title="해석이 갈릴 수 있음">◐</span>')
     return t.strip()
 
+def strip_q(t):
+    """챕터 1·2 문구 칸: 인용 표시(곧은 큰따옴표)와 낫표 「」를 뺀다. 원문 안의 “ ”는 둔다."""
+    return t.replace('"', '').replace('「', '').replace('」', '')
+
 def parse(md):
     secs = []; cur = None; notes = None
     for raw in md.splitlines():
@@ -63,6 +67,7 @@ def build(secs):
             hd = s['head']
             body.append('<table class="chg-table"><thead><tr>%s</tr></thead><tbody>' % ''.join('<th>%s</th>' % inline(h) for h in hd))
             for k, r in enumerate(s['rows'], 1):
+                r = [strip_q(c) if i in (1, 2) else c for i, c in enumerate(r)]
                 cells = ''.join('<td data-label="%s">%s</td>' % (html.escape(hd[i] if i < len(hd) else ''), inline(c)) for i, c in enumerate(r))
                 body.append('<tr id="%s-%d">%s</tr>' % (sid, k, cells))
             body.append('</tbody></table>')
