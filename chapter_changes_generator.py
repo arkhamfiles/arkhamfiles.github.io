@@ -76,15 +76,27 @@ def build(secs):
         if s['head']:
             hd = s['head']
             body.append('<table class="chg-table"><thead><tr>%s</tr></thead><tbody>' % ''.join('<th>%s</th>' % inline(h) for h in hd))
-            for k, r in enumerate(s['rows'], 1):
+            rows = s['rows']
+            for k, r in enumerate(rows, 1):
                 r = [strip_q(c) if i in (1, 2) else c for i, c in enumerate(r)]
-                cells = ''.join('<td data-label="%s">%s</td>' % (html.escape(hd[i] if i < len(hd) else ''), inline(c)) for i, c in enumerate(r))
-                body.append('<tr id="%s-%d">%s</tr>' % (sid, k, cells))
+                # 같은 주제가 연달아 나오면 주제 칸을 병합(rowspan)
+                same_prev = k > 1 and rows[k-2][0] == r[0]
+                span = 1
+                while k - 1 + span < len(rows) and rows[k - 1 + span][0] == r[0]: span += 1
+                cells = ''
+                for i, c in enumerate(r):
+                    lab = html.escape(hd[i] if i < len(hd) else '')
+                    if i == 0:
+                        if same_prev: continue
+                        cells += '<td class="chg-topic" data-label="%s"%s>%s</td>' % (lab, ' rowspan="%d"' % span if span > 1 else '', inline(c))
+                    else:
+                        cells += '<td data-label="%s">%s</td>' % (lab, inline(c))
+                body.append('<tr id="%s-%d"%s>%s</tr>' % (sid, k, ' class="chg-cont"' if same_prev else '', cells))
             body.append('</tbody></table>')
         if s['items']:
             body.append('<ul>%s</ul>' % ''.join('<li>%s</li>' % inline(i) for i in s['items']))
         out.append('<article class="rules-block entry chg-block"><div class="block-body">%s</div></article></section>' % ''.join(body))
-        items = ''.join('<a class="idx-item" href="#%s-%d">%s</a>' % (sid, k, inline(r[0])) for k, r in enumerate(s['rows'], 1))
+        items = ''.join('<a class="idx-item" href="#%s-%d">%s</a>' % (sid, k, inline(r[0])) for k, r in enumerate(s['rows'], 1) if k == 1 or s['rows'][k-2][0] != r[0])
         toc.append('<div class="idx-section" data-section="%s"><div class="idx-section-title"><a class="sec-jump" href="#%s">%d. %s</a></div>%s</div>'
                    % (sid, sid, s['n'], inline(s['title']), items))
     return '\n'.join(out), '\n'.join(toc)
