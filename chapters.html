@@ -10677,14 +10677,21 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
     var PFX={core:'01',tdl:'02',tpc:'03',tfa:'04',tcu:'05',tde:'06',tic:'07',eoep:'08',eoec:'08',tskp:'09',tskc:'09',
       fhvp:'10',fhvc:'10',tdcp:'11',tdcc:'11',rtdl:'51',rtpc:'52',rtfa:'53',rtcu:'54',par:'90'};
     var NAME_STOP=/[‘“'"「『,.:;·\n]/;
+    // 챕터 2: 기본판(2026)은 12+번호 3자리, 조사자 덱은 덱별 기준값+번호(예: 토미 1번 → 60151)
+    var DECK2={tommy:60150,carolyn:60250,andre:60350,marie:60450,miguel:60550};
     function codeOf(sp){
-      var m=(sp.className||'').match(/(?:^|\s)symbol-([a-z]+)/); if(!m||!PFX[m[1]]) return null;
+      var cls=sp.className||'', m=cls.match(/(?:^|\s)symbol-([a-z]+)/), m2=cls.match(/(?:^|\s)sym2-([a-z0-9]+)/);
+      if(!(m&&PFX[m[1]])&&!(m2&&(m2[1]==='core26'||DECK2[m2[1]]))) return null;
       var nx=sp.nextSibling; if(!nx||nx.nodeType!==3) return null;
       var mm=nx.data.match(/^\s*(\d{1,3})(?!\d)/); if(!mm) return null;
-      return {code:PFX[m[1]]+('00'+mm[1]).slice(-3), after:nx, endIdx:mm[0].length};
+      var n=parseInt(mm[1],10), code;
+      if(m&&PFX[m[1]]) code=PFX[m[1]]+('00'+n).slice(-3);
+      else if(m2[1]==='core26') code='12'+('00'+n).slice(-3);
+      else code=String(DECK2[m2[1]]+n);
+      return {code:code, after:nx, endIdx:mm[0].length};
     }
     function linkify(root){
-      root.querySelectorAll('span[class*="symbol-"]').forEach(function(sp){
+      root.querySelectorAll('span[class*="symbol-"],span[class*="sym2-"]').forEach(function(sp){
         if(sp.closest('a,.block-title,.subsec-title,.toc-panel')) return;
         var c=codeOf(sp); if(!c) return;
         var a=document.createElement('a');
@@ -10696,6 +10703,8 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
         r.setEnd(c.after,end);
         if(pv&&pv.nodeType===3&&/\s?\($/.test(pv.data)){
           var t=pv.data.replace(/\s?\($/,''), i=t.length;
+          // ‘이름’(기호 번호) 형태(챕터 2): 닫는 따옴표 앞의 이름부터 연결
+          var q=/’$/.test(t)?t.lastIndexOf('‘'):-1;
           // 이름 안의 괄호 묶음(예: 순찰 경찰 (레벨 2))은 포함하고, 짝 없는 여는 괄호에서 멈춤
           for(var depth=0;i>0;i--){
             var ch=t.charAt(i-1);
@@ -10704,7 +10713,8 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
             else if(!depth&&NAME_STOP.test(ch)) break;
           }
           while(i<t.length&&/\s/.test(t.charAt(i))) i++;
-          if(t.length-i>28) i=t.length;            // 너무 길면 이름이 아닌 문장으로 보고 기호만 연결
+          if(q>=0&&t.length-q<=30) i=q+1;
+          if(t.length-i>30) i=t.length;            // 너무 길면 이름이 아닌 문장으로 보고 기호만 연결
           r.setStart(pv,i);
         } else {
           // 이름이 <i>…</i> 등 요소이고 바로 뒤가 " (" 인 경우 요소까지 포함
