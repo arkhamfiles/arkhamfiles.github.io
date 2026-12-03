@@ -341,7 +341,7 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
     font:inherit;font-size:.8rem;font-weight:700;color:var(--crim);background:#fff;
     border:1.5px solid var(--crim);border-radius:1rem;padding:.2rem .65rem;}
   .toc-bar .tb-cur:not(:empty){font-weight:400;font-size:.72rem;color:#fff;background:var(--crim);border-radius:.6rem;padding:0 .4rem;}
-  .toc-bar .tb-caret{font-size:.7rem;}
+  .toc-bar .tb-caret{width:0;height:0;margin-left:.15rem;border-left:.42em solid currentColor;border-top:.3em solid transparent;border-bottom:.3em solid transparent;}
   .toc-bar[aria-expanded="true"]{background:var(--crim);color:#fff;}
   body.no-toc .toc-bar{display:none;}
   body[data-chapter="home"] .subrow{padding:.4rem .9rem;}
@@ -10598,7 +10598,7 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
   var tocBar=document.createElement('button');
   tocBar.type='button'; tocBar.className='toc-bar'; tocBar.setAttribute('aria-label','목차 열기');
   tocBar.setAttribute('aria-expanded','false');
-  tocBar.innerHTML='<span class="tb-label">목차</span><span class="tb-cur"></span><span class="tb-caret">▾</span>';
+  tocBar.innerHTML='<span class="tb-label">목차</span><span class="tb-cur"></span><span class="tb-caret" aria-hidden="true"></span>';
   // 하위 탭 줄을 감싸 목차 버튼을 맨 앞에 둠(좁은 화면에서만 보임)
   var subEl=document.querySelector('.subtabs'), subRow=document.createElement('div');
   subRow.className='subrow'; subEl.parentNode.insertBefore(subRow,subEl);
