@@ -374,10 +374,17 @@ html.hub-embed{font-size:16px;--paper:#f4f3ef;--surface:#fff;--line:#d8d4ca;--in
 html.hub-embed body{background:var(--paper)!important;color:var(--ink)!important;font-family:"Noto Sans KR","Open Sans","Malgun Gothic",system-ui,sans-serif!important;line-height:1.6;padding:1.1rem 1.4rem 2.5rem;}
 html.hub-embed button{appearance:none;border:1px solid #6a3030;background:var(--crim);color:#fff;font:inherit;font-size:1rem;font-weight:600;padding:.5rem 1.15rem;border-radius:.3rem;cursor:pointer;transition:background .15s;}
 html.hub-embed button:hover{background:#9a2a2a;}
+@media(max-width:600px){html.hub-embed body{padding:.6rem .4rem 2rem;}html.hub-embed .pickRowBlock,html.hub-embed .halfRowBlock,html.hub-embed .campaign-selection,html.hub-embed #scenarios{padding:.8rem .75rem;}}
 html.hub-embed select,html.hub-embed input[type=text],html.hub-embed input[type=number]{border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:1rem;padding:.4rem .6rem;border-radius:.3rem;}
 html.hub-embed input[type=range]{accent-color:var(--crim);}
 html.hub-embed input[type=checkbox],html.hub-embed input[type=radio]{accent-color:var(--crim);width:1.05rem;height:1.05rem;vertical-align:-2px;}
 html.hub-embed label{font-size:1.02rem;}
+.chkRow{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem 1.1rem;margin:.6rem 0 .2rem;}
+.chk{white-space:nowrap;cursor:pointer;}
+html.hub-embed .chk input{margin:0 .3rem 0 0;}
+html.hub-embed #rules{float:none;width:auto;left:auto;right:auto;padding:0;}
+html.hub-embed .halfRowBlock label{display:inline-block;width:12rem;max-width:42%;text-align:left;word-break:keep-all;vertical-align:middle;line-height:1.35;padding:.2rem 0;}
+html.hub-embed .halfRowBlock input[type=range]{width:24rem;max-width:calc(58% - .6rem);vertical-align:middle;margin-left:.6rem;}
 html.hub-embed .rules-reference{max-width:64rem;margin:0 auto;}
 html.hub-embed .titleRowBlock{height:auto;font-size:1.45rem;font-weight:700;color:var(--crim);border-bottom:2px solid var(--crim);padding-bottom:.4rem;margin-bottom:1rem;}
 html.hub-embed .pickRowBlock,html.hub-embed .halfRowBlock{background:var(--surface);border:1px solid var(--line);border-radius:.3rem;box-shadow:0 1px 2px rgb(60 40 20/.08);padding:1rem 1.15rem;margin-bottom:1.1rem;height:auto;min-height:0;}
@@ -422,11 +429,11 @@ html.hub-embed #toggle-check-all:hover{background:#9a2a2a;}
       </select>
       <input type="text" name="text1" id="text1" value="1" class="smallInput">개 <button type="button" onclick="run()">선택</button>
       <span id="chooseOption" style="display: none;">선택지 <input type="text" name="text2" id="text2" value="3" class="smallInput">장</span>
-	    <br><input type="checkbox" name="ban_doomed"><label for="ban_doomed">비운 밴</label>
-	    <input type="checkbox" name="ban_sellsoul"><label for="ban_sellsoul">거부할 수 없는 제안 밴</label>
-	    <input type="checkbox" name="ban_classonly"><label for="ban_classonly">역할군 전용 약점 밴</label>
-	    <input type="checkbox" name="ban_custom"><label for="ban_custom">커스텀 금기</label>
-	    <input type="checkbox" name="option_campaign_only" checked><label for="option_campaign_only">캠페인 전용 포함</label>
+	    <div class="chkRow"><label class="chk"><input type="checkbox" name="ban_doomed">비운 밴</label>
+	    <label class="chk"><input type="checkbox" name="ban_sellsoul">거부할 수 없는 제안 밴</label>
+	    <label class="chk"><input type="checkbox" name="ban_classonly">역할군 전용 약점 밴</label>
+	    <label class="chk"><input type="checkbox" name="ban_custom">커스텀 금기</label>
+	    <label class="chk"><input type="checkbox" name="option_campaign_only" checked>캠페인 전용 포함</label></div>
           </form>
           <button type="button" onclick="onlyKorean()">한국어판만</button>
           <button type="button" onclick="init()">초기화</button><br>
