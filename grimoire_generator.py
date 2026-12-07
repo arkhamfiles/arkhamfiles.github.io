@@ -376,6 +376,8 @@ def entry_html(e):
     if imgs and row: imgs='<div class="rb-row">'+imgs+'</div>'
     body=render_parts(e["parts"])+subs
     if e['key'] in IMAGE_REPLACES_BODY and imgs: body=''
+    if e['key'] in ENTRY_BODY_FILES:
+        body=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),ENTRY_BODY_FILES[e['key']]),encoding='utf-8').read().strip()
     btns=''.join('<a class="ext-btn" href="'+html.escape(u,quote=True)+'" target="_blank" rel="noopener">'+html.escape(t)+' ↗</a>'
                  for t,u in ENTRY_BUTTONS.get(e['key'],[]))
     if btns: body+='<p class="ext-btns">'+btns+'</p>'
@@ -577,6 +579,8 @@ ENTRY_IMAGES = {
     'c2-anat-player_card_anatomy_key':   [('images/rulebook/anatomy_player_1.webp','w75'),'images/rulebook/anatomy_player_2.webp'],  # w75: 75% 너비·가운데
 }
 IMAGE_REPLACES_BODY = set()
+# 본문을 통째로 직접 만든 HTML 조각으로 바꾸는 항목: 항목 id → partials/ 파일(아이콘 표 등)
+ENTRY_BODY_FILES = {'c2-encv-core_encounter_set_substitution_table': 'partials/encounter_substitution_table.html'}
 # 이미지를 가로로 나란히 배치할 항목
 ENTRY_IMAGES_ROW = {'c2-anat-scenario_card_anatomy_key'}
 # 항목 본문 아래에 붙이는 외부 링크 버튼: 항목 id → [(문구, URL)]
