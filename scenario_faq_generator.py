@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""룰링 모음(rulings.html) 데이터 만들기.
+입력: arkhamlcg-metadata(영문 FAQ, 정오, 시나리오), arkhamdb-json-data(카드, 조우 세트, ko 번역),
+      사이트 json/faq.json(공식 FAQ 한국어판), 룰링 편집기가 저장한 json/scenario_faq_ko.json,
+      json/arkhamdb_faq.json, json/korean_rulings.json(있으면).
+출력: json/scenario_faq.json(페이지가 읽는 단일 파일).
+사용: SETS_CSV=<기본판 2026 조우 세트 대응표.csv> python3 scenario_faq_generator.py META_DIR ADB_DIR SITE_DIR json/scenario_faq.json
+"""
+import json, glob, os, sys, hashlib, re
+
+META, ADB, SITE, OUT = sys.argv[1:5]
+J = lambda p: json.load(open(p, encoding='utf-8'))
+
+# ---- 카드 ----
+cards = {}
+for p in glob.glob(f'{ADB}/pack/*/*.json'):
+    for c in J(p):
+        cards[c['code']] = c
+        c['_text_en'] = c.get('text', ''); c['_name_en'] = c.get('name', '')
+for p in glob.glob(f'{ADB}/translations/ko/pack/*/*.json'):
+    for c in J(p):
+        if c['code'] in cards:
+            cards[c['code']].update({k: v for k, v in c.items() if k != 'code'} | {'_ko': True})
+enc_ko = {e['code']: e['name'] for e in J(f'{ADB}/translations/ko/encounters.json')}
+import csv as _csv
+CSV = os.environ.get('SETS_CSV')
+if CSV:  # 기본판(2026) 조우 세트 한글명(코보 최종본 대조 대응표)
+    for r in _csv.DictReader(open(CSV, encoding='utf-8-sig')):
+        enc_ko[r['ArkhamDB 코드']] = r['한글 명칭']
+enc_en = {e['code']: e['name'] for e in J(f'{ADB}/encounters.json')}
+
+# ---- 캠페인·시나리오 ----
+camps = J(f'{META}/campaigns/campaigns.json')
+scen = {s['code']: s for s in J(f'{META}/scenarios/scenarios.json')}
+camp_ko = {x['code']: x.get('name') for x in J(f'{META}/translations/ko/campaigns.json')}
+scen_ko = {x['code']: x.get('name') for x in J(f'{META}/translations/ko/scenarios.json')}
+# 인쇄본(.po, 코보 최종본 대조) 확인된 이름이 우선
+PRINT_KO = {'core_ch2': '잿불 결사단', 'core': '기본판(광신도의 밤)', 'spreading_flames': '번지는 불길',
+            'smoke_and_mirrors': '연기 속 눈가림', 'tdc': '수몰된 도시',
+            'tde_a': '꿈을 먹는 자 (A)', 'tde_b': '꿈을 먹는 자 (B)',  # 허브 표기
+            'queen_of_ash': '잿불의 여왕', 'cob': '피의 자손',
+            # 사용자 제공 공식 한글명(12/05)
+            'the_blob_that_ate_everything': '모든 것을 집어삼켜버린 멍울', 'war_of_the_outer_gods': '이계신의 전쟁',
+            'carnevale_of_horrors': '공포의 사육제', 'curse_of_the_rougarou': '루가루의 저주',
+            'the_midwinter_gala': '한겨울밤의 축연', 'film_fatale': '필름 파탈', 'traces_to_nowhere': '증발해버린 흔적'}
+camp_of = {}
+EXTRA = [('side_stories', 'Side Stories', '독립 시나리오 팩'), ('parallel', 'Parallel', '평행 조사자'),
+         ('scenario_packs_ch2', 'Scenario Packs', '시나리오 팩'),
+         ('investigator', 'Investigator Starter Decks', '초심자용 덱'), ('investigator_decks_ch2', 'Investigator Decks', '조사자 덱'),
+         ('promotional', 'Promotional', '프로모')]  # 허브 표기(조사자 덱·프로모는 ArkhamDB 한국어)
+for code, en, ko in EXTRA:
+    camps.append({'code': code, 'name': en, 'cycle_code': code,
+                  'scenarios': [x for x, v in scen.items() if v.get('cycle_code') == code]})
+    PRINT_KO[code] = ko
+for c in camps:
+    for s in c['scenarios']:
+        camp_of.setdefault(s, c['code'])
+# cycles 코드 → 캠페인 코드 (FAQ의 cycles 필드)
+cyc2camp = {c['cycle_code']: c['code'] for c in camps if c.get('cycle_code')}
+cyc2camp.update({'tde': 'tde_a'})
+
+# 조우 세트 → 시나리오
+set_users = {}
+for s in scen.values():
+    for e in s['encounter_sets']:
+        set_users.setdefault(e['code'], []).append(s['code'])
+
+def sid(*parts):
+    return hashlib.sha1('|'.join(parts).encode()).hexdigest()[:10]
+
+items = []
+def add(it): items.append(it)
+
+ko_tr = {}
+p = f'{SITE}/json/scenario_faq_ko.json'
+if os.path.exists(p):
+    ko_tr = J(p)
+
+def official(src, kind, label):
+    for x in J(f'{META}/{src}'):
+        q = x.get('question') or ''
+        r = x.get('ruling') or ''
+        it = {'id': sid(kind, q, r), 'kind': kind, 'q_en': q, 'a_en': r,
+              'cite': x.get('citation') or x.get('date') or '', 'cards': x.get('card_codes', []),
+              'scenarios': [], 'camps': [], 'via': []}
+        for s in x.get('scenario_codes') or []:
+            if s in scen: it['scenarios'].append(s)
+        if not it['scenarios']:
+            for cy in x.get('cycles') or []:
+                if cy in cyc2camp: it['camps'].append(cyc2camp[cy])
+        if it['id'] in ko_tr: it['ko'] = ko_tr[it['id']]
+        add(it)
+
+official('faqs/campaign_faq.json', 'faq', '공식 FAQ')
+official('errata/campaign_errata.json', 'errata', '캠페인 정오')
+official('faqs/rules_form_faq.json', 'rules', '규칙 문의 답변')
+official('faqs/general_faq.json', 'general', '일반 FAQ')
+
+# 『아컴 마도서』 FAQ(grimoire-*)는 허브 챕터 2 FAQ 탭(c2-faq-qNN)에 한국어가 있음: 순서대로 연결
+_hub = open(f'{SITE}/chapters.html', encoding='utf-8').read()
+_c2 = re.findall(r'<article class="rules-block entry" id="c2-faq-q(\d+)"><h3 class="block-title">(.*?)</h3><div class="block-body">(.*?)</div></article>', _hub, re.S)
+_gr = [i for i in items if i['kind'] == 'general' and str(i['cite']).startswith('grimoire')]
+for it, (n, tl, bd) in zip(_gr, _c2):
+    it['ko_html'] = {'title': tl, 'body': bd, 'anchor': f'c2-faq-q{n}'}
+
+# 허브 수록 공식 FAQ 한국어판(기존 사이트 데이터)
+for k, v in J(f'{SITE}/json/faq.json').items():
+    add({'id': k, 'kind': 'cafe', 'cite': k, 'date': v.get('date', ''),
+         'q_ko': v.get('question_text', ''), 'a_ko': v.get('answer_text') or v.get('text', ''),
+         'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
+    if k in ko_tr and ko_tr[k].get('v'): items[-1]['ko'] = {'v': ko_tr[k]['v'], 'why': ko_tr[k].get('why', '')}
+
+# ArkhamDB 카드별 룰링(룰링 편집기가 json/arkhamdb_faq.json에 저장). 판정·번역은 scenario_faq_ko.json
+_adb = f'{SITE}/json/arkhamdb_faq.json'
+if os.path.exists(_adb):
+    for code, lst in J(_adb).items():
+        if code.startswith('_'): continue
+        for r in lst:
+            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': r.get('text', ''), 'cite': (r.get('updated') or '')[:10],
+                  'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
+            if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
+            add(it)
+
+# 한국어판 전용 항목(룰링 편집기가 json/korean_rulings.json에 저장): 영문 출처 없는 한국어판 정오, 룰링
+_kor = f'{SITE}/json/korean_rulings.json'
+if os.path.exists(_kor):
+    for c in J(_kor):
+        if not (c.get('a') or '').strip(): continue
+        it = {'id': c['id'], 'kind': 'kor', 'cite': c.get('src') or ('한국어판 ' + c.get('sub', '정오')),
+              'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
+              'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': [], 'via': []}
+        add(it)
+
+# 카드 → 조우 세트 → 시나리오 연결
+for it in items:
+    for code in it['cards']:
+        c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
+        if not c or not c.get('encounter_code'): continue
+        users = set_users.get(c['encounter_code'], [])
+        for s in users:
+            if s not in it['scenarios']:
+                it['scenarios'].append(s)
+                it['via'].append([s, c['encounter_code']])
+
+# 시나리오에도, 캠페인에도 안 걸린 항목은 버림(일반 FAQ의 플레이어 카드 전용 등)
+for it in items:
+    pc = []
+    for code in it['cards']:
+        c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
+        if c and not c.get('encounter_code') and c.get('type_code') not in ('scenario', 'act', 'agenda', 'location', 'enemy', 'treachery', 'story', 'key') and code not in pc:
+            pc.append(code)
+    it['pcards'] = pc
+items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
+
+# 쓰인 카드만 추려 내보냄. 조우 카드는 이름·특성·유형·세트만(저작권: 시나리오 참조 카드 예외는 본문 미사용)
+used = {c for i in items for c in i['cards']}
+out_cards = {}
+for code in used:
+    c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
+    if not c: continue
+    enc = bool(c.get('encounter_code'))
+    d = {'n': c.get('name'), 'ko': bool(c.get('_ko')), 't': c.get('type_code'), 'tr': c.get('traits', ''),
+         'f': c.get('faction_code'), 'p': c.get('pack_code')}
+    if c.get('subname'): d['sub'] = c['subname']
+    if enc:
+        d['e'] = c['encounter_code']
+        # 조우 카드 문구는 영문 원문만(사용자 12/07: 왼쪽 칸에 영문 출력 허용). 한글 문구는 넣지 않음
+        if c.get('type_code') == 'scenario':
+            # 시나리오 참조 카드는 한국어 앞뒷면 문구 게시 가능(저작권 예외)
+            d['x'] = c.get('text', ''); d['xb'] = c.get('back_text', '')
+        elif c.get('_text_en'): d['xe'] = c['_text_en']
+        if c.get('_name_en') and c['_name_en'] != d['n']: d['ne'] = c['_name_en']
+    else:
+        d['x'] = c.get('text', '')
+        if c.get('xp'): d['xp'] = c['xp']
+    out_cards[code] = d
+
+out_scen = {}
+for code, s in scen.items():
+    out_scen[code] = {'en': s['name'], 'ko': PRINT_KO.get(code) or scen_ko.get(code),
+                      'print': code in PRINT_KO, 'camp': camp_of.get(code, s.get('campaign_code')),
+                      'loc': s.get('campaign_guide_location'), 'sets': [e['code'] for e in s['encounter_sets']]}
+out_camps = [{'code': c['code'], 'en': c['name'], 'ko': PRINT_KO.get(c['code']) or camp_ko.get(c['code']),
+              'print': c['code'] in PRINT_KO, 'guide': c.get('campaign_guide_url'), 'scen': c['scenarios']}
+             for c in camps]
+used_sets = {e for s in scen.values() for e in s['encounter_sets'] for e in [e['code']]}
+out_sets = {e: {'en': enc_en.get(e, e), 'ko': enc_ko.get(e), 'n': len(set_users.get(e, []))} for e in used_sets}
+
+types_ko = {t['code']: t['name'] for t in J(f'{ADB}/translations/ko/types.json')}
+# 시나리오 참조 카드(전문 게시 허용): 시나리오 자기 세트의 type=scenario 카드, 한글 번역 있는 것만
+for code, s in scen.items():
+    own = s['encounter_sets'][0]['code'] if s['encounter_sets'] else None
+    ref = [c for c in cards.values() if c.get('encounter_code') == own and c.get('type_code') == 'scenario' and c.get('_ko')]
+    if ref and re.search('[가-힣]', ref[0].get('text', '') or ''):
+        c = sorted(ref, key=lambda c: c['code'])[0]
+        out_scen[code]['ref'] = {'code': c['code'], 'n': c['name'], 'x': c.get('text', ''), 'b': c.get('back_text', '')}
+packs = {p['code']: p for p in J(f'{ADB}/packs.json')}
+packs_ko = {p['code']: p['name'] for p in J(f'{ADB}/translations/ko/packs.json')}
+CYC_KO = {'core': '기본판', 'dwl': '던위치의 유산', 'ptc': '카르코사로 가는 길', 'tfa': '잊힌 시대', 'tcu': '끝맺지 못한 의식',
+          'tde': '꿈을 먹는 자', 'tic': '인스머스에 드리운 음모', 'eoe': '지구의 끝자락', 'tsk': '진홍색 열쇠',
+          'fhv': '햄록 베일의 축일', 'tdc': '수몰된 도시', 'core_ch2': '기본판 (2026)'}  # 허브 제품 기호 표기
+CYC2CAMP = {'core': 'core', 'dwl': 'dwl', 'ptc': 'ptc', 'tfa': 'tfa', 'tcu': 'tcu', 'tde': 'tde_a', 'tic': 'tic', 'eoe': 'eoe',
+            'tsk': 'tsk', 'fhv': 'fhv', 'tdc': 'tdc', 'core_ch2': 'core_ch2', 'parallel': 'parallel', 'side_stories': 'side_stories',
+            'investigator': 'investigator', 'investigator_decks_ch2': 'investigator_decks_ch2', 'promotional': 'promotional',
+            'scenario_packs_ch2': 'scenario_packs_ch2'}
+products = {}   # 캠페인 코드 → {packs: [[pack 한글명, [카드…]], …]}
+for i in items:
+    for code in i['pcards']:
+        c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
+        pk = packs.get(c['pack_code'], {}); cyc = pk.get('cycle_code', '')
+        camp = c['pack_code'] if cyc == 'return' else CYC2CAMP.get(cyc)
+        if not camp: continue
+        g = products.setdefault(camp, {})
+        label = CYC_KO.get(cyc) if cyc in CYC_KO else (packs_ko.get(c['pack_code']) or pk.get('name'))
+        lst = g.setdefault(label, [])
+        if code not in lst: lst.append(code)
+products = {k: [[lab, sorted(v)] for lab, v in g.items()] for k, g in products.items()}
+json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
+           'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items,
+           'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
+          open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+import collections
+print(len(items), collections.Counter(i['kind'] for i in items), len(out_cards), os.path.getsize(OUT))
