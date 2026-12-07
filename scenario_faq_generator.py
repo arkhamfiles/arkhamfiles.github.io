@@ -16,7 +16,7 @@ cards = {}
 for p in glob.glob(f'{ADB}/pack/*/*.json'):
     for c in J(p):
         cards[c['code']] = c
-        c['_text_en'] = c.get('text', ''); c['_name_en'] = c.get('name', '')
+        c['_text_en'] = c.get('text', ''); c['_name_en'] = c.get('name', ''); c['_flavor_en'] = c.get('flavor', '')
 for p in glob.glob(f'{ADB}/translations/ko/pack/*/*.json'):
     for c in J(p):
         if c['code'] in cards:
@@ -169,10 +169,12 @@ for code in used:
             # 시나리오 참조 카드는 한국어 앞뒷면 문구 게시 가능(저작권 예외)
             d['x'] = c.get('text', ''); d['xb'] = c.get('back_text', '')
         elif c.get('_text_en'): d['xe'] = c['_text_en']
+        if c.get('type_code') != 'scenario' and c.get('_flavor_en'): d['fl'] = c['_flavor_en']
         if c.get('_name_en') and c['_name_en'] != d['n']: d['ne'] = c['_name_en']
     else:
         d['x'] = c.get('text', '')
         if c.get('xp'): d['xp'] = c['xp']
+        if c.get('flavor'): d['fl'] = c['flavor']
     out_cards[code] = d
 
 out_scen = {}
