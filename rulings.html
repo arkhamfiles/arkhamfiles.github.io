@@ -120,6 +120,7 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 .sf-caution{display:flex;gap:.5rem;align-items:flex-start;background:#fff4dc;border:1px solid #e6c27a;border-radius:var(--rounded);padding:.45rem .65rem;font-size:.84rem;color:#5a3d00;margin:0 0 .5rem}
 .sf-caution b{white-space:nowrap}
 .sf-edlink{display:none;text-decoration:none;margin-right:.4rem} body.sf-admin .sf-edlink{display:inline-block}
+.cvB-card .fl{margin:.5rem .9rem 0;font-style:italic;color:var(--muted);font-size:.82rem;line-height:1.55}.cvB-card .fl p{margin:.2rem 0}
 </style>
 </head>
 <body data-chapter="c2" data-subtab="sfaq">
@@ -305,20 +306,21 @@ function artCss(t,box){  // box = 보여 줄 칸의 가로/세로 비율. 일러
   return [`${(100/vw).toFixed(1)}% auto`,`${(px*100).toFixed(1)}% ${(py*100).toFixed(1)}%`];
 }
 function cardBlock(code,its){
-  const d=D.cards[code]||{n:code}, enc=!!d.e, has=D.img&&D.img.includes(code)&&!NOART.has(d.t), k=ART[d.t]?d.t:'other';
-  const src=`cards/${code}.png`, bg=c=>`background-image:url('${src}');background-size:${c[0]};background-position:${c[1]}`;
+  const d=D.cards[code]||{n:code}, enc=!!d.e, hub=D.img&&D.img.includes(code), has=!NOART.has(d.t)&&!/^(x|z)/.test(code), k=ART[d.t]?d.t:'other';
+  const src=hub?`cards/${code}.png`:`https://assets.arkham.build/optimized/${code}.webp`, bg=c=>`background-image:url('${src}');background-size:${c[0]};background-position:${c[1]}`;
   const tyKo=TYPE[d.t]||D.types[d.t]||'';
   const fac=enc?'':(d.f?`<span class="icon-${esc(d.f)}" title="${FAC[d.f]||''}"></span> ${FAC[d.f]||''}`:'');
   const line=enc?[tyKo,d.tr?esc(d.tr):''].filter(Boolean).join(', '):[(FAC[d.f]||'')+(tyKo?' '+tyKo:''),d.tr?esc(d.tr):''].filter(x=>x.trim()).join(', ');
   const txt=(enc&&d.t==='scenario')?`<div class="tx"><p class="sub" style="margin:.2rem 0">앞면</p>${fmt(d.x||'','')}<p class="sub" style="margin:.6rem 0 .2rem">뒷면</p>${fmt(d.xb||'','')}</div>`:enc?(d.xe?`<div class="tx" lang="en">${fmt(d.xe,'')}</div><p class="sub sf-encnote">조우 카드 문구는 영문 원문으로 싣습니다.</p>`:'<div class="tx"></div>'):`<div class="tx">${d.x?fmt(d.x,''):''}</div>`;
   return `<article class="rules-block cvB cvE" id="c-${esc(code)}"><div class="cvB-card"><details class="cvE-fold" open><summary>`+
-    (has?`<span class="th" style="${bg(artCss(k,1))}"></span>`:'')+`<span class="nm"><b>${esc(d.n)}</b><small>${line} ${its.length}건</small></span></summary>`+
-    (has?`<a class="cvE-art" href="${src}" target="_blank" rel="noopener" style="${bg(artCss(k,1.6))}" aria-label="${esc(d.n)} 카드 전체 그림 보기"><span>카드 전체</span></a>`:`<div class="cvB-bar fac-${enc?'enc':esc(d.f||'neutral')}"></div>`)+
+    (has?`<span class="th" data-probe="${src}" style="${bg(artCss(k,1))}"></span>`:'')+`<span class="nm"><b>${esc(d.n)}</b><small>${line} ${its.length}건</small></span></summary>`+
+    (has?`<a class="cvE-art" data-probe="${src}" data-bar="fac-${enc?'enc':esc(d.f||'neutral')}" href="${src}" target="_blank" rel="noopener" style="${bg(artCss(k,1.6))}" aria-label="${esc(d.n)} 카드 전체 그림 보기"><span>카드 전체</span></a>`:`<div class="cvB-bar fac-${enc?'enc':esc(d.f||'neutral')}"></div>`)+
     `<h3>${cardRef(code)}</h3>${d.sub?`<p class="sub">${esc(d.sub)}</p>`:''}`+
-    `${enc?'':`<p class="ty">${fac} ${tyKo}</p>`}${d.tr?`<p class="tr"><b><i>${esc(d.tr)}</i></b></p>`:''}${txt}`+
+    `${enc?'':`<p class="ty">${fac} ${tyKo}</p>`}${d.tr?`<p class="tr"><b><i>${esc(d.tr)}</i></b></p>`:''}${txt}${d.fl?`<div class="fl"${enc?' lang="en"':''}>${fmt(d.fl,'')}</div>`:''}`+
     `<p class="lk"><a href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">ArkhamDB에서 보기 ↗</a></p></details></div>`+
     `<div class="cvB-qa block-body">${its.map(it=>pEntry(it,code)).join('<hr class="sf-hr">')}</div></article>`;
 }
+function probeArt(root){const seen={}; root.querySelectorAll('[data-probe]').forEach(el=>{const u=el.dataset.probe; (seen[u]=seen[u]||new Promise(r=>{const i=new Image(); i.onload=()=>r(true); i.onerror=()=>r(false); i.src=u})).then(ok=>{if(ok) return; if(el.dataset.bar){const b=document.createElement('div'); b.className='cvB-bar '+el.dataset.bar; el.replaceWith(b)} else el.remove()})})}
 function mainCard(it,s){  // 시나리오 페이지에서 판정을 붙일 카드: 이 시나리오 세트의 카드 우선
   const ex=[...new Set(it.cards)].filter(c=>D.cards[c]);
   return ex.find(c=>D.cards[c].e&&s.sets.includes(D.cards[c].e))||ex.find(c=>!D.cards[c].e)||ex[0]||null;
@@ -354,7 +356,7 @@ function renderPlayer(camp){
   }
   if(!done.size) h+=`<article class="rules-block"><div class="block-body"><p>이 종류의 판정이 없습니다.</p></div></article>`;
   h+=`<p class="cite" style="margin-top:1.5rem">자료: 허브 수록 공식 FAQ 한국어판, FFG 일반 FAQ와 규칙 문의 답변(arkham-build/arkhamlcg-metadata), 카드(ArkhamDB). 룰링 데이터 갱신일 ${esc(D.built)}.</p>`;
-  $('#panel').innerHTML=h; if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=(c.ko||c.en)+' 플레이어 카드 | 룰링 모음'; toc();
+  $('#panel').innerHTML=h; probeArt($('#panel')); if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=(c.ko||c.en)+' 플레이어 카드 | 룰링 모음'; toc();
 }
 function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출처
   if(it.kind==='cafe') return '공식 FAQ';
@@ -396,7 +398,7 @@ function render(code){
     h+=`<div class="sf-shhead"><h3>${esc(setName(e))} 공용 조우 세트</h3><span class="n">${l.length}건</span><button type="button" class="sf-shtog" aria-expanded="true">접기 ▴</button></div><div class="sf-shbody"><p class="sf-sharednote"><b><i>${esc(setName(e))}</i></b> 세트를 사용하는 시나리오 ${D.sets[e].n}곳에 모두 적용되는 규칙입니다.</p>${scenBlocks(l,s)}</div>`}
   if(!all.length) h+=`<article class="rules-block"><div class="block-body"><p>아직 이 시나리오에 등록된 FAQ가 없습니다.</p><p>FFG 공식 FAQ나 규칙 문의 답변이 나오면 자동으로 이 자리에 붙습니다. 새 공식 FAQ의 한국어 번역도 카드 번호와 함께 자료에 넣으면 여기에 함께 실립니다.</p></div></article>`;
   h+=`<p class="cite" style="margin-top:1.5rem">자료: FFG 공식 FAQ, 캠페인 정오, 규칙 문의 답변(arkham-build/arkhamlcg-metadata), 카드와 조우 세트(ArkhamDB), 허브 수록 공식 FAQ 한국어판. 룰링 데이터 갱신일 ${esc(D.built)}.</p>`;
-  $('#panel').innerHTML=h; if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=sName(code)+' | 룰링 모음'; toc();
+  $('#panel').innerHTML=h; probeArt($('#panel')); if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=sName(code)+' | 룰링 모음'; toc();
   const a=$('#toc .idx-item.active'); if(a){const ts=$('#toc-scroll'); if(a.offsetTop<ts.scrollTop||a.offsetTop>ts.scrollTop+ts.clientHeight-40) ts.scrollTop=a.offsetTop-ts.offsetTop-ts.clientHeight/3}
 }
 function show(k){k.startsWith('p:')?renderPlayer(k.slice(2)):render(k)}
