@@ -390,6 +390,9 @@ def section_html(sec_id, title, intro, entries):
     h += '\n'.join(entry_html(e) for e in entries)
     return h
 
+# 목차에서만 줄여 쓰는 절 제목(본문 제목은 그대로)
+TOC_TITLE = {'c2sec-encounter_set_variation': '조우 세트 변형'}
+
 def toc_section(sec_id, title, entries):
     def entry_items(e):
         h=''
@@ -401,7 +404,7 @@ def toc_section(sec_id, title, entries):
         return h
     items=''.join(entry_items(e) for e in entries)
     return ('<div class="idx-section" data-section="'+sec_id+'">'
-            '<div class="idx-section-title"><a class="sec-jump" href="#'+sec_id+'">'+fmt(title)+'</a></div>'+items+'</div>')
+            '<div class="idx-section-title"><a class="sec-jump" href="#'+sec_id+'">'+fmt(TOC_TITLE.get(sec_id,title))+'</a></div>'+items+'</div>')
 
 def sort_kr(entries):
     return sorted(entries, key=lambda e: re.sub(r'^["“‘\'『〈<\(]+','',e['kt']))
