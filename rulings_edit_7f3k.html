@@ -322,7 +322,7 @@ const IDB={db:()=>new Promise((ok,no)=>{const r=indexedDB.open('rulingEditor',1)
   get:async k=>{const d=await IDB.db();return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})},
   set:async(k,v)=>{const d=await IDB.db();return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}};
 let DIR=null;
-function start(d,ko,adb,label,cust){D=d; KO=ko||{}; ADB=adb||{_fetched:''}; CUST=Array.isArray(cust)?cust:[]; unstash(); buildItems(); cur=null; refresh(); $('#srcInfo').textContent='자료: '+label+(D.built?', 묶은 날 '+D.built:'')}
+function start(d,ko,adb,label,cust){D=d; KO=ko||{}; ADB=adb||{_fetched:''}; CUST=Array.isArray(cust)?cust:[]; unstash(); buildItems(); cur=null; refresh(); $('#srcInfo').textContent='불러온 곳: '+label+(D.built?', 룰링 데이터 갱신일 '+D.built:'')}
 async function readIn(dir,name){for(const d of [dir, await dir.getDirectoryHandle('json').catch(()=>null), await dir.getDirectoryHandle('자료').catch(()=>null)]){ if(!d) continue;
     try{const f=await (await d.getFileHandle(name)).getFile(); return {json:JSON.parse(await f.text()),dir:d}}catch(e){}} return null}
 async function openDir(dir){

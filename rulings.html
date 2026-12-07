@@ -353,7 +353,7 @@ function renderPlayer(camp){
     if(body) h+=D.products[camp].length>1?`<article class="rules-block"><h3 class="block-title">${esc(label)}</h3><div class="block-body">${body}</div></article>`:body;
   }
   if(!done.size) h+=`<article class="rules-block"><div class="block-body"><p>이 종류의 판정이 없습니다.</p></div></article>`;
-  h+=`<p class="cite" style="margin-top:1.5rem">자료: 허브 수록 공식 FAQ 한국어판, FFG 일반 FAQ와 규칙 문의 답변(arkham-build/arkhamlcg-metadata), 카드(ArkhamDB). 자료 묶은 날 ${esc(D.built)}.</p>`;
+  h+=`<p class="cite" style="margin-top:1.5rem">자료: 허브 수록 공식 FAQ 한국어판, FFG 일반 FAQ와 규칙 문의 답변(arkham-build/arkhamlcg-metadata), 카드(ArkhamDB). 룰링 데이터 갱신일 ${esc(D.built)}.</p>`;
   $('#panel').innerHTML=h; if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=(c.ko||c.en)+' 플레이어 카드 | 룰링 모음'; toc();
 }
 function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출처
@@ -395,7 +395,7 @@ function render(code){
   for(const [e,list] of Object.entries(g.shared)){const l=list.filter(show); if(!l.length) continue;
     h+=`<div class="sf-shhead"><h3>${esc(setName(e))} 공용 조우 세트</h3><span class="n">${l.length}건</span><button type="button" class="sf-shtog" aria-expanded="true">접기 ▴</button></div><div class="sf-shbody"><p class="sf-sharednote"><b><i>${esc(setName(e))}</i></b> 세트를 사용하는 시나리오 ${D.sets[e].n}곳에 모두 적용되는 규칙입니다.</p>${scenBlocks(l,s)}</div>`}
   if(!all.length) h+=`<article class="rules-block"><div class="block-body"><p>아직 이 시나리오에 등록된 FAQ가 없습니다.</p><p>FFG 공식 FAQ나 규칙 문의 답변이 나오면 자동으로 이 자리에 붙습니다. 새 공식 FAQ의 한국어 번역도 카드 번호와 함께 자료에 넣으면 여기에 함께 실립니다.</p></div></article>`;
-  h+=`<p class="cite" style="margin-top:1.5rem">자료: FFG 공식 FAQ, 캠페인 정오, 규칙 문의 답변(arkham-build/arkhamlcg-metadata), 카드와 조우 세트(ArkhamDB), 허브 수록 공식 FAQ 한국어판. 자료 묶은 날 ${esc(D.built)}.</p>`;
+  h+=`<p class="cite" style="margin-top:1.5rem">자료: FFG 공식 FAQ, 캠페인 정오, 규칙 문의 답변(arkham-build/arkhamlcg-metadata), 카드와 조우 세트(ArkhamDB), 허브 수록 공식 FAQ 한국어판. 룰링 데이터 갱신일 ${esc(D.built)}.</p>`;
   $('#panel').innerHTML=h; if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=sName(code)+' | 룰링 모음'; toc();
   const a=$('#toc .idx-item.active'); if(a){const ts=$('#toc-scroll'); if(a.offsetTop<ts.scrollTop||a.offsetTop>ts.scrollTop+ts.clientHeight-40) ts.scrollTop=a.offsetTop-ts.offsetTop-ts.clientHeight/3}
 }
