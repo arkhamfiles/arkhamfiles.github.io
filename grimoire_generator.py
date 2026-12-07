@@ -376,6 +376,9 @@ def entry_html(e):
     if imgs and row: imgs='<div class="rb-row">'+imgs+'</div>'
     body=render_parts(e["parts"])+subs
     if e['key'] in IMAGE_REPLACES_BODY and imgs: body=''
+    btns=''.join('<a class="ext-btn" href="'+html.escape(u,quote=True)+'" target="_blank" rel="noopener">'+html.escape(t)+' ↗</a>'
+                 for t,u in ENTRY_BUTTONS.get(e['key'],[]))
+    if btns: body+='<p class="ext-btns">'+btns+'</p>'
     return ('<article class="'+cls+'" id="'+e["key"]+'">'+title+
             '<div class="block-body">'+body+imgs+'</div></article>')
 
@@ -573,6 +576,11 @@ ENTRY_IMAGES = {
 IMAGE_REPLACES_BODY = set()
 # 이미지를 가로로 나란히 배치할 항목
 ENTRY_IMAGES_ROW = {'c2-anat-scenario_card_anatomy_key'}
+# 항목 본문 아래에 붙이는 외부 링크 버튼: 항목 id → [(문구, URL)]
+ENTRY_BUTTONS = {
+    'c2-encv-legacy_encounter_sets': [('인쇄용 파일 받기 (코리아보드게임즈)',
+        'https://www.koreaboardgames.com/magazine/dataDetail?boardCd=rule&postNo=356')],
+}
 
 def img_aspect(rel):
     """가로/세로 비율. 나란히 배치 시 flex-grow 로 써서 두 이미지의 높이를 맞춘다."""
