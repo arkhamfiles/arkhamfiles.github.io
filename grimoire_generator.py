@@ -739,7 +739,7 @@ def main():
     sections, order = build_entries(rows)
     panels = assemble(sections)
     doc = open(target, encoding='utf-8').read()
-    header = ('<div class="chapter-header"><h1>챕터 2 · 아컴 마도서</h1></div>')
+    header = ('<div class="chapter-header"><h1>챕터 2: 아컴 마도서</h1></div>')
     conf = [
       ('rules','<div class="content-panel grimoire-list" data-sub="rules" data-ch="c2">',header),
       ('errata','<div class="content-panel grimoire-list" data-sub="errata" data-ch="c2">',None),
