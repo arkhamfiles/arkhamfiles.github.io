@@ -1,0 +1,794 @@
+{
+ "\"After your turn ends\" reactions trigger after any \"At the end of your turn\" abi": [
+  "던_0057"
+ ],
+ "\"As If\": Some card effects allow": [
+  "코_0036"
+ ],
+ "\"As If\": This was added to the FAQ": [
+  "코_0036"
+ ],
+ "\"As If\": This was added to the FAQ (v.1.7, March 2020) and then amended (v.1.8, ": [
+  "코_0036"
+ ],
+ "\"As long as the card has the potential to change the game state, you can begin t": [
+  "던_0102"
+ ],
+ "\"At the end of the round\" effects trigger after \"When the round ends\" effects (e": [
+  "코_0147"
+ ],
+ "\"Card abilities only interact with other cards that are in play, unless the abil": [
+  "코_0189"
+ ],
+ "\"Does the restriction on 'giving' signature cards to other investigators in the ": [
+  "던_0192"
+ ],
+ "\"Ignore the text on the unrevealed side of Arkham Asylum locations\" gained from ": [
+  "칼_0070"
+ ],
+ "\"The fact of the matter is that 99% of the time, this card is going to be used i": [
+  "칼_0118"
+ ],
+ "'Play' and 'Commit' are two different game terms. Wendy's Amulet allows you to '": [
+  "코_0033"
+ ],
+ "-- example: \"Skids\" O'Toole has Leo De Luca in play and is engaged with a Ghoul ": [
+  "코_0073"
+ ],
+ "A: If the action eliminated an investigator, another investigator can't play Tim": [
+  "칼_0125"
+ ],
+ "Ability": [
+  "코_0189"
+ ],
+ "According to our current rulings, “you” are “dealt damage” when your investigato": [
+  "던_0181"
+ ],
+ "Additionally, the minimum experience cost for upgrading any card is always 1 (se": [
+  "잊_0038"
+ ],
+ "All cards committed to a test are committed simultaneously. This means you canno": [
+  "던_0050"
+ ],
+ "Also applies to [action] card abilities with action designators (Move, Fight, Ev": [
+  "코_0185"
+ ],
+ "Also noting that the “play” action taken by playing Astral Travel would only res": [
+  "칼_0020"
+ ],
+ "Answering the question \"What happens if two investigators each have The Thing Th": [
+  "칼_0023"
+ ],
+ "Any investigator at the same location as \"Skids\" O'Toole with Hospital Debts in ": [
+  "코_0023"
+ ],
+ "Any investigator at the same location as Roland Banks with Cover Up in his threa": [
+  "코_0010"
+ ],
+ "Any investigator at the same location as the investigator with Psychosis in thei": [
+  "코_0135"
+ ],
+ "Any investigator may investigate the location with Searching for Izzie attached ": [
+  "던_0024"
+ ],
+ "Automatic Success/Failure & Automatic Evasion": [
+  "코_0110"
+ ],
+ "Automatic Success/Failure & Automatic Evasion: Some card effects make an investi": [
+  "코_0110"
+ ],
+ "Automatic Success/Failure: Some card effects": [
+  "코_0007"
+ ],
+ "Automatic Success/Failure: Some card effects make an investigator automatically ": [
+  "코_0007"
+ ],
+ "Can I use The Home Front to 'move' a damage onto Poltergeist, given it says 'can": [
+  "칼_0034"
+ ],
+ "Clarification: 'Engaging Enemies vs Being Engaged by Enemies: When an investigat": [
+  "던_0015"
+ ],
+ "Clarification: If a skill test both automatically succeeds and automatically fai": [
+  "잊_0004"
+ ],
+ "Clarification: If an investigator is instructed to “resolve” multiple revealed c": [
+  "잊_0050"
+ ],
+ "Correct, there is nothing stopping you from healing horror from the Necronomicon": [
+  "잊_0072"
+ ],
+ "Corrosion compels you to discard Item assets from play and/or from your hand unt": [
+  "칼_0040"
+ ],
+ "Deciphered Reality is not a replacement effect; its effect doesn’t use any form ": [
+  "던_0211"
+ ],
+ "Defeating this enemy as normal will also add it to your victory display.": [
+  "코_0165"
+ ],
+ "Defensive Stance is not infinite; it only accounts for your current printed stat": [
+  "칼_0053"
+ ],
+ "Do not double any Reactions to a successful skill test (e.g. Dr. Milan Christoph": [
+  "던_0049"
+ ],
+ "Exhausting Robes of Endless Night (2) when you play Astral Travel would not resu": [
+  "칼_0020"
+ ],
+ "First determine the results of the successful test (including any additional eff": [
+  "던_0047"
+ ],
+ "Follow-up Q: To be completely clear, does Frozen in Fear make the move granted f": [
+  "코_0188"
+ ],
+ "For Blinding Light and similar cards, the \"if a special symbol is revealed...\" p": [
+  "던_0048"
+ ],
+ "For example: Patrice uses the ability on Hope": [
+  "코_0110"
+ ],
+ "For example: Patrice uses the ability on Hope, which reads: “[action] If Hope is": [
+  "코_0110"
+ ],
+ "Generally speaking, investigating is the act of investigating a location. Themat": [
+  "던_0210"
+ ],
+ "His static ability affects each investigator in his location (not just the beare": [
+  "코_0140"
+ ],
+ "However, let’s say X was 6. In this example, you cannot reach the threshold, so ": [
+  "칼_0040"
+ ],
+ "If \"Skids\" is eliminated (by being defeated or taking a resign action) while Hos": [
+  "코_0024"
+ ],
+ "If Jenny is eliminated (by being defeated or taking a resign action) while Searc": [
+  "던_0025"
+ ],
+ "If Lita leaves play while a player controls her temporarily during \"The Gatherin": [
+  "코_0154"
+ ],
+ "If Quick Thinking is committed to another investigator's test or a test at any t": [
+  "던_0156"
+ ],
+ "If Roland is eliminated (by being defeated or taking a resign action) while Cove": [
+  "코_0016"
+ ],
+ "If a chaos token effect causes an investigator to automatically": [
+  "코_0007",
+  "코_0110"
+ ],
+ "If a chaos token effect causes an investigator to automatically succeed or fail ": [
+  "코_0110",
+  "코_0007"
+ ],
+ "If an ability “automatically evades”": [
+  "코_0110"
+ ],
+ "If an ability “automatically evades” 1 or more enemies, this is not the same as ": [
+  "코_0110"
+ ],
+ "If it is known that an investigator automatically succeeds": [
+  "코_0007",
+  "코_0110"
+ ],
+ "If it is known that an investigator automatically succeeds or fails at a skill t": [
+  "코_0110",
+  "코_0007"
+ ],
+ "If you add this to your hand without drawing (e.g. via Research Librarian), the ": [
+  "코_0020"
+ ],
+ "If you already have Hypochondria out, that's insta-death, congratulations :) [au": [
+  "코_0204"
+ ],
+ "If you are forced to redraw a chaos token due to Rex's Curse, and you draw [elde": [
+  "던_0007"
+ ],
+ "If you can reach this threshold, you may pick and choose which Item assets are d": [
+  "칼_0040"
+ ],
+ "If you choose to discard a clue from Cover Up, the clue on your location remains": [
+  "코_0012"
+ ],
+ "If you commit Deduction to another player's investigation attempt, that other pl": [
+  "코_0067"
+ ],
+ "If you commit Deduction to the test and succeed, you will find 1 clue at your lo": [
+  "던_0045"
+ ],
+ "If you fail the test and draw Psychosis, its Forced ability will immediately tri": [
+  "코_0203"
+ ],
+ "If you fail the test, you take 1 damage and 1 horror, then move to Rivertown.": [
+  "코_0200"
+ ],
+ "If you have Dark Memory in your hand when you draw Amnesia, you must choose and ": [
+  "코_0031"
+ ],
+ "If you have Frozen in Fear in your threat area, using Duke's first ability would": [
+  "던_0030"
+ ],
+ "If you lose an asset that grants you additional slots, you must discard cards in": [
+  "던_0120"
+ ],
+ "If you pass the test, nothing happens.": [
+  "코_0199"
+ ],
+ "If you play Dodge or Hypnotic Gaze on \"Wolf-Man\" Drew's attack, it interrupts th": [
+  "코_0163"
+ ],
+ "If you play Dodge or Hypnotic Gaze on Servant of the Lurker's attack, it interru": [
+  "던_0099"
+ ],
+ "If you play Dodge or Hypnotic Gaze on Yithian Observer's attack, it interrupts t": [
+  "코_0206"
+ ],
+ "If you play a card while engaged with Yithian Observer, it will make an attack o": [
+  "코_0205"
+ ],
+ "If you reveal an [auto_fail] auto-fail token, your total skill value is consider": [
+  "코_0116"
+ ],
+ "If you take an action that qualifies as either of your additional actions, e.g. ": [
+  "코_0072",
+  "던_0157"
+ ],
+ "If you use Quick Thinking during the Mythos Phase and activate Rite of Seeking, ": [
+  "던_0053"
+ ],
+ "If you use Sleight of Hand to put Jenny's Twin .45s into play, you never pay the": [
+  "던_0022"
+ ],
+ "If you use this to draw a card with the same triggering condition (e.g. Close Ca": [
+  "코_0071"
+ ],
+ "If you used Lola Santiago’s ability during the player windows of the test, the X": [
+  "잊_0057"
+ ],
+ "If you were the last investigator to take a turn and played “Let God sort them o": [
+  "던_0053"
+ ],
+ "In response to \"Can you boost a stat that isn't being tested?\": \"There is nothin": [
+  "던_0165"
+ ],
+ "Jewel of Aureolus triggers after the chaos token is revealed, but before any of ": [
+  "던_0190"
+ ],
+ "List of Fortune cards that Rex cannot include in his deck.": [
+  "던_0004"
+ ],
+ "Lita's +1 damage bonus only applies to Fight actions, not to any other effects t": [
+  "코_0151"
+ ],
+ "Locations do not leave play when they flip from revealed to unrevealed (even if ": [
+  "던_0204"
+ ],
+ "Lola Hayes would not be limited by her constant ability during Setup. She could ": [
+  "칼_0003"
+ ],
+ "Machete will not provide a damage bonus for attacking a disengaged enemy (evaded": [
+  "코_0041"
+ ],
+ "Machete will provide a damage bonus for attacking a Massive enemy, as long as it": [
+  "코_0042"
+ ],
+ "Man, Lunatics are pretty relentless when being manipulated by Him Who Is Not To ": [
+  "칼_0089"
+ ],
+ "Moving damage or horror is different from 'dealing' or 'taking' damage or horror": [
+  "코_0021"
+ ],
+ "Moving secrets from Forbidden Knowledge to your resource pool does not count as ": [
+  "코_0085"
+ ],
+ "Multiple copies of Frozen in Fear stack: if you draw a second copy, it enters pl": [
+  "코_0186"
+ ],
+ "No: \"To be or to become damaged would include anything that would place, add, or": [
+  "칼_0034"
+ ],
+ "Norman Withers would not have the top card of his deck revealed during Setup.": [
+  "칼_0003"
+ ],
+ "Note that this Act only refers to Unique cultists. Acolyte and Wizard of the Ord": [
+  "코_0160"
+ ],
+ "Note that this entry only applies when multiple chaos tokens are “resolved.” If ": [
+  "잊_0050"
+ ],
+ "Note that when assets run out of charges, they don't automatically get discarded": [
+  "코_0190"
+ ],
+ "On the 'additional action': When spending actions during your turn, the first ac": [
+  "코_0073"
+ ],
+ "Once you discard all clues from Cover Up, it stays in your threat area until the": [
+  "코_0015"
+ ],
+ "Only Shotgun's base damage it limited from 1 to 5, other card effects that provi": [
+  "코_0052"
+ ],
+ "Oops! does not specify to deal the damage an attack would have dealt if it had b": [
+  "던_0105"
+ ],
+ "Oops! vs Shotgun: if you play Oops! on a failed attack with Shotgun, the damage ": [
+  "던_0105"
+ ],
+ "Other card abilities or game effects do not resolve with the altered": [
+  "코_0036"
+ ],
+ "Pathfinder's [lighting] ability is not an action or [action], so it does not inc": [
+  "던_0103"
+ ],
+ "Pay Day will NOT grant resources for Fast cards played or “action triggered abil": [
+  "코_0187"
+ ],
+ "Pay Day will grant 1 resource for each basic action taken, any effect that state": [
+  "코_0187"
+ ],
+ "Q: A recent ruling on Neither Rain nor Snow stated that keywords like Alert and ": [
+  "잊_0067"
+ ],
+ "Q: As this does not replace the Investigate action, do you still get a clue ? A:": [
+  "칼_0082"
+ ],
+ "Q: Can Ancient Stone (Minds in Harmony) heal horror from Daisy's The Necronomico": [
+  "잊_0072"
+ ],
+ "Q: Can Bob Jenkins use his additional action to play Item assets from his own ha": [
+  "지_0007"
+ ],
+ "Q: Can Eidetic Memory be used to copy signature events with the Insight trait? F": [
+  "칼_0112"
+ ],
+ "Q: Can I play Dark Insight or Ward of Protection II to cancel another player's t": [
+  "칼_0104"
+ ],
+ "Q: Can I play Time Warp after an action ends with an investigator being defeated": [
+  "칼_0125"
+ ],
+ "Q: Can I play an Ethereal Slip in the Dream-Gate? What would happen if it could ": [
+  "꿈_0003"
+ ],
+ "Q: Can I use Cheat Death to avoid being defeated by \"I'll see you in hell!\"? A: ": [
+  "칼_0080"
+ ],
+ "Q: Can I use Dumb Luck on an enemy that hasn't come from the encounter deck, suc": [
+  "잊_0015"
+ ],
+ "Q: Can you discard Clasp of Black Onyx to Corrosion or Realm of Madness if you c": [
+  "칼_0041"
+ ],
+ "Q: Can you include Arcane Research in your deck at the start of the campaign? If": [
+  "잊_0039"
+ ],
+ "Q: Can you play Time Warp after an action ends the game? A: Note that you could ": [
+  "칼_0120"
+ ],
+ "Q: Can you please illustrate how Snare Trap interacts with an investigator faili": [
+  "칼_0089"
+ ],
+ "Q: Can you use Calling in Favors on Helpless Passenger or Innocent Reveler? A: Y": [
+  "던_0135"
+ ],
+ "Q: Can you use Uncage the Soul on The Painted World when it's copying a non-Spel": [
+  "칼_0007"
+ ],
+ "Q: Do I get Time Warp back after I play Time Warp? A: Time Warp itself is not re": [
+  "칼_0126"
+ ],
+ "Q: Do neutral cards count as a class for the purposes of Synergy cards? A: No. N": [
+  "지_0008"
+ ],
+ "Q: Does Arcane Research with Archaic Glyphs, where you're upgrading a non-Spell ": [
+  "잊_0037"
+ ],
+ "Q: Does Double or Nothing work with extra action effects like Quick Thinking or ": [
+  "칼_0095",
+  "던_0051"
+ ],
+ "Q: Does Gray's Anatomy heal damage/horror? Or is it only considered to modify th": [
+  "진_0013"
+ ],
+ "Q: Does Mind Wipe blank the damage and horror icons of an enemy? A: Damage and h": [
+  "코_0096"
+ ],
+ "Q: Does a skill test end at the same time as the action spent to trigger it, if ": [
+  "잊_0066"
+ ],
+ "Q: Does the \"to a maximum of +3\" on Gray's Anatomy mean that it is a maximum of ": [
+  "진_0014"
+ ],
+ "Q: Does the 'move' on Ursula's [elder_sign] effect trigger AoOs? A: It does not.": [
+  "잊_0002"
+ ],
+ "Q: Double, Double vs Pay Day. Can the [reaction] of Double, Double be initiated ": [
+  "잊_0074"
+ ],
+ "Q: Double, Double vs The Painted World. I imagine The Painted World cannot be pl": [
+  "칼_0009"
+ ],
+ "Q: Enraptured adds 1 charge or secret to an asset you control. Under \"uses\" in t": [
+  "칼_0014"
+ ],
+ "Q: For cards like Deny Existence, \"I've had worse…\", Delay the Inevitable, etc, ": [
+  "던_0181"
+ ],
+ "Q: For the card Storm of Spirits and Mk 1 Grenades, the text reads: \"(any additi": [
+  "칼_0061"
+ ],
+ "Q: For the skill card Ghastly Possession, is the second choice a lasting effect ": [
+  "진_0021"
+ ],
+ "Q: Heart of the Elders: the resolution from part A states that \"Investigators ma": [
+  "잊_0069"
+ ],
+ "Q: How do Adaptable, Down the Rabbit Hole and Arcane Research interact with Inns": [
+  "던_0104",
+  "잊_0041"
+ ],
+ "Q: How does The Painted World interact with Crystallizer of Dreams, as they both": [
+  "칼_0008"
+ ],
+ "Q: How does Yaotl work in combination with Steadfast, Curiosity, Cunning, Prophe": [
+  "잊_0017"
+ ],
+ "Q: How does this card interact with Quantum Flux? Do you need to be able to reca": [
+  "칼_0123"
+ ],
+ "Q: How does this card interact with, say, playing a card in a free trigger windo": [
+  "칼_0124"
+ ],
+ "Q: How does this skill work in combination with the [survivor] ally Yaotl (which": [
+  "칼_0105"
+ ],
+ "Q: How/can Mandy Thompson resolve her reaction ability to \"resolve an additional": [
+  "진_0011"
+ ],
+ "Q: I have Ritual Candles in play and take a test. Step 3 occurs, where I pull a ": [
+  "던_0054"
+ ],
+ "Q: I have a question about effects like Old Keyring, which have lasting effects ": [
+  "잊_0057"
+ ],
+ "Q: I have a question about effects that \"end your turn\". I'm the last investigat": [
+  "던_0053"
+ ],
+ "Q: I have a question about some card interactions for cards that trigger 'at the": [
+  "지_0004"
+ ],
+ "Q: I have a question concerning Sefina Rousseau and Diana Stanley. Are cards put": [
+  "칼_0000"
+ ],
+ "Q: I have question about working of card In the Thick of It in Standalone Mode. ": [
+  "지_0054"
+ ],
+ "Q: I was wondering if you could provide an official ruling on how Swarm cards in": [
+  "코_0098"
+ ],
+ "Q: If I fail a test that has costs other than actions associated with it (like s": [
+  "잊_0065"
+ ],
+ "Q: If I play Old Shotgun and then play an event, does it gain ammo? A: No. The u": [
+  "지_0039"
+ ],
+ "Q: If I use Sixth Sense to search at a location in \"City of the Elder Things\" an": [
+  "지_0060"
+ ],
+ "Q: If I use the The Gold Pocket Watch to repeat the investigation phase, do I ge": [
+  "던_0214"
+ ],
+ "Q: If I'm upgrading two Strange Solutions in my deck, what is the process for th": [
+  "잊_0035"
+ ],
+ "Q: If Luke Robinson is already in the Dream-Gate and cannot move for some reason": [
+  "잊_0028"
+ ],
+ "Q: If Patrice Hathaway uses In the Thick of It to purchase Versatile to purchase": [
+  "꿈_0026"
+ ],
+ "Q: If Wendy's Amulet is already in play, suppose Wendy has only 2 Easy Mark left": [
+  "코_0037"
+ ],
+ "Q: If a Young Psychopath or Maniac is moved \"one location at a time\" by Dance of": [
+  "칼_0035"
+ ],
+ "Q: If the agenda or act in Boundary Beyond advances to 3, and that causes the ve": [
+  "잊_0051"
+ ],
+ "Q: If you decide to purchase Arcane Research after a scenario, can you take adva": [
+  "잊_0040"
+ ],
+ "Q: If you draw Mysterious Chanting while all investigators are locked away in th": [
+  "칼_0054"
+ ],
+ "Q: If you use Dr. Elli Horowitz to get The Chthonian Stone, does the token still": [
+  "잊_0011"
+ ],
+ "Q: If you use Persuasion against a Humanoid enemy without a regular encounter ca": [
+  "잊_0033"
+ ],
+ "Q: In the rules for St.2 of a skill test, it says \"The investigator performing t": [
+  "칼_0053"
+ ],
+ "Q: In the scenario To the Forbidden Peaks, I am moving to a location which has T": [
+  "지_0058"
+ ],
+ "Q: Lola Hayes, while she obviously must be [seeker] to play Eidetic Memory, does": [
+  "칼_0111"
+ ],
+ "Q: My location has exactly one clue. I'm Roland Banks and Cover Up weakness is i": [
+  "코_0017"
+ ],
+ "Q: Per FAQ 2.0 entry 2.19 \"Take an action\" vs \"Perform/resolve an action\"] we ar": [
+  "코_0187"
+ ],
+ "Q: Regarding Heirloom of Hyperborea, the text reads \"After you play a Spell card": [
+  "코_0027"
+ ],
+ "Q: Robes of Endless Night has a [reaction] triggered ability that makes it so pl": [
+  "칼_0020"
+ ],
+ "Q: Several Train Car locations offer the player a choice to either discard cards": [
+  "던_0126"
+ ],
+ "Q: Some investigators' Signature Cards (e.g. Mark's Sophie, Pete's Duke and Dian": [
+  "던_0031"
+ ],
+ "Q: Survival Knife's [reaction] ability allows you to perform a Fight action agai": [
+  "잊_0010"
+ ],
+ "Q: The FAQ specifies that effects that apply to “the next scenario” only apply t": [
+  "지_0061"
+ ],
+ "Q: The rules reference and the FAQ both imply that abilities only work during se": [
+  "칼_0003"
+ ],
+ "Q: There's an old ruling that says if you use Mind Wipe on Swamp Leech and attem": [
+  "코_0099"
+ ],
+ "Q: What happens if I play 21 or Bust and the combined value of the revealed toke": [
+  "지_0022"
+ ],
+ "Q: What happens if I play Emergency Cache and the drawn card is Paranoia? A: \"Le": [
+  "던_0141"
+ ],
+ "Q: What happens if I reveal a frost ([frost]), bless ([bless]), or curse ([curse": [
+  "지_0023"
+ ],
+ "Q: What happens if the action that's being undone has (as per special symbols in": [
+  "칼_0119"
+ ],
+ "Q: What is a \"basic action\" for the purposes of Close the Circle? A: A basic act": [
+  "지_0028"
+ ],
+ "Q: When I draw Dark Bidding, it instructs me to attach to the Hunting Horror eve": [
+  "던_0230"
+ ],
+ "Q: When one player uses Guidance to give a second player an additional action du": [
+  "던_0215"
+ ],
+ "Q: When returning the game state to 'exactly the way it was before that action w": [
+  "칼_0121"
+ ],
+ "Q: Which triggers first: Parallel Agnes Baker ability or Heirloom of Hyperborea?": [
+  "코_0004"
+ ],
+ "Q: While playing a “Return to” scenario, what do I do if a campaign guide instru": [
+  "코_0214"
+ ],
+ "Q: Who resolves the first Forced effect on Hunting Horror? Do you just pick a pl": [
+  "던_0115"
+ ],
+ "Q: With Fence, can I play an Illicit asset (or appropriate event, such as Pay Da": [
+  "잊_0036"
+ ],
+ "Q: You explained that the trigger time points for Double, Double and Heirloom of": [
+  "코_0028"
+ ],
+ "Q: [part 1 of 2, splitting for clarity] I am a bit confused as to how Handcuffs ": [
+  "잊_0084"
+ ],
+ "Q: [part 2, following on from previous Q&A] I thought you can't with Olive becau": [
+  "던_0055"
+ ],
+ "Roland’s ability can be used as normal after you defeat this enemy.": [
+  "코_0141"
+ ],
+ "Setup for The Essex County Express tells you to ignore 'upon entry' effects. The": [
+  "던_0134"
+ ],
+ "Since clues are gained during Step 7 of an investigation skill test, Crack the C": [
+  "잊_0057"
+ ],
+ "Slots are a constant restriction on the cards you can have in play, and somethin": [
+  "던_0121"
+ ],
+ "So, here’s what would happen in this circumstance: If a Lunatic has Snare Trap a": [
+  "칼_0089"
+ ],
+ "Straitjacket vs The King in Yellow or The Necronomicon: if you have Straitjacket": [
+  "칼_0074"
+ ],
+ "The \"When you would fail a skill test\" triggering condition comes before the \"Af": [
+  "코_0115"
+ ],
+ "The Forced effect moves each Brood of Yog-Sothoth in play. If you have multiple ": [
+  "던_0169"
+ ],
+ "The Forced effect moves each Brood of Yog-Sothoth irrespective of if they were a": [
+  "던_0171",
+  "던_0170",
+  "던_0177"
+ ],
+ "The Forced effect on Rampaging Creatures, Biding Its Time and Horrors Unleashed ": [
+  "던_0177"
+ ],
+ "The Forced effect triggers after you play an event from either your hand or your": [
+  "코_0034"
+ ],
+ "The Painted World vs Delve Too Deep: Whenever a card leaves play, any lasting or": [
+  "칼_0005"
+ ],
+ "The Painted World vs Fast cards (such as Elusive or Ward of Protection): The Pai": [
+  "칼_0006"
+ ],
+ "The [reaction] reaction ability on this card is not Forced, so you may choose no": [
+  "코_0011"
+ ],
+ "The ability ceases to apply if you play Sure Gamble.": [
+  "코_0198"
+ ],
+ "The ability works with special tokens that reference the scenario card.": [
+  "코_0197"
+ ],
+ "The enemy is not defeated, so you do not add it to your Victory Display if it ha": [
+  "코_0068"
+ ],
+ "The new FAQ (v.1.3, May 2018) entry changes the slot rule to the following: \"If ": [
+  "잊_0006"
+ ],
+ "The rules reference on Experience states \"When purchasing a higher level version": [
+  "던_0183"
+ ],
+ "The word 'Additional' means 'in addition to other clues you discover', i.e. it m": [
+  "코_0066"
+ ],
+ "This agenda can move exhausted (evaded) enemies.": [
+  "코_0146"
+ ],
+ "This also means that the previous ruling on Delay the Inevitable and similar car": [
+  "던_0181"
+ ],
+ "This card will prompt a lot of crazy rules questions. Here are some answers. The": [
+  "칼_0118"
+ ],
+ "This does mean that, if you activated the ability on Beat Cop while you had Hypo": [
+  "던_0181"
+ ],
+ "This effect forces an enemy to do 4 effects (ready, move, engage, and attack). G": [
+  "칼_0089"
+ ],
+ "This effect will evade and exhaust all enemies in your location, even those that": [
+  "코_0112"
+ ],
+ "This includes all steps of the indicated ability/action": [
+  "코_0036"
+ ],
+ "Triggers even if you assign horror to an asset you control (you're still taking ": [
+  "코_0136"
+ ],
+ "Using the Parley ability to add this enemy to your victory display does not coun": [
+  "코_0164"
+ ],
+ "Victory: X is a part of the enemy's printed text box. If you cast Mind Wipe on a": [
+  "코_0095"
+ ],
+ "When Crazed Shoggoth attacks you, it creates a lasting effect that causes you to": [
+  "던_0205"
+ ],
+ "When Hunting Horror leaves play and is placed in the void, any doom or damage on": [
+  "던_0114"
+ ],
+ "When a phase is skipped, it is skipped in its entirety. Reactions to that phase ": [
+  "던_0213"
+ ],
+ "When a token is 'cancelled' or 'ignored' in its entirety (such as through Wendy ": [
+  "코_0107"
+ ],
+ "When discarding cards to Passenger Car's Forced effect, [wild] icons are conside": [
+  "던_0125",
+  "던_0129",
+  "던_0131",
+  "던_0127"
+ ],
+ "When using Duke's Investigate ability, you pay costs first (exhaust Duke), then ": [
+  "던_0029"
+ ],
+ "When you 'take control' of a card, it enters your play area (not your hand).": [
+  "코_0152"
+ ],
+ "When you use the ability to search the top 3 cards, if there is a Spell among th": [
+  "코_0088"
+ ],
+ "While resolving the B side of this agenda (A Creature of the Void), the A side (": [
+  "던_0108"
+ ],
+ "While resolving the B side of this agenda (Hunted Down), the A side (Shadows Dee": [
+  "던_0109"
+ ],
+ "Yes, Old Keyring would give -2 shroud to the location for the duration of the in": [
+  "잊_0057"
+ ],
+ "You can exile Stroke of Luck even if you draw the [auto_fail] symbol. The test i": [
+  "던_0193"
+ ],
+ "You can only 'discover' a clue if there is a clue on your location.": [
+  "코_0001"
+ ],
+ "You can only have 1 copy of your investigator's signature card": [
+  "코_0009"
+ ],
+ "You can only have 1 copy of your investigator's signature card in your deck. The": [
+  "코_0009"
+ ],
+ "You can trigger Cover Up both when you successfully investigate, and when you di": [
+  "코_0013"
+ ],
+ "You can trigger Roland's [reaction] reaction after you use any card under your c": [
+  "코_0000"
+ ],
+ "You can use Stray Cat to evade an enemy that you're not engaged with.": [
+  "코_0109"
+ ],
+ "You can use the reaction ability to discover a clue even if the successful inves": [
+  "던_0006"
+ ],
+ "You cannot choose and discard The Necronomicon or Baron Samedi because they 'can": [
+  "코_0191"
+ ],
+ "You cannot choose to discard a Weakness card from your hand, neither for exceedi": [
+  "코_0030"
+ ],
+ "You cannot trigger Cover Up if there are no clues on your location.": [
+  "코_0014"
+ ],
+ "You could not commit Perception while investigating Historical Society, because ": [
+  "칼_0053"
+ ],
+ "You don't need to pay Duke's cost when you start the game with him in play.": [
+  "던_0013"
+ ],
+ "You must discard as asset from play. Even though you control cards in your hand,": [
+  "코_0189"
+ ],
+ "You must either play this card (spend an action and pay 2 resources to place 1 d": [
+  "코_0029"
+ ],
+ "You take control of Lita only temporarily, until the end of the scenario. Taking": [
+  "코_0153"
+ ],
+ "[elder_sign] If a skill test automatically succeeds, the total difficulty of tha": [
+  "코_0006"
+ ],
+ "[reaction] If you use Wendy's ability to 'cancel a chaos token', treat it as if ": [
+  "코_0005"
+ ],
+ "[reaction] You cannot use Agnes' ability if you assign horror to an asset.": [
+  "코_0003"
+ ],
+ "a singular token. Likewise, when Premonition instructs that investigator to “Res": [
+  "잊_0050"
+ ],
+ "its engagement).": [
+  "코_0110"
+ ],
+ "resolved tokens. For example: An investigator plays Premonition , which reads: “": [
+  "잊_0050"
+ ],
+ "the ability, the most bonus damage you could deal to it with Gray’s would be +3 ": [
+  "진_0014"
+ ]
+}
