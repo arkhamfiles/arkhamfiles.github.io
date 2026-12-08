@@ -104,14 +104,24 @@ for it, (n, tl, bd) in zip(_gr, _c2):
     it['ko_html'] = {'title': tl, 'body': bd, 'anchor': f'c2-faq-q{n}'}
 
 # 허브 수록 공식 FAQ 한국어판(기존 사이트 데이터)
+def _qa_split(v):
+    """질문과 답변이 text 하나에 'Q: … A: …'로 붙어 있는 항목은 나눔(질문 칸 왼쪽 세로 바가 보이도록)"""
+    q, a = v.get('question_text', ''), v.get('answer_text') or v.get('text', '')
+    m = None if q else re.match(r'\s*Q\s*[:.：]\s*', a)
+    if m:
+        t = a[m.end():].replace('\r\n', '\n')
+        sep = re.search(r'\n\s*A\s*[:.：]\s*', t) or re.search(r'\n(?=\s*(?:○|1\)))', t)
+        if sep: q, a = t[:sep.start()].strip(), t[sep.end():].strip()
+    return q, a
 for k, v in J(f'{SITE}/json/faq.json').items():
     # card_list에 본문과 무관한 카드가 섞인 경우가 많음: 본문에 이름이 나오는 카드가 하나라도 있으면, 이름이 안 나오는 카드는 뺌
     _txt = re.sub(r'\s', '', (v.get('question_text') or '') + (v.get('answer_text') or v.get('text') or ''))
     _cl = [c for c in v.get('card_list', []) if c]
     _named = [c for c in _cl if (cards.get(c) or {}).get('name') and re.sub(r'\s', '', cards[c]['name']) in _txt]
     if _named: v = dict(v, card_list=_named)
+    _q, _a = _qa_split(v)
     add({'id': k, 'kind': 'cafe', 'cite': k, 'date': v.get('date', ''),
-         'q_ko': v.get('question_text', ''), 'a_ko': v.get('answer_text') or v.get('text', ''),
+         'q_ko': _q, 'a_ko': _a,
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
     if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
 
