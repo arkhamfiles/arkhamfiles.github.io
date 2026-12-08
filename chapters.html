@@ -50,6 +50,7 @@ img{max-width:100%;}
   transition:background .15s,color .15s;}
 .subtab:hover{background:var(--surface2);color:var(--crim);}
 .subtab.active{background:var(--crim);color:#fff;}
+a.subtab{text-decoration:none;}
 
 /* ---- layout ---- */
 .container{max-width:84rem;margin:0 auto;padding:1.1rem 1.2rem 4rem;}
@@ -458,6 +459,7 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
     <button class="subtab" data-subtab="rules">규칙</button>
     <button class="subtab" data-subtab="notes">규칙 보충 해설</button>
     <button class="subtab" data-subtab="faq">FAQ</button>
+    <a class="subtab c2only sublink" href="rulings.html">룰링 모음</a>
     <button class="subtab" data-subtab="taboo">금기 목록</button>
     <button class="subtab c2only" data-subtab="modreprints">개정되어 재수록된 카드</button>
     <button class="subtab c2only" data-subtab="changes">챕터 1과 달라진 규칙</button>
@@ -10268,7 +10270,7 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
   var search=document.getElementById('toc-search');
   var count=document.getElementById('search-count');
   var tabs=[].slice.call(document.querySelectorAll('.tab'));
-  var subtabs=[].slice.call(document.querySelectorAll('.subtab:not(.utilonly)'));
+  var subtabs=[].slice.call(document.querySelectorAll('.subtab:not(.utilonly):not(.sublink)'));
   var utiltabs=[].slice.call(document.querySelectorAll('.subtab.utilonly'));
   var C2_ONLY={modreprints:1,changes:1};
   var SUBTAB_LABELS={rules:'규칙',notes:'규칙 보충 해설',faq:'FAQ',taboo:'금기 목록',
@@ -10825,22 +10827,26 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
         .catch(function(e){ delete cache[code]; throw e; });
       return cache[code];
     }
+    var FAC={guardian:'수호자',seeker:'탐구자',rogue:'무법자',mystic:'신비주의자',survivor:'생존자',neutral:'중립'};
+    var TYP={act:'주요목적',agenda:'주요사건',asset:'자산',enemy:'적',enemy_location:'적-장소',event:'이벤트',investigator:'조사자',key:'열쇠',location:'장소',scenario:'시나리오',skill:'능력',story:'이야기',treachery:'음모'};
+    var SUB={weakness:'약점',basicweakness:'기본 약점'};
+    var PACK={"core":"기본판","rcore":"개정 기본판","core_2026":"기본판 (2026)","dwl":"던위치의 유산","tmm":"미스캐토닉 박물관","tece":"에식스 카운티 특급열차","bota":"제단에 흘린 피","uau":"차원 너머의 보이지 않는 존재","wda":"파멸이 기다리는 곳","litas":"시공간을 헤매다","ptc":"카르코사로 가는 길","eotp":"과거로부터의 메아리","tuo":"입에 담아선 안 될 맹세","apot":"진실의 망령","tpm":"창백한 가면","bsr":"검은 별이 떠오르다","dca":"어스레한 카르코사","tfa":"잊힌 시대","tof":"운명의 실 가닥","tbb":"경계 너머","hote":"고대 문명의 심장부","tcoa":"기록물의 도시","tdoy":"요스 깊은 곳으로","sha":"산산조각난 영겁","tcu":"끝맺지 못한 의식","tsn":"비밀 이름","wos":"죄악의 응보","fgg":"대의를 위하여","uad":"합일과 환멸","icc":"혼돈의 손아귀에서","bbt":"검은 옥좌 앞에","tde":"꿈을 먹는 자","sfk":"카다스를 찾아서","tsh":"천 가지 무시무시한 형체","dsm":"달의 어두운 면","pnr":"돌아갈 수 없는 다리","wgd":"신들이 기거하는 곳","woc":"우주의 가닥을 엮는 자","tic":"인스머스에 드리운 음모","itd":"너무나 깊은 수렁","def":"악마의 암초","hhg":"공포의 추격전","lif":"안개 속 한 줄기 빛","lod":"데이곤의 침소","itm":"몰아치는 소용돌이 속으로","eoep":"지구의 끝자락 조사자 확장","eoec":"지구의 끝자락 캠페인 확장","tskp":"진홍색 열쇠 조사자 확장","tskc":"진홍색 열쇠 캠페인 확장","fhvp":"햄록 베일의 축일 조사자 확장","fhvc":"햄록 베일의 축일 캠페인 확장","tdcp":"수몰된 도시 조사자 확장","tdcc":"수몰된 도시 캠페인 확장","cob":"피의 자손","cotr":"루가루의 저주","coh":"공포의 사육제","lol":"광기의 미궁","guardians":"심연의 수호자","hotel":"엑셀시어 호텔 살인사건","blob":"모든 것을 집어삼켜버린 멍울","wog":"이계신의 전쟁","mtt":"시간을 초월한 음모","fof":"한탕과 허탕","blbe":"(그거 빼고) 모든 것을 집어삼켜버린 멍울","hoth":"사냥꾼의 시간","tdor":"이성의 비가","iotv":"공허의 노여움","tdg":"심해의 차원문","tftbw":"검은 바람에 맞서서","bob":"바얄산도르의 피","dre":"어두운 계시","promo":"프로모","rtnotz":"돌아온 광신도의 밤","rtdwl":"돌아온 던위치의 유산","rtptc":"돌아온 카르코사로 가는 길","rttfa":"돌아온 잊힌 시대","rttcu":"돌아온 끝맺지 못한 의식","nat":"너새니얼 조","har":"하비 월터스","win":"위니프레드 해버먹","jac":"재클린 파인","ste":"스텔라 클라크","tom":"토미 멀둔","car":"캐롤린 펀","and":"앙드레 파텔","mar":"마리 램부","mig":"미겔 데 라 크루스","rod":"책이 아니면 죽음을","aon":"모 아니면 도","bad":"악연","btb":"수칙대로","rtr":"붉은 밀물 차오르니","otr":"또다시 길거리로","ltr":"영면","ptr":"정의의 길","rop":"과거의 유물","hfa":"해답을 찾아서","pap":"권총과 진주","enc":"매혹적인 앙코르","tmg":"한겨울밤의 축연","aof":"신념의 오라","film_fatale":"필름 파탈","dwlp":"던위치의 유산 조사자 확장","dwlc":"던위치의 유산 캠페인 확장","ptcp":"카르코사로 가는 길 조사자 확장","ptcc":"카르코사로 가는 길 캠페인 확장","tfap":"잊힌 시대 조사자 확장","tfac":"잊힌 시대 캠페인 확장","tcup":"끝맺지 못한 의식 조사자 확장","tcuc":"끝맺지 못한 의식 캠페인 확장","tdep":"꿈을 먹는 자 조사자 확장","tdec":"꿈을 먹는 자 캠페인 확장","ticp":"인스머스에 드리운 음모 조사자 확장","ticc":"인스머스에 드리운 음모 캠페인 확장","traces_to_nowhere_pack":"증발해버린 흔적"};
     function render(c){
       var h='<div class="cp-head"><div><div class="cp-name">'+(c.is_unique?'<span class="icon-unique"></span> ':'')+esc(c.name)+'</div>';
       if(c.subname) h+='<div class="cp-sub">'+esc(c.subname)+'</div>';
-      var meta=[c.faction_name,c.type_name].filter(Boolean).join(' · ');
-      if(c.xp) meta+=' · 레벨 '+c.xp;
-      if(c.cost!=null&&c.cost!=='') meta+=' · 비용 '+(c.cost<0?'X':c.cost);
+      var meta=[FAC[c.faction_code]||'',SUB[c.subtype_code]||'',TYP[c.type_code]||c.type_name||''].filter(Boolean).join(' ');
+      if(c.xp) meta+=', 레벨 '+c.xp;
+      if(c.cost!=null&&c.cost!=='') meta+=', 비용 '+(c.cost<0?'X':c.cost);
       h+='<div class="cp-meta">'+esc(meta)+'</div>';
       if(c.traits) h+='<div class="cp-traits">'+esc(c.traits)+'</div>';
       h+='</div>';
       if(c.imagesrc) h+='<img class="cp-img" alt="" src="https://arkhamdb.com'+esc(c.imagesrc)+'">';
       h+='</div>';
-      if(c.type_code==='investigator') h+='<div class="cp-meta">의지 '+c.skill_willpower+' · 지식 '+c.skill_intellect+' · 힘 '+c.skill_combat+' · 민첩 '+c.skill_agility+' · 체력 '+c.health+' · 정신력 '+c.sanity+'</div>';
+      if(c.type_code==='investigator') h+='<div class="cp-meta">의지 '+c.skill_willpower+', 지식 '+c.skill_intellect+', 힘 '+c.skill_combat+', 민첩 '+c.skill_agility+', 체력 '+c.health+', 정신력 '+c.sanity+'</div>';
       if(c.text) h+='<div class="cp-text">'+fmt(c.text)+'</div>';
       if(c.flavor) h+='<div class="cp-flavor">'+fmt(c.flavor)+'</div>';
       if(c.back_text) h+='<div class="cp-back">'+fmt(c.back_text)+'</div>';
-      h+='<div class="cp-foot">'+esc(c.pack_name||'')+(c.position?' #'+c.position:'')+' · ArkhamDB</div>';
+      h+='<div class="cp-foot">'+esc(PACK[c.pack_code]||c.pack_name||'')+(c.position?' '+c.position+'번':'')+', ArkhamDB</div>';
       return h;
     }
     function place(){

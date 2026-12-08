@@ -2,11 +2,11 @@
 """룰링 모음(rulings.html) 데이터 만들기.
 입력: arkhamlcg-metadata(영문 FAQ, 정오, 시나리오), arkhamdb-json-data(카드, 조우 세트, ko 번역),
       사이트 json/faq.json(공식 FAQ 한국어판), 룰링 편집기가 저장한 json/scenario_faq_ko.json,
-      json/arkhamdb_faq.json, json/korean_rulings.json(있으면).
+      json/arkhamdb_faq.json, json/korean_rulings.json, json/email_rulings.json(있으면).
 출력: json/scenario_faq.json(페이지가 읽는 단일 파일).
 사용: SETS_CSV=<기본판 2026 조우 세트 대응표.csv> python3 scenario_faq_generator.py META_DIR ADB_DIR SITE_DIR json/scenario_faq.json
 """
-import json, glob, os, sys, hashlib, re
+import html, json, glob, os, sys, hashlib, re
 
 META, ADB, SITE, OUT = sys.argv[1:5]
 J = lambda p: json.load(open(p, encoding='utf-8'))
@@ -104,11 +104,59 @@ for it, (n, tl, bd) in zip(_gr, _c2):
     it['ko_html'] = {'title': tl, 'body': bd, 'anchor': f'c2-faq-q{n}'}
 
 # 허브 수록 공식 FAQ 한국어판(기존 사이트 데이터)
+def _qa_split(v):
+    """질문과 답변이 text 하나에 'Q: … A: …'로 붙어 있는 항목은 나눔(질문 칸 왼쪽 세로 바가 보이도록)"""
+    q, a = v.get('question_text', ''), v.get('answer_text') or v.get('text', '')
+    m = None if q else re.match(r'\s*Q\s*[:.：]\s*', a)
+    if m:
+        t = a[m.end():].replace('\r\n', '\n')
+        sep = re.search(r'\n\s*A\s*[:.：]\s*', t) or re.search(r'\n(?=\s*(?:○|1\)))', t)
+        if sep: q, a = t[:sep.start()].strip(), t[sep.end():].strip()
+    return q, a
 for k, v in J(f'{SITE}/json/faq.json').items():
+    # card_list에 본문과 무관한 카드가 섞인 경우가 많음: 본문에 이름이 나오는 카드가 하나라도 있으면, 이름이 안 나오는 카드는 뺌
+    _txt = re.sub(r'\s', '', (v.get('question_text') or '') + (v.get('answer_text') or v.get('text') or ''))
+    _cl = [c for c in v.get('card_list', []) if c]
+    _named = [c for c in _cl if (cards.get(c) or {}).get('name') and re.sub(r'\s', '', cards[c]['name']) in _txt]
+    if _named: v = dict(v, card_list=_named)
+    _q, _a = _qa_split(v)
     add({'id': k, 'kind': 'cafe', 'cite': k, 'date': v.get('date', ''),
-         'q_ko': v.get('question_text', ''), 'a_ko': v.get('answer_text') or v.get('text', ''),
+         'q_ko': _q, 'a_ko': _a,
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
-    if k in ko_tr and ko_tr[k].get('v'): items[-1]['ko'] = {'v': ko_tr[k]['v'], 'why': ko_tr[k].get('why', '')}
+    if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
+
+# 허브 FAQ의 일반 규칙 항목 셋은 card_list가 바로 앞 항목과 어긋나 있음(예: ‘전용 카드’ 항목에 ‘자동 성공/실패’ 규칙 카드들이 붙음).
+# 첫 카드만 남기고 나머지 카드는 실제 내용이 맞는 항목으로 옮김
+CAFE_CARD_FIX = {'코_0009': '코_0007', '코_0112': '코_0110', '코_0038': '코_0036'}
+_cafe = {i['id']: i for i in items if i['kind'] == 'cafe'}
+for _src, _dst in CAFE_CARD_FIX.items():
+    if _src in _cafe and _dst in _cafe and len(_cafe[_src]['cards']) > 1:
+        _extra = _cafe[_src]['cards'][1:]
+        _cafe[_src]['cards'] = _cafe[_src]['cards'][:1]
+        _cafe[_dst]['cards'] = list(dict.fromkeys(_cafe[_dst]['cards'] + _extra))
+
+def adb_text(r):
+    """ArkhamDB 룰링 html → 허브 표기: 문단/항목은 줄바꿈, strong→b, em→i, 취소선(s/del) 유지,
+    카드 링크 → [이름](/card/코드), 아이콘 span → [기호]. 삽화가 표기 정정 안내(NB) 문단은 룰링이 아니라 뺌."""
+    h = r.get('html') or ''
+    if not h:
+        s = r.get('text', '')
+        s = re.sub(r'<span class="icon-([a-z_]+)"></span>', r'[\1]', s)
+        s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+        return re.sub(r'(?m)^\s*-\s+', '', s)
+    h = re.sub(r'<span class="icon-([a-z_]+)"[^>]*></span>', r'[\1]', h)
+    h = re.sub(r'<a href="(?:https?://(?:[a-z]+\.)?arkhamdb\.com)?/card/([0-9a-z]+)"[^>]*>(.*?)</a>', r'[\2](/card/\1)', h, flags=re.S)
+    h = re.sub(r'<a href="([^"]+)"[^>]*>', r'<a href="\1">', h)
+    h = re.sub(r'</?strong>', lambda m: m.group(0).replace('strong', 'b'), h)
+    h = re.sub(r'</?em>', lambda m: m.group(0).replace('em', 'i'), h)
+    h = re.sub(r'</?del>', lambda m: m.group(0).replace('del', 's'), h)
+    h = re.sub(r'<br\s*/?>|</li>|</p>', '\n', h)
+    h = re.sub(r'</?(ul|ol|li|p)[^>]*>', '', h)
+    h = re.sub(r'</?span[^>]*>', '', h)
+    h = html.unescape(h)
+    paras = [x.strip() for x in h.split('\n') if x.strip()]
+    paras = [x for x in paras if not re.search(r'misattributed illustrators', x)]
+    return '\n'.join(paras)
 
 # ArkhamDB 카드별 룰링(룰링 편집기가 json/arkhamdb_faq.json에 저장). 판정·번역은 scenario_faq_ko.json
 _adb = f'{SITE}/json/arkhamdb_faq.json'
@@ -116,10 +164,20 @@ if os.path.exists(_adb):
     for code, lst in J(_adb).items():
         if code.startswith('_'): continue
         for r in lst:
-            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': r.get('text', ''), 'cite': (r.get('updated') or '')[:10],
+            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r), 'cite': (r.get('updated') or '')[:10],
                   'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
             if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
             add(it)
+
+# FFG 규칙팀 이메일 답변(email_rulings_import.py가 json/email_rulings.json으로 만듦). 번역·판정·정정 표시는 scenario_faq_ko.json
+_mail = f'{SITE}/json/email_rulings.json'
+if os.path.exists(_mail):
+    for r in J(_mail):
+        it = {'id': r['id'], 'kind': 'mail', 'q_en': '', 'a_en': r.get('text', ''), 'cite': r.get('date', ''),
+              'cards': r.get('cards', []), 'scenarios': [], 'camps': [], 'via': [],
+              'sum': r.get('sum', ''), 'links': r.get('links', []), 'adbdup': bool(r.get('adb'))}
+        if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
+        add(it)
 
 # 한국어판 전용 항목(룰링 편집기가 json/korean_rulings.json에 저장): 영문 출처 없는 한국어판 정오, 룰링
 _kor = f'{SITE}/json/korean_rulings.json'
@@ -130,6 +188,57 @@ if os.path.exists(_kor):
               'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
               'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': [], 'via': []}
         add(it)
+
+# ArkhamDB 룰링 중 같은 카드의 FFG 판정(공식 FAQ, 정오, 규칙 문의 답변, 일반 FAQ)을 그대로 옮겨 적은 문단은 뺌
+# (영문 4단어 묶음이 40% 이상 겹치면 중복), ‘FAQ 정오를 카드 문구에 반영했다’는 ArkhamDB 안내(NB) 문단도 뺌
+def _norm(s): return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]', ' ', re.sub(r'<[^>]+>|\[([^\]]+)\]\(/card/[^)]+\)', r'\1', s.lower()))).strip()
+def _sh(s, n=4):
+    w = _norm(s).split(); return {' '.join(w[i:i + n]) for i in range(max(0, len(w) - n + 1))}
+_offsh = {}
+for i in items:
+    if i['kind'] in ('faq', 'errata', 'rules', 'general'):
+        S = _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))
+        for c in set(i['cards']): _offsh.setdefault(c, []).append((i['id'], S))
+DUP_REPORT = []
+for i in items:
+    if i['kind'] != 'adb': continue
+    keep = []
+    for para in i['a_en'].split('\n'):
+        if re.match(r'(<b>)?NB:(</b>)?\s*ArkhamDB now incorporates errata', para): DUP_REPORT.append((i['cards'][0], 'ArkhamDB 안내', para)); continue
+        s = _sh(para); best = (0, '')
+        if len(s) >= 3:
+            for c in i['cards']:
+                for oid, S in _offsh.get(c, []):
+                    r = len(s & S) / len(s)
+                    if r > best[0]: best = (r, oid)
+        if best[0] >= 0.4: DUP_REPORT.append((i['cards'][0], f'중복({best[1]}, {best[0]:.0%})', para)); continue
+        keep.append(para)
+    i['a_en'] = '\n'.join(keep)
+# ArkhamDB 룰링 중 같은 카드의 허브 FAQ 한국어판(cafe)이 이미 번역해 실은 문단도 뺌.
+# json/adb_ko_dup.json: {문단 앞부분(태그·카드 링크 벗긴 글자, 80자까지): [그 문단을 번역한 허브 FAQ 항목 id]} (2026/12/08 수작업 대조)
+_kodup = J(f'{SITE}/json/adb_ko_dup.json') if os.path.exists(f'{SITE}/json/adb_ko_dup.json') else {}
+_cafe_by_card = {}
+for i in items:
+    if i['kind'] == 'cafe':
+        for c in i['cards']: _cafe_by_card.setdefault(c, set()).add(i['id'])
+def _pkey(p): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', re.sub(r'\[([^\]]+)\]\(/card/[^)]+\)', r'\1', p))).strip()
+for i in items:
+    if i['kind'] != 'adb' or not _kodup: continue
+    have = set().union(*[_cafe_by_card.get(c, set()) for c in i['cards']])
+    if not have: continue
+    keep = []
+    for para in i['a_en'].split('\n'):
+        k = _pkey(para)
+        hit = next((ids for pre, ids in _kodup.items() if k.startswith(pre) and have & set(ids)), None)
+        if hit: DUP_REPORT.append((i['cards'][0], '허브 FAQ 한국어판(' + ', '.join(sorted(have & set(hit))) + ')', para)); continue
+        keep.append(para)
+    i['a_en'] = '\n'.join(keep)
+items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
+if os.environ.get('DUP_REPORT'):
+    with open(os.environ['DUP_REPORT'], 'w', encoding='utf-8') as fh:
+        fh.write('# ArkhamDB 룰링에서 뺀 문단\n\n카드 | 이유 | 문단\n---|---|---\n')
+        for c, why, para in DUP_REPORT: fh.write(f"{c} {(cards.get(c) or {}).get('name','')} | {why} | {para[:300].replace('|','/')}\n")
+print('ArkhamDB 중복/안내 문단 제외', len(DUP_REPORT))
 
 # 카드 → 조우 세트 → 시나리오 연결
 for it in items:
@@ -147,7 +256,7 @@ for it in items:
     pc = []
     for code in it['cards']:
         c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
-        if c and not c.get('encounter_code') and c.get('type_code') not in ('scenario', 'act', 'agenda', 'location', 'enemy', 'treachery', 'story', 'key') and code not in pc:
+        if c and not c.get('encounter_code') and c.get('type_code') not in ('scenario', 'act', 'agenda', 'location', 'story', 'key') and code not in pc:
             pc.append(code)
     it['pcards'] = pc
 items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
