@@ -381,7 +381,7 @@ function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 
   const others=pool.filter(k=>k!==code&&D.cards[k]);
   if(others.length) b+=`<p class="sf-cards">연관된 카드: ${others.slice(0,8).map(k=>cardRef(k)).join(', ')}${others.length>8?' 외 '+(others.length-8)+'장':''}</p>`;
   b+=`<div class="sf-adm"><span>항목 <code>${esc(it.id)}</code></span>${it.kind==='cafe'?'<span>허브 수록 한국어판, 원본 json/faq.json</span>':`<button type="button" data-copy="${esc(it.id)}">번역 서식 복사</button>`}</div>`;
-  return (it.ko&&it.ko.v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.${it.ko.why?' '+esc(it.ko.why):''}</span></p>`:'')+`<p class="sf-src">${srcLabel(it)}${status(it)}</p>`+b;
+  return (it.ko&&it.ko.v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:'')+`<p class="sf-src">${srcLabel(it)}${status(it)}</p>`+b;
 }
 function render(code){
   cur=code; const s=D.scen[code]; chap=CHAP2.includes(s.camp)?'c2':'c1'; subtabs();
