@@ -6,7 +6,7 @@
 출력: json/scenario_faq.json(페이지가 읽는 단일 파일).
 사용: SETS_CSV=<기본판 2026 조우 세트 대응표.csv> python3 scenario_faq_generator.py META_DIR ADB_DIR SITE_DIR json/scenario_faq.json
 """
-import json, glob, os, sys, hashlib, re
+import html, json, glob, os, sys, hashlib, re
 
 META, ADB, SITE, OUT = sys.argv[1:5]
 J = lambda p: json.load(open(p, encoding='utf-8'))
@@ -105,17 +105,38 @@ for it, (n, tl, bd) in zip(_gr, _c2):
 
 # 허브 수록 공식 FAQ 한국어판(기존 사이트 데이터)
 for k, v in J(f'{SITE}/json/faq.json').items():
+    # card_list에 본문과 무관한 카드가 섞인 경우가 많음: 본문에 이름이 나오는 카드가 하나라도 있으면, 이름이 안 나오는 카드는 뺌
+    _txt = re.sub(r'\s', '', (v.get('question_text') or '') + (v.get('answer_text') or v.get('text') or ''))
+    _cl = [c for c in v.get('card_list', []) if c]
+    _named = [c for c in _cl if (cards.get(c) or {}).get('name') and re.sub(r'\s', '', cards[c]['name']) in _txt]
+    if _named: v = dict(v, card_list=_named)
     add({'id': k, 'kind': 'cafe', 'cite': k, 'date': v.get('date', ''),
          'q_ko': v.get('question_text', ''), 'a_ko': v.get('answer_text') or v.get('text', ''),
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
     if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
 
-def adb_text(s):
-    """ArkhamDB 룰링 마크다운 정리: <span class="icon-x"></span> → [x], **굵게** → <b>, 줄 머리 '- ' 제거"""
-    s = re.sub(r'<span class="icon-([a-z_]+)"></span>', r'[\1]', s)
-    s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
-    s = re.sub(r'(?m)^\s*-\s+', '', s)
-    return s
+def adb_text(r):
+    """ArkhamDB 룰링 html → 허브 표기: 문단/항목은 줄바꿈, strong→b, em→i, 취소선(s/del) 유지,
+    카드 링크 → [이름](/card/코드), 아이콘 span → [기호]. 삽화가 표기 정정 안내(NB) 문단은 룰링이 아니라 뺌."""
+    h = r.get('html') or ''
+    if not h:
+        s = r.get('text', '')
+        s = re.sub(r'<span class="icon-([a-z_]+)"></span>', r'[\1]', s)
+        s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+        return re.sub(r'(?m)^\s*-\s+', '', s)
+    h = re.sub(r'<span class="icon-([a-z_]+)"[^>]*></span>', r'[\1]', h)
+    h = re.sub(r'<a href="(?:https?://(?:[a-z]+\.)?arkhamdb\.com)?/card/([0-9a-z]+)"[^>]*>(.*?)</a>', r'[\2](/card/\1)', h, flags=re.S)
+    h = re.sub(r'<a href="([^"]+)"[^>]*>', r'<a href="\1">', h)
+    h = re.sub(r'</?strong>', lambda m: m.group(0).replace('strong', 'b'), h)
+    h = re.sub(r'</?em>', lambda m: m.group(0).replace('em', 'i'), h)
+    h = re.sub(r'</?del>', lambda m: m.group(0).replace('del', 's'), h)
+    h = re.sub(r'<br\s*/?>|</li>|</p>', '\n', h)
+    h = re.sub(r'</?(ul|ol|li|p)[^>]*>', '', h)
+    h = re.sub(r'</?span[^>]*>', '', h)
+    h = html.unescape(h)
+    paras = [x.strip() for x in h.split('\n') if x.strip()]
+    paras = [x for x in paras if not re.search(r'misattributed illustrators', x)]
+    return '\n'.join(paras)
 
 # ArkhamDB 카드별 룰링(룰링 편집기가 json/arkhamdb_faq.json에 저장). 판정·번역은 scenario_faq_ko.json
 _adb = f'{SITE}/json/arkhamdb_faq.json'
@@ -123,7 +144,7 @@ if os.path.exists(_adb):
     for code, lst in J(_adb).items():
         if code.startswith('_'): continue
         for r in lst:
-            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r.get('text', '')), 'cite': (r.get('updated') or '')[:10],
+            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r), 'cite': (r.get('updated') or '')[:10],
                   'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
             if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
             add(it)
@@ -164,7 +185,7 @@ for it in items:
     pc = []
     for code in it['cards']:
         c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
-        if c and not c.get('encounter_code') and c.get('type_code') not in ('scenario', 'act', 'agenda', 'location', 'enemy', 'treachery', 'story', 'key') and code not in pc:
+        if c and not c.get('encounter_code') and c.get('type_code') not in ('scenario', 'act', 'agenda', 'location', 'story', 'key') and code not in pc:
             pc.append(code)
     it['pcards'] = pc
 items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
