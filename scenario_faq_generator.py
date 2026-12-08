@@ -233,6 +233,11 @@ for i in items:
         if hit: DUP_REPORT.append((i['cards'][0], '허브 FAQ 한국어판(' + ', '.join(sorted(have & set(hit))) + ')', para)); continue
         keep.append(para)
     i['a_en'] = '\n'.join(keep)
+
+# 일반 FAQ 중 허브 공식 FAQ 한국어판(json/faq.json)에 같은 문답이 이미 있는 것은 뺌(사용자 결정 2026/12/08: 공식 FAQ 쪽만 남김)
+# (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
+_gdup = J(f'{SITE}/json/general_cafe_dup.json') if os.path.exists(f'{SITE}/json/general_cafe_dup.json') else {}
+items[:] = [i for i in items if not (i['kind'] == 'general' and i['id'] in _gdup)]
 items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
 if os.environ.get('DUP_REPORT'):
     with open(os.environ['DUP_REPORT'], 'w', encoding='utf-8') as fh:
