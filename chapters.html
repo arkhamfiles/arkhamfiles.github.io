@@ -50,6 +50,7 @@ img{max-width:100%;}
   transition:background .15s,color .15s;}
 .subtab:hover{background:var(--surface2);color:var(--crim);}
 .subtab.active{background:var(--crim);color:#fff;}
+a.subtab{text-decoration:none;}
 
 /* ---- layout ---- */
 .container{max-width:84rem;margin:0 auto;padding:1.1rem 1.2rem 4rem;}
@@ -458,6 +459,7 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
     <button class="subtab" data-subtab="rules">규칙</button>
     <button class="subtab" data-subtab="notes">규칙 보충 해설</button>
     <button class="subtab" data-subtab="faq">FAQ</button>
+    <a class="subtab c2only sublink" href="rulings.html">룰링 모음</a>
     <button class="subtab" data-subtab="taboo">금기 목록</button>
     <button class="subtab c2only" data-subtab="modreprints">개정되어 재수록된 카드</button>
     <button class="subtab c2only" data-subtab="changes">챕터 1과 달라진 규칙</button>
@@ -10268,7 +10270,7 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
   var search=document.getElementById('toc-search');
   var count=document.getElementById('search-count');
   var tabs=[].slice.call(document.querySelectorAll('.tab'));
-  var subtabs=[].slice.call(document.querySelectorAll('.subtab:not(.utilonly)'));
+  var subtabs=[].slice.call(document.querySelectorAll('.subtab:not(.utilonly):not(.sublink)'));
   var utiltabs=[].slice.call(document.querySelectorAll('.subtab.utilonly'));
   var C2_ONLY={modreprints:1,changes:1};
   var SUBTAB_LABELS={rules:'규칙',notes:'규칙 보충 해설',faq:'FAQ',taboo:'금기 목록',

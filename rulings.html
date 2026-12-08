@@ -156,7 +156,7 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 <script>
 {
 const SITE='chapters.html';
-const SUBS=[['rules','규칙'],['notes','규칙 보충 해설'],['faq','공식 FAQ'],['sfaq','룰링 모음'],['taboo','금기 목록'],['modreprints','개정되어 재수록된 카드','c2'],['changes','챕터 1과 달라진 규칙','c2'],['ultimatums','최후통첩'],['starter','초심자용 덱'],['errata','정오표']];
+const SUBS=[['rules','규칙'],['notes','규칙 보충 해설'],['faq','FAQ'],['sfaq','룰링 모음'],['taboo','금기 목록'],['modreprints','개정되어 재수록된 카드','c2'],['changes','챕터 1과 달라진 규칙','c2'],['ultimatums','최후통첩'],['starter','초심자용 덱'],['errata','정오표']];
 const KIND={faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오'};
 const ORDER=['kor','faq','errata','rules','general','adb'];
 const grp=it=>it.kind==='cafe'?'faq':it.kind;  // 허브 수록 한국어 공식 FAQ는 공식 FAQ로 묶음
@@ -223,7 +223,7 @@ const counts={}; const cnt=s=>counts[s]??(counts[s]=group(s).direct.length);
 function subtabs(){
   const ch=chap==='c2'?'chapter_2':'chapter_1';
   $('#subtabs').innerHTML=SUBS.filter(x=>!x[2]||x[2]===chap).map(([k,l])=>k==='sfaq'?`<button class="subtab active" type="button">${l}</button>`:
-    `<a class="subtab" href="${SITE}?tab=${ch}&sub=${k}">${l}</a>`).join('');
+    `<a class="subtab" href="${SITE}?tab=${ch}&sub=${k}">${k==='ultimatums'&&chap==='c2'?'선택 규칙':l}</a>`).join('');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.chapter===chap));
   body.dataset.chapter=chap;
 }
@@ -404,7 +404,7 @@ function render(code){
 function show(k){k.startsWith('p:')?renderPlayer(k.slice(2)):render(k)}
 function go(){const hs=location.hash||'';
   if(/^#p-/.test(hs)){const c=hs.slice(3).replace(/-/g,'_'); if(D.products[c]){const k='p:'+c; if(k!==cur){filter='all';renderPlayer(c);scrollTo(0,0)}} closeToc(); return}
-  const c=codeOf(hs); if(D.scen[c]){if(c!==cur){filter='all';render(c);scrollTo(0,0)}} else render('blood_on_the_altar'); closeToc()}
+  const c=codeOf(hs); if(D.scen[c]){if(c!==cur){filter='all';render(c);scrollTo(0,0)}} else if(!cur){chap='c2'; const c0=campList()[0]; D.products[c0.code]?renderPlayer(c0.code):render(c0.scen[0])} closeToc()}
 
 /* 카드 팝업(허브와 같은 모양). 조우 카드는 이름, 유형, 특성, 세트만 */
 const pop=$('#card-pop'); let pt=null;
@@ -439,6 +439,7 @@ document.addEventListener('click',e=>{
   const ct=e.target.closest('.sf-ctog'); if(ct){const c=ct.dataset.camp, sec=ct.closest('.sf-camp'), on=!sec.classList.contains('open');
     sec.classList.toggle('open',on); ct.setAttribute('aria-expanded',on); on?openCamps.add(c):openCamps.delete(c); return}
   const t=e.target.closest('.tab'); if(t){ if(t.dataset.chapter==='util'){location.href=SITE+'?tab=utility';return}
+    if(t.dataset.chapter==='c1'&&!/[?&]admin\b/.test(location.search)){location.href=SITE+'?tab=chapter_1';return}  // 챕터 1 룰링 모음은 아직 비공개(번역 검토 중)
     chap=t.dataset.chapter; const c0=campList()[0]; location.hash=c0.scen.length?hashOf(c0.scen[0]):'#p-'+c0.code.replace(/_/g,'-'); return}
   const f=e.target.closest('[data-f]'); if(f){filter=f.dataset.f; show(cur); return}
   const cp=e.target.closest('[data-copy]'); if(cp){const it=D.items.find(i=>i.id===cp.dataset.copy);
