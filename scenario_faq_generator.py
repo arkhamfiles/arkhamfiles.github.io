@@ -115,6 +115,16 @@ for k, v in J(f'{SITE}/json/faq.json').items():
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
     if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
 
+# 허브 FAQ의 일반 규칙 항목 셋은 card_list가 바로 앞 항목과 어긋나 있음(예: ‘전용 카드’ 항목에 ‘자동 성공/실패’ 규칙 카드들이 붙음).
+# 첫 카드만 남기고 나머지 카드는 실제 내용이 맞는 항목으로 옮김
+CAFE_CARD_FIX = {'코_0009': '코_0007', '코_0112': '코_0110', '코_0038': '코_0036'}
+_cafe = {i['id']: i for i in items if i['kind'] == 'cafe'}
+for _src, _dst in CAFE_CARD_FIX.items():
+    if _src in _cafe and _dst in _cafe and len(_cafe[_src]['cards']) > 1:
+        _extra = _cafe[_src]['cards'][1:]
+        _cafe[_src]['cards'] = _cafe[_src]['cards'][:1]
+        _cafe[_dst]['cards'] = list(dict.fromkeys(_cafe[_dst]['cards'] + _extra))
+
 def adb_text(r):
     """ArkhamDB 룰링 html → 허브 표기: 문단/항목은 줄바꿈, strong→b, em→i, 취소선(s/del) 유지,
     카드 링크 → [이름](/card/코드), 아이콘 span → [기호]. 삽화가 표기 정정 안내(NB) 문단은 룰링이 아니라 뺌."""
@@ -192,6 +202,25 @@ for i in items:
                     r = len(s & S) / len(s)
                     if r > best[0]: best = (r, oid)
         if best[0] >= 0.4: DUP_REPORT.append((i['cards'][0], f'중복({best[1]}, {best[0]:.0%})', para)); continue
+        keep.append(para)
+    i['a_en'] = '\n'.join(keep)
+# ArkhamDB 룰링 중 같은 카드의 허브 FAQ 한국어판(cafe)이 이미 번역해 실은 문단도 뺌.
+# json/adb_ko_dup.json: {문단 앞부분(태그·카드 링크 벗긴 글자, 80자까지): [그 문단을 번역한 허브 FAQ 항목 id]} (2026/12/08 수작업 대조)
+_kodup = J(f'{SITE}/json/adb_ko_dup.json') if os.path.exists(f'{SITE}/json/adb_ko_dup.json') else {}
+_cafe_by_card = {}
+for i in items:
+    if i['kind'] == 'cafe':
+        for c in i['cards']: _cafe_by_card.setdefault(c, set()).add(i['id'])
+def _pkey(p): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', re.sub(r'\[([^\]]+)\]\(/card/[^)]+\)', r'\1', p))).strip()
+for i in items:
+    if i['kind'] != 'adb' or not _kodup: continue
+    have = set().union(*[_cafe_by_card.get(c, set()) for c in i['cards']])
+    if not have: continue
+    keep = []
+    for para in i['a_en'].split('\n'):
+        k = _pkey(para)
+        hit = next((ids for pre, ids in _kodup.items() if k.startswith(pre) and have & set(ids)), None)
+        if hit: DUP_REPORT.append((i['cards'][0], '허브 FAQ 한국어판(' + ', '.join(sorted(have & set(hit))) + ')', para)); continue
         keep.append(para)
     i['a_en'] = '\n'.join(keep)
 items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
