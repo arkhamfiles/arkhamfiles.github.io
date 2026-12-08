@@ -281,7 +281,7 @@ function groupBlock(name,list,s,id,note){
 const pCache={};
 function pItems(camp){ if(pCache[camp]) return pCache[camp];
   const set=new Set(D.products[camp].flatMap(x=>x[1])); return pCache[camp]=D.items.filter(i=>i.pcards&&i.pcards.some(c=>set.has(c)));}
-const TYPE={investigator:'조사자',asset:'자산',event:'이벤트',skill:'기술'};
+const TYPE={investigator:'조사자',asset:'자산',event:'이벤트',skill:'능력'};
 const FAC={guardian:'수호자',seeker:'탐구자',rogue:'무법자',mystic:'신비주의자',survivor:'생존자',neutral:'중립'};
 const HUBIMG=new Set(); // 허브 cards/ 폴더에 그림이 있는 카드(자료 묶을 때 채움)
 // 카드 종류별 표준 일러스트 영역: 카드 그림 안에서 일러스트가 차지하는 사각형(가로, 세로 비율 0~1).
@@ -340,8 +340,7 @@ function renderPlayer(camp){
   const kc={}; list.forEach(i=>kc[grp(i)]=(kc[grp(i)]||0)+1);
   const ko=list.filter(i=>i.kind==='cafe'||i.kind==='kor'||(i.ko&&i.ko.a)||i.ko_html).length, ncard=D.products[camp].reduce((a,x)=>a+x[1].length,0);
   let h=`<section class="ch2-section" id="sf-top"><h2 class="subsec-title">${esc(c.ko||c.en)} 플레이어 카드</h2><div class="block-body sec-intro">`+
-    `<p>『${esc(c.ko||c.en)}』에 들어 있는 플레이어 카드 ${ncard}장에 관한 판정 ${list.length}건입니다. ${ko===list.length?'모두 한국어로 싣습니다.':`이 중 ${ko}건은 한국어로, ${list.length-ko}건은 아직 번역 전이라 영문 원문으로 싣습니다.`}</p>`+
-    `<p>판정 하나가 여러 카드에 걸쳐 있으면 맨 앞 카드 아래에 한 번만 싣습니다.</p></div></section>`;
+    `<p>『${esc(c.code==='core_ch2'?'잿불 결사단(기본판)':(c.ko||c.en))}』에 수록된 플레이어 카드 ${ncard}장에 관한 판정 ${list.length}건이 등재되어 있습니다.${ko===list.length?'':` 이 중 ${list.length-ko}건은 아직 번역 전이라 영문 원문으로 싣습니다.`}</p></div></section>`;
   if(list.length>1) h+=`<div class="sf-filter" role="group" aria-label="종류">`+[['all','전체',list.length],...ORDER.filter(k=>kc[k]).map(k=>[k,KIND[k],kc[k]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l} ${n}</button>`).join('')+`</div>`;
   const done=new Set();
   for(const [label,codes] of D.products[camp]){
@@ -385,7 +384,7 @@ function render(code){
   const off=all.filter(i=>i.kind!=='cafe'), ko=all.filter(i=>i.kind==='cafe'||i.kind==='kor'||(i.ko&&i.ko.a)||i.ko_html).length, idx=camp?camp.scen.indexOf(code)+1:0;
   let h=`<section class="ch2-section" id="sf-top"><h2 class="subsec-title">${esc(sName(code))}</h2>`+
     `${s.ko?'':'<p class="sf-en">(한글 시나리오명 미확인)</p>'}<div class="block-body sec-intro">`+
-    `<p>판정 ${all.length}건이 수록되어 있습니다. ${ko===all.length?'모두 한국어로 싣습니다.':`이 중 ${ko}건은 한국어로, ${all.length-ko}건은 아직 번역 전이라 영문 원문으로 싣습니다.`}</p>`+
+    `<p>판정 ${all.length}건이 등재되어 있습니다.${ko===all.length?'':` 이 중 ${all.length-ko}건은 아직 번역 전이라 영문 원문으로 싣습니다.`}</p>`+
     `<div class="sf-sets">${s.sets.map((e,i)=>`<span${i===0?' class="own"':''} title="${esc(D.sets[e]?.en||e)}">${ICON_SETS.has(e)?`<i style="--m:url(images/encounter/${e}.svg)"></i>`:''}${esc(setName(e))}</span>`).join('')}</div>`+
     `<p class="sf-admsum">관리: 공식 판정 ${off.length}건 중 한글 번역 ${off.filter(i=>i.ko).length}건. 번역은 json/scenario_faq_ko.json에 항목 번호로 넣고 생성기를 돌리면 반영됩니다.</p></div></section>`;
   const refHit=s.ref&&all.some(i=>i.cards.includes(s.ref.code)||/\[(skull|cultist|tablet|elder_thing)\]|reference card|참조 카드/i.test([i.q_en,i.a_en,i.q_ko,i.a_ko].join(' ')));
