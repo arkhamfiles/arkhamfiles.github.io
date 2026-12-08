@@ -169,6 +169,38 @@ if os.path.exists(_kor):
               'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': [], 'via': []}
         add(it)
 
+# ArkhamDB 룰링 중 같은 카드의 FFG 판정(공식 FAQ, 정오, 규칙 문의 답변, 일반 FAQ)을 그대로 옮겨 적은 문단은 뺌
+# (영문 4단어 묶음이 40% 이상 겹치면 중복), ‘FAQ 정오를 카드 문구에 반영했다’는 ArkhamDB 안내(NB) 문단도 뺌
+def _norm(s): return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]', ' ', re.sub(r'<[^>]+>|\[([^\]]+)\]\(/card/[^)]+\)', r'\1', s.lower()))).strip()
+def _sh(s, n=4):
+    w = _norm(s).split(); return {' '.join(w[i:i + n]) for i in range(max(0, len(w) - n + 1))}
+_offsh = {}
+for i in items:
+    if i['kind'] in ('faq', 'errata', 'rules', 'general'):
+        S = _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))
+        for c in set(i['cards']): _offsh.setdefault(c, []).append((i['id'], S))
+DUP_REPORT = []
+for i in items:
+    if i['kind'] != 'adb': continue
+    keep = []
+    for para in i['a_en'].split('\n'):
+        if re.match(r'(<b>)?NB:(</b>)?\s*ArkhamDB now incorporates errata', para): DUP_REPORT.append((i['cards'][0], 'ArkhamDB 안내', para)); continue
+        s = _sh(para); best = (0, '')
+        if len(s) >= 3:
+            for c in i['cards']:
+                for oid, S in _offsh.get(c, []):
+                    r = len(s & S) / len(s)
+                    if r > best[0]: best = (r, oid)
+        if best[0] >= 0.4: DUP_REPORT.append((i['cards'][0], f'중복({best[1]}, {best[0]:.0%})', para)); continue
+        keep.append(para)
+    i['a_en'] = '\n'.join(keep)
+items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
+if os.environ.get('DUP_REPORT'):
+    with open(os.environ['DUP_REPORT'], 'w', encoding='utf-8') as fh:
+        fh.write('# ArkhamDB 룰링에서 뺀 문단\n\n카드 | 이유 | 문단\n---|---|---\n')
+        for c, why, para in DUP_REPORT: fh.write(f"{c} {(cards.get(c) or {}).get('name','')} | {why} | {para[:300].replace('|','/')}\n")
+print('ArkhamDB 중복/안내 문단 제외', len(DUP_REPORT))
+
 # 카드 → 조우 세트 → 시나리오 연결
 for it in items:
     for code in it['cards']:
