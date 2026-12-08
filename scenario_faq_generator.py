@@ -169,6 +169,9 @@ for code in used:
             # 시나리오 참조 카드는 한국어 앞뒷면 문구 게시 가능(저작권 예외)
             d['x'] = c.get('text', ''); d['xb'] = c.get('back_text', '')
         elif c.get('_text_en'): d['xe'] = c['_text_en']
+        # 조우 카드 문구 한국어(허브 룰링 모음 전용, 룰링 편집기가 scenario_faq_ko.json의 'card:<코드>'에 저장)
+        _ck = (ko_tr.get('card:' + code) or {}).get('x', '').strip()
+        if _ck and c.get('type_code') != 'scenario': d['xk'] = _ck
         if c.get('type_code') != 'scenario' and c.get('_flavor_en'): d['fl'] = c['_flavor_en']
         if c.get('_name_en') and c['_name_en'] != d['n']: d['ne'] = c['_name_en']
     else:

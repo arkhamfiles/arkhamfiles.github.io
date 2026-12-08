@@ -215,9 +215,14 @@ function pane(){
     `<div class="ed-cols" style="margin-top:1rem"><div class="ed-box"><h3>${i.hubko?'허브 한국어':'영문 원문'}</h3>${i.q?fmt(i.q,'question'):''}${fmt(i.a||'','answer')}<p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div>`+
     `<div class="ed-box"><h3>한국어 번역</h3>${i.hubko?'<p class="ed-meta">번역 필요 없음</p>':`<span class="lbl">질문(없으면 비워 둠)</span><textarea class="q" id="tq">${esc(k.q||'')}</textarea><span class="lbl">답변</span><textarea class="a" id="ta">${esc(k.a||'')}</textarea>`+
     `<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${(k.tr||'none')===x?' checked':''}> ${TR[x]}</label>`).join('')}</div><p class="ed-meta" style="margin:.4rem 0 0">카드 이름은 [[특성]], [action] 같은 허브 표기를 그대로 쓸 수 있습니다.</p>`}</div></div>`+
+    ctxBox(i)+
     `<div class="ed-prev"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;
   prev();
 }
+// 조우 카드 문구 한국어(허브 전용): KO['card:<코드>']={x,at}에 저장 → scenario_faq_ko.json에 함께 들어감
+function ctxBox(i){const cs=[...new Set(i.cards)].filter(c=>D.cards[c]&&D.cards[c].xe); if(!cs.length) return '';
+  return `<div class="ed-box" style="margin-top:1rem"><h3>조우 카드 문구 한국어(허브 룰링 모음에만 실림)</h3><p class="ed-meta" style="margin:0 0 .4rem">비워 두면 허브에 영문 원문이 나옵니다. 같은 카드의 다른 판정에도 함께 적용됩니다.</p>`+
+   cs.map(c=>`<div style="border-top:1px dashed var(--line);padding-top:.5rem;margin-top:.5rem"><b>${esc(cname(c))}</b> <span class="ed-meta">${esc(c)}${D.cards[c].ne?', '+esc(D.cards[c].ne):''}</span><div class="ed-cols" style="margin-top:.3rem"><div lang="en" style="font-size:.85rem">${fmt(D.cards[c].xe,'')}</div><textarea class="a" data-ctx="${esc(c)}" style="min-height:6rem" placeholder="한국어 카드 문구(인쇄본 표기 기준)">${esc((KO['card:'+c]||{}).x||'')}</textarea></div></div>`).join('')+`</div>`}
 function paneCustom(i){const c=CUST.find(x=>x.id===i.id); const scOpts=Object.entries(D.scen).map(([k,s])=>`<option value="${esc(k)}"${c.scen===k?' selected':''}>${esc(s.ko||s.en)}</option>`).join('');
   $('#pane').innerHTML=`<h2>한국어판 전용 항목</h2><p class="ed-meta">영문 출처 없이 한국어판에만 싣는 정오나 룰링입니다. 항목 ${esc(i.id)}</p>`+
    `<div class="ed-box"><span class="lbl">종류</span><select id="cSub" style="font:inherit;padding:.3rem"><option value="정오"${c.sub!=='룰링'?' selected':''}>한국어판 정오(인쇄 오류 바로잡기)</option><option value="룰링"${c.sub==='룰링'?' selected':''}>한국어판 룰링(번역 표현 해설 등)</option></select>`+
@@ -240,6 +245,7 @@ function refresh(keepPane){side(); list(); if(!keepPane) pane()}
 
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){F.q=e.target.value; list(); return}
+  if(e.target.dataset&&e.target.dataset.ctx){const id='card:'+e.target.dataset.ctx; KO[id]={...(KO[id]||{}),x:e.target.value,at:new Date().toISOString()}; setDirty(true); stash(); return}
   if(e.target.id==='tq') {edit(k=>k.q=e.target.value); prev()}
   if(e.target.id==='ta') {edit(k=>{k.a=e.target.value; if(k.a&&(!k.tr||k.tr==='none')) k.tr='draft'}); prev(); const r=document.querySelector('input[name=tr][value=draft]'); if(r&&KO[cur].tr==='draft') r.checked=true}
   if(e.target.id==='why') {edit(k=>k.why=e.target.value); prev()}

@@ -311,7 +311,7 @@ function cardBlock(code,its){
   const tyKo=TYPE[d.t]||D.types[d.t]||'';
   const fac=enc?'':(d.f?`<span class="icon-${esc(d.f)}" title="${FAC[d.f]||''}"></span> ${FAC[d.f]||''}`:'');
   const line=enc?[tyKo,d.tr?esc(d.tr):''].filter(Boolean).join(', '):[(FAC[d.f]||'')+(tyKo?' '+tyKo:''),d.tr?esc(d.tr):''].filter(x=>x.trim()).join(', ');
-  const txt=(enc&&d.t==='scenario')?`<div class="tx"><p class="sub" style="margin:.2rem 0">앞면</p>${fmt(d.x||'','')}<p class="sub" style="margin:.6rem 0 .2rem">뒷면</p>${fmt(d.xb||'','')}</div>`:enc?(d.xe?`<div class="tx" lang="en">${fmt(d.xe,'')}</div><p class="sub sf-encnote">조우 카드 문구는 영문 원문으로 싣습니다.</p>`:'<div class="tx"></div>'):`<div class="tx">${d.x?fmt(d.x,''):''}</div>`;
+  const txt=(enc&&d.t==='scenario')?`<div class="tx"><p class="sub" style="margin:.2rem 0">앞면</p>${fmt(d.x||'','')}<p class="sub" style="margin:.6rem 0 .2rem">뒷면</p>${fmt(d.xb||'','')}</div>`:enc?(d.xk?`<div class="tx">${fmt(d.xk,'')}</div>`:d.xe?`<div class="tx" lang="en">${fmt(d.xe,'')}</div>`:'<div class="tx"></div>'):`<div class="tx">${d.x?fmt(d.x,''):''}</div>`;
   return `<article class="rules-block cvB cvE" id="c-${esc(code)}"><div class="cvB-card"><details class="cvE-fold" open><summary>`+
     (has?`<span class="th" data-probe="${src}" style="${bg(artCss(k,1))}"></span>`:'')+`<span class="nm"><b>${esc(d.n)}</b><small>${line} ${its.length}건</small></span></summary>`+
     (has?`<a class="cvE-art" data-probe="${src}" data-bar="fac-${enc?'enc':esc(d.f||'neutral')}" href="${src}" target="_blank" rel="noopener" style="${bg(artCss(k,1.6))}" aria-label="${esc(d.n)} 카드 전체 그림 보기"><span>카드 전체</span></a>`:`<div class="cvB-bar fac-${enc?'enc':esc(d.f||'neutral')}"></div>`)+
