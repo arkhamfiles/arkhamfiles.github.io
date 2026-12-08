@@ -122,6 +122,7 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 .sf-edlink{display:none;text-decoration:none;margin-right:.4rem} body.sf-admin .sf-edlink{display:inline-block}
 .cvB-card .fl{margin:.5rem .9rem 0;font-style:italic;color:var(--muted);font-size:.82rem;line-height:1.55}.cvB-card .fl p{margin:.2rem 0}
 .sf-mail{font-weight:400;margin-right:.3em;color:var(--muted)}.sf-old{color:var(--muted)}.sf-old .answer,.sf-old .question{color:var(--muted)}
+.sf-cm{margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem;line-height:1.6}.sf-cm>b{display:block;font-size:.76rem;color:var(--muted);margin-bottom:.15rem}.sf-cm p{margin:0}.sf-cm p+p{margin-top:.3rem}
 </style>
 </head>
 <body data-chapter="c2" data-subtab="sfaq">
@@ -270,6 +271,7 @@ function entry(it,s){
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer')+(it.kind==='mail'?'':
     `<details class="sf-orig"><summary>영문 원문</summary><div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div></details>`);
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
+  if(it.ko&&it.ko.cm) b+=`<div class="sf-cm"><b>아컴파일즈 코멘트</b>${fmt(it.ko.cm,'')}</div>`;  // 관리자 코멘트(편집기에서 항목마다)
   const more=[...new Set(it.cards)].filter(c=>D.cards[c]);
   if(more.length>3) b+=`<p class="sf-cards">연관된 카드: ${more.slice(0,10).map(c=>cardRef(c)).join(', ')}${more.length>10?' 외 '+(more.length-10)+'장':''}</p>`;
   b+=`<p class="cite">${cite(it)}</p>`;
@@ -374,6 +376,7 @@ function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 
   else if(it.kind==='cafe'||it.kind==='kor') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer'), b=(it.kind==='mail'&&it.ko.fix)?`<div class="sf-old">${b}</div>`:b;
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
+  if(it.ko&&it.ko.cm) b+=`<div class="sf-cm"><b>아컴파일즈 코멘트</b>${fmt(it.ko.cm,'')}</div>`;  // 관리자 코멘트(편집기에서 항목마다)
   const pool=(code&&it.pcards&&it.pcards.includes(code))?it.pcards:[...new Set(it.cards)];
   const others=pool.filter(k=>k!==code&&D.cards[k]);
   if(others.length) b+=`<p class="sf-cards">연관된 카드: ${others.slice(0,8).map(k=>cardRef(k)).join(', ')}${others.length>8?' 외 '+(others.length-8)+'장':''}</p>`;

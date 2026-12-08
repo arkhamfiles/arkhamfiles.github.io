@@ -108,7 +108,7 @@ for k, v in J(f'{SITE}/json/faq.json').items():
     add({'id': k, 'kind': 'cafe', 'cite': k, 'date': v.get('date', ''),
          'q_ko': v.get('question_text', ''), 'a_ko': v.get('answer_text') or v.get('text', ''),
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
-    if k in ko_tr and ko_tr[k].get('v'): items[-1]['ko'] = {'v': ko_tr[k]['v'], 'why': ko_tr[k].get('why', '')}
+    if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
 
 def adb_text(s):
     """ArkhamDB 룰링 마크다운 정리: <span class="icon-x"></span> → [x], **굵게** → <b>, 줄 머리 '- ' 제거"""
