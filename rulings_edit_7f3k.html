@@ -154,7 +154,20 @@ const VER={none:['미판정','st-none'],adopt:['채택','st-adopt'],caution:['�
 const TR={none:'번역 없음',draft:'번역 초안',reviewed:'검토 완료'};
 const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUST=[], D, KO={}, ADB={_fetched:''}, items=[], cur=null, dirty=false, flags={};
-const F={src:new Set(),ver:new Set(),tr:new Set(),flag:new Set(),q:''};
+const F={ch:new Set(),src:new Set(),ver:new Set(),tr:new Set(),flag:new Set(),q:''};
+// 챕터: 허브 룰링 모음과 같은 기준(이 캠페인들은 챕터 2 탭, 나머지는 챕터 1 탭)
+const CHAP2=['core_ch2','cob','scenario_packs_ch2','investigator_decks_ch2'];
+const CH={c2:'챕터 2',c1:'챕터 1',none:'어느 시나리오에도 안 붙음'};
+let card2camp=null, set2camps=null;
+function chapOf(i){
+  if(!card2camp){card2camp={}; set2camps={};
+    for(const [camp,prods] of Object.entries(D.products||{})) for(const [,codes] of prods) for(const c of codes) card2camp[c]=camp;
+    for(const s of Object.values(D.scen||{})) for(const e of (s.sets||[])) (set2camps[e]=set2camps[e]||new Set()).add(s.camp);}
+  const camps=new Set(i.camps||[]);
+  for(const s of (i.scen||[])) if(D.scen[s]) camps.add(D.scen[s].camp);
+  for(const c of [...(i.pcards||[]),...(i.cards||[])]){ if(card2camp[c]) camps.add(card2camp[c]); const e=D.cards[c]?.e; if(e&&set2camps[e]) set2camps[e].forEach(x=>camps.add(x)); }
+  const r=new Set(); camps.forEach(c=>r.add(CHAP2.includes(c)?'c2':'c1')); if(!r.size) r.add('none'); return r}
+const chs=i=>i._ch||(i._ch=chapOf(i));
 
 function icon(k){const m={action:'action',reaction:'reaction',free:'free',fast:'free',elder_sign:'elder_sign',skull:'skull',cultist:'cultist',tablet:'tablet',elder_thing:'elder_thing',auto_fail:'auto_fail',willpower:'willpower',intellect:'intellect',combat:'combat',agility:'agility',wild:'wild',guardian:'guardian',seeker:'seeker',rogue:'rogue',mystic:'mystic',survivor:'survivor',bless:'bless',curse:'curse',per_investigator:'per_investigator',unique:'unique'};return m[k]?`<span class="icon-${m[k]}"></span>`:null}
 const LEGACY=(u,base)=>{u=u.replace(/^https?:\/\/arkhamfiles\.github\.io\//,''); const m=u.match(/^(notes|rule_reference|errata)\.html#(.+)$/); if(!m) return u; const [_,pg,id]=m; return pg==='notes'?`${base}?tab=chapter_1&sub=notes#notes-${id}`:pg==='errata'?`${base}?tab=chapter_1&sub=errata#errata-${id}`:`${base}?tab=chapter_1#rules-${id}`};
@@ -172,7 +185,7 @@ function stash(){try{localStorage.setItem(LS,JSON.stringify({KO,ADB,flags,CUST})
 function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
 
 function buildItems(){
-  items=D.items.filter(it=>it.kind!=='kor').map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,hubko:it.kind==='cafe'||!!it.ko_html}));
+  items=D.items.filter(it=>it.kind!=='kor').map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html}));
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
@@ -182,18 +195,22 @@ const ver=it=>(KO[it.id]?.v)||(it.hubko?'adopt':'none');
 const trs=it=>it.hubko?'reviewed':(KO[it.id]?.tr||'none');
 
 function side(){
-  const cnt=(fn)=>{const m={};items.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
+  const cc={}; items.forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
+  const P=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items;
+  const cnt=(fn)=>{const m={};P.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
   const cs=cnt(i=>i.kind), cv=cnt(ver), ct=cnt(trs), cf=cnt(i=>flags[i.id]||'');
   const box=(grp,key,label,n)=>`<label><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
-  const done=items.filter(i=>ver(i)!=='none').length, hid=i=>ver(i)==='reject'||ver(i)==='na', trd=items.filter(i=>!hid(i)&&trs(i)!=='none').length, need=items.filter(i=>!hid(i)).length;
+  const done=P.filter(i=>ver(i)!=='none').length, hid=i=>ver(i)==='reject'||ver(i)==='na', trd=P.filter(i=>!hid(i)&&trs(i)!=='none').length, need=P.filter(i=>!hid(i)).length;
   $('#side').innerHTML=`<h4>검색</h4><input type="search" id="q" placeholder="카드 이름, 문구, 번호" value="${esc(F.q)}">`+
+    `<h4>챕터</h4>`+Object.keys(CH).filter(k=>cc[k]).map(k=>box('ch',k,CH[k],cc[k])).join('')+
     `<h4>출처</h4>`+Object.keys(KIND).filter(k=>cs[k]).map(k=>box('src',k,KIND[k],cs[k])).join('')+
     `<h4>판정</h4>`+Object.keys(VER).map(k=>box('ver',k,VER[k][0],cv[k])).join('')+
     `<h4>번역</h4>`+Object.keys(TR).map(k=>box('tr',k,TR[k],ct[k])).join('')+
     `<h4>받기 결과</h4>`+box('flag','new','새 항목',cf.new)+box('flag','chg','문구 변경',cf.chg)+
-    `<h4>진척</h4><div class="ed-prog">판정 ${done} / ${items.length}<div class="ed-meter"><i style="width:${items.length?done/items.length*100:0}%"></i></div>번역 ${trd} / ${need} (기각, 해당 없음 제외)<div class="ed-meter"><i style="width:${need?trd/need*100:0}%"></i></div>${ADB._fetched?'ArkhamDB 받은 날 '+esc(ADB._fetched.slice(0,10)):'ArkhamDB 룰링 아직 안 받음'}</div>`;
+    `<h4>진척${F.ch.size?' ('+[...F.ch].map(k=>CH[k]).join(', ')+')':''}</h4><div class="ed-prog">판정 ${done} / ${P.length}<div class="ed-meter"><i style="width:${P.length?done/P.length*100:0}%"></i></div>번역 ${trd} / ${need} (기각, 해당 없음 제외)<div class="ed-meter"><i style="width:${need?trd/need*100:0}%"></i></div>${ADB._fetched?'ArkhamDB 받은 날 '+esc(ADB._fetched.slice(0,10)):'ArkhamDB 룰링 아직 안 받음'}</div>`;
 }
 function match(i){
+  if(F.ch.size&&![...chs(i)].some(k=>F.ch.has(k))) return false;
   if(F.src.size&&!F.src.has(i.kind)) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
   if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.flag.size&&!F.flag.has(flags[i.id]||'')) return false;
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
@@ -255,7 +272,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='cCards'){editC(c=>c.cards=e.target.value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean)); $('#cCardNames').textContent=CUST.find(x=>x.id===cur).cards.map(x=>cname(x)+' '+x).join(', ')}
 });
 document.addEventListener('change',e=>{
-  if(e.target.dataset.g){const s=F[e.target.dataset.g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); list(); return}
+  if(e.target.dataset.g){const g=e.target.dataset.g, s=F[g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); if(g==='ch'){try{localStorage.setItem('rulingEditor.ch',[...s].join(','))}catch(_){} side(); } list(); return}
   if(e.target.name==='tr'){edit(k=>k.tr=e.target.value); refresh(true)}
   if(e.target.id==='cSub'){editC(c=>c.sub=e.target.value); prev()}
   if(e.target.id==='cScen'){editC(c=>c.scen=e.target.value||undefined)}
@@ -328,7 +345,7 @@ const IDB={db:()=>new Promise((ok,no)=>{const r=indexedDB.open('rulingEditor',1)
   get:async k=>{const d=await IDB.db();return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})},
   set:async(k,v)=>{const d=await IDB.db();return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}};
 let DIR=null;
-function start(d,ko,adb,label,cust){D=d; KO=ko||{}; ADB=adb||{_fetched:''}; CUST=Array.isArray(cust)?cust:[]; unstash(); buildItems(); cur=null; refresh(); $('#srcInfo').textContent='불러온 곳: '+label+(D.built?', 룰링 데이터 갱신일 '+D.built:'')}
+function start(d,ko,adb,label,cust){D=d; card2camp=null; F.ch.clear(); try{(localStorage.getItem('rulingEditor.ch')||'').split(',').filter(k=>CH[k]).forEach(k=>F.ch.add(k))}catch(e){} KO=ko||{}; ADB=adb||{_fetched:''}; CUST=Array.isArray(cust)?cust:[]; unstash(); buildItems(); cur=null; refresh(); $('#srcInfo').textContent='불러온 곳: '+label+(D.built?', 룰링 데이터 갱신일 '+D.built:'')}
 async function readIn(dir,name){for(const d of [dir, await dir.getDirectoryHandle('json').catch(()=>null), await dir.getDirectoryHandle('자료').catch(()=>null)]){ if(!d) continue;
     try{const f=await (await d.getFileHandle(name)).getFile(); return {json:JSON.parse(await f.text()),dir:d}}catch(e){}} return null}
 async function openDir(dir){
