@@ -2,7 +2,7 @@
 """룰링 모음(rulings.html) 데이터 만들기.
 입력: arkhamlcg-metadata(영문 FAQ, 정오, 시나리오), arkhamdb-json-data(카드, 조우 세트, ko 번역),
       사이트 json/faq.json(공식 FAQ 한국어판), 룰링 편집기가 저장한 json/scenario_faq_ko.json,
-      json/arkhamdb_faq.json, json/korean_rulings.json(있으면).
+      json/arkhamdb_faq.json, json/korean_rulings.json, json/email_rulings.json(있으면).
 출력: json/scenario_faq.json(페이지가 읽는 단일 파일).
 사용: SETS_CSV=<기본판 2026 조우 세트 대응표.csv> python3 scenario_faq_generator.py META_DIR ADB_DIR SITE_DIR json/scenario_faq.json
 """
@@ -110,16 +110,33 @@ for k, v in J(f'{SITE}/json/faq.json').items():
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
     if k in ko_tr and ko_tr[k].get('v'): items[-1]['ko'] = {'v': ko_tr[k]['v'], 'why': ko_tr[k].get('why', '')}
 
+def adb_text(s):
+    """ArkhamDB 룰링 마크다운 정리: <span class="icon-x"></span> → [x], **굵게** → <b>, 줄 머리 '- ' 제거"""
+    s = re.sub(r'<span class="icon-([a-z_]+)"></span>', r'[\1]', s)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+    s = re.sub(r'(?m)^\s*-\s+', '', s)
+    return s
+
 # ArkhamDB 카드별 룰링(룰링 편집기가 json/arkhamdb_faq.json에 저장). 판정·번역은 scenario_faq_ko.json
 _adb = f'{SITE}/json/arkhamdb_faq.json'
 if os.path.exists(_adb):
     for code, lst in J(_adb).items():
         if code.startswith('_'): continue
         for r in lst:
-            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': r.get('text', ''), 'cite': (r.get('updated') or '')[:10],
+            it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r.get('text', '')), 'cite': (r.get('updated') or '')[:10],
                   'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
             if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
             add(it)
+
+# FFG 규칙팀 이메일 답변(email_rulings_import.py가 json/email_rulings.json으로 만듦). 번역·판정·정정 표시는 scenario_faq_ko.json
+_mail = f'{SITE}/json/email_rulings.json'
+if os.path.exists(_mail):
+    for r in J(_mail):
+        it = {'id': r['id'], 'kind': 'mail', 'q_en': '', 'a_en': r.get('text', ''), 'cite': r.get('date', ''),
+              'cards': r.get('cards', []), 'scenarios': [], 'camps': [], 'via': [],
+              'sum': r.get('sum', ''), 'links': r.get('links', []), 'adbdup': bool(r.get('adb'))}
+        if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
+        add(it)
 
 # 한국어판 전용 항목(룰링 편집기가 json/korean_rulings.json에 저장): 영문 출처 없는 한국어판 정오, 룰링
 _kor = f'{SITE}/json/korean_rulings.json'

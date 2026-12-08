@@ -121,6 +121,7 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 .sf-caution b{white-space:nowrap}
 .sf-edlink{display:none;text-decoration:none;margin-right:.4rem} body.sf-admin .sf-edlink{display:inline-block}
 .cvB-card .fl{margin:.5rem .9rem 0;font-style:italic;color:var(--muted);font-size:.82rem;line-height:1.55}.cvB-card .fl p{margin:.2rem 0}
+.sf-mail{font-weight:400;margin-right:.3em;color:var(--muted)}.sf-old{color:var(--muted)}.sf-old .answer,.sf-old .question{color:var(--muted)}
 </style>
 </head>
 <body data-chapter="c2" data-subtab="sfaq">
@@ -157,8 +158,9 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 {
 const SITE='chapters.html';
 const SUBS=[['rules','규칙'],['notes','규칙 보충 해설'],['faq','FAQ'],['sfaq','룰링 모음'],['taboo','금기 목록'],['modreprints','개정되어 재수록된 카드','c2'],['changes','챕터 1과 달라진 규칙','c2'],['ultimatums','최후통첩'],['starter','초심자용 덱'],['errata','정오표']];
-const KIND={faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오'};
-const ORDER=['kor','faq','errata','rules','general','adb'];
+const KIND={mail:'이메일 답변',faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오'};
+const ORDER=['kor','faq','errata','rules','general','mail','adb'];
+const byDate=(x,y)=>x.kind==='mail'&&y.kind==='mail'?String(y.cite).localeCompare(String(x.cite)):0;  // 이메일 답변은 최신순
 const grp=it=>it.kind==='cafe'?'faq':it.kind;  // 허브 수록 한국어 공식 FAQ는 공식 FAQ로 묶음
 const CHAP2=['core_ch2','cob','scenario_packs_ch2','investigator_decks_ch2'];
 const ICONS={action:'행동 격발',reaction:'반응 격발',free:'자유 격발',fast:'free',elder_sign:'',skull:'',cultist:'',tablet:'',elder_thing:'',auto_fail:'',
@@ -265,8 +267,8 @@ function entry(it,s){
   let b='';
   if(it.ko_html) b=it.ko_html.body+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
   else if(it.kind==='cafe'||it.kind==='kor') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
-  else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer')+
-    `<details class="sf-orig"><summary>영문 원문</summary><div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div></details>`;
+  else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer')+(it.kind==='mail'?'':
+    `<details class="sf-orig"><summary>영문 원문</summary><div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div></details>`);
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
   const more=[...new Set(it.cards)].filter(c=>D.cards[c]);
   if(more.length>3) b+=`<p class="sf-cards">연관된 카드: ${more.slice(0,10).map(c=>cardRef(c)).join(', ')}${more.length>10?' 외 '+(more.length-10)+'장':''}</p>`;
@@ -328,7 +330,7 @@ function mainCard(it,s){  // 시나리오 페이지에서 판정을 붙일 카�
 function scenBlocks(list,s){  // 카드별 블록 + 카드 없는 판정 묶음
   const by=new Map(), none=[];
   for(const it of list){const c=mainCard(it,s); if(!c){none.push(it);continue} if(!by.has(c)) by.set(c,[]); by.get(c).push(it)}
-  const srt=a=>a.sort((x,y)=>ORDER.indexOf(grp(x))-ORDER.indexOf(grp(y))||(y.kind==='cafe')-(x.kind==='cafe'));
+  const srt=a=>a.sort((x,y)=>ORDER.indexOf(grp(x))-ORDER.indexOf(grp(y))||(y.kind==='cafe')-(x.kind==='cafe')||byDate(x,y));
   let h='';
   if(none.length) h+=`<article class="rules-block cvGen"><h3 class="block-title">시나리오 전반<span class="sf-kind">${none.length}건</span></h3><div class="block-body">${srt(none).map(it=>pEntry(it,null)).join('<hr class="sf-hr">')}</div></article>`;
   for(const [c,its] of by) h+=cardBlock(c,srt(its));
@@ -348,7 +350,7 @@ function renderPlayer(camp){
     for(const code of codes){
       const its=list.filter(i=>show(i)&&!done.has(i.id)&&i.pcards.find(k=>codes.includes(k))===code);
       if(!its.length) continue; its.forEach(i=>done.add(i.id));
-      its.sort((a,b)=>ORDER.indexOf(grp(a))-ORDER.indexOf(grp(b))||(b.kind==='cafe')-(a.kind==='cafe'));
+      its.sort((a,b)=>ORDER.indexOf(grp(a))-ORDER.indexOf(grp(b))||(b.kind==='cafe')-(a.kind==='cafe')||byDate(a,b));
       body+=cardBlock(code,its);
     }
     if(body) h+=D.products[camp].length>1?`<article class="rules-block"><h3 class="block-title">${esc(label)}</h3><div class="block-body">${body}</div></article>`:body;
@@ -360,6 +362,7 @@ function renderPlayer(camp){
 function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출처
   if(it.kind==='cafe') return '공식 FAQ';
   if(it.kind==='kor') return esc(it.cite||'한국어판 정오');
+  if(it.kind==='mail') return `<span class="sf-mail" aria-hidden="true">✉</span>FFG 규칙팀 이메일 답변(${esc(String(it.cite).replace(/-/g,'/'))})${it.ko&&it.ko.fix?`<span class="sf-kind sf-wait">${esc(it.ko.fix)}</span>`:''}`;
   if(it.kind==='adb') return `ArkhamDB 룰링${it.cite?'('+esc(String(it.cite).replace(/-/g,'/'))+')':''}`;
   if(it.kind==='rules') return `FFG 규칙 문의 답변(${esc(String(it.cite).replace(/-/g,'/'))})`;
   const cv=String(it.cite); if(/^grimoire-/.test(cv)) return `『아컴 마도서』 ${esc(cv.slice(9))}판`;
@@ -369,7 +372,7 @@ function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 
   let b='';
   if(it.ko_html) b=it.ko_html.body+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
   else if(it.kind==='cafe'||it.kind==='kor') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
-  else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer');
+  else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer'), b=(it.kind==='mail'&&it.ko.fix)?`<div class="sf-old">${b}</div>`:b;
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
   const pool=(code&&it.pcards&&it.pcards.includes(code))?it.pcards:[...new Set(it.cards)];
   const others=pool.filter(k=>k!==code&&D.cards[k]);
@@ -451,7 +454,7 @@ $('#sfAdmin').addEventListener('click',()=>{const on=!body.classList.contains('s
 try{if(localStorage.getItem('sfaqAdmin')){body.classList.add('sf-admin');$('#sfAdmin').classList.add('on')}}catch(e){}
 $('#toc-search').addEventListener('input',()=>{toc(); tocBar.querySelector('.tb-cur').textContent=$('#search-count').textContent});
 
-fetch('json/scenario_faq.json').then(r=>r.json()).then(d=>{D=d; D.items=D.items.filter(i=>!(i.ko&&(i.ko.v==='reject'||i.ko.v==='na'))); // 편집기에서 기각한 룰링은 싣지 않음
+fetch('json/scenario_faq.json').then(r=>r.json()).then(d=>{D=d; D.items=D.items.filter(i=>!(i.ko&&(i.ko.v==='reject'||i.ko.v==='na'))&&!(i.kind==='mail'&&!(i.ko&&i.ko.a)));  // 이메일 답변은 한국어로 옮긴 것만 // 편집기에서 기각한 룰링은 싣지 않음
  go(); addEventListener('hashchange',go)})
  .catch(()=>{$('#panel').innerHTML='<p>자료를 불러오지 못했습니다.</p>'});
 }
