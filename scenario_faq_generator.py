@@ -184,7 +184,8 @@ _kor = f'{SITE}/json/korean_rulings.json'
 if os.path.exists(_kor):
     for c in J(_kor):
         if not (c.get('a') or '').strip(): continue
-        _camps = [c['camp']] if c.get('camp') in {x['code'] for x in camps} else []
+        # camp: 캠페인 코드(그 캠페인 공통) 또는 general_all/general_c1/general_c2(목차 맨 위 ‘범용 규칙’)
+        _camps = [c['camp']] if c.get('camp') in {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'} else []
         if c.get('sub') == '이메일':
             # 편집기에서 직접 추가한 FFG 이메일 답변: 수집본 이메일 답변(kind 'mail')과 똑같이 보임
             it = {'id': c['id'], 'kind': 'mail', 'q_en': '', 'a_en': '', 'cite': c.get('date', ''), 'cards': c.get('cards', []),

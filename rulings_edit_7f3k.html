@@ -169,7 +169,7 @@ function chapOf(i){
   const camps=new Set(i.camps||[]);
   for(const s of (i.scen||[])) if(D.scen[s]) camps.add(D.scen[s].camp);
   for(const c of [...(i.pcards||[]),...(i.cards||[])]){ if(card2camp[c]) camps.add(card2camp[c]); const e=D.cards[c]?.e; if(e&&set2camps[e]) set2camps[e].forEach(x=>camps.add(x)); }
-  const r=new Set(); camps.forEach(c=>r.add(CHAP2.includes(c)?'c2':'c1')); if(!r.size) r.add('none'); return r}
+  const r=new Set(); camps.forEach(c=>{ if(c==='general_all'){r.add('c1');r.add('c2')} else if(c==='general_c1') r.add('c1'); else r.add(CHAP2.includes(c)||c==='general_c2'?'c2':'c1')}); if(!r.size) r.add('none'); return r}
 const chs=i=>i._ch||(i._ch=chapOf(i));
 
 function icon(k){const m={action:'action',reaction:'reaction',free:'free',fast:'free',elder_sign:'elder_sign',skull:'skull',cultist:'cultist',tablet:'tablet',elder_thing:'elder_thing',auto_fail:'auto_fail',willpower:'willpower',intellect:'intellect',combat:'combat',agility:'agility',wild:'wild',guardian:'guardian',seeker:'seeker',rogue:'rogue',mystic:'mystic',survivor:'survivor',bless:'bless',curse:'curse',per_investigator:'per_investigator',unique:'unique'};return m[k]?`<span class="icon-${m[k]}"></span>`:null}
@@ -258,7 +258,7 @@ function paneCustom(i){const c=CUST.find(x=>x.id===i.id); const scOpts=Object.en
      :`<span class="lbl">출처 표기(허브에 그대로 보임, 예: 코리아보드게임즈 정오표 2026/12)</span><input class="ed-why" id="cSrc" value="${esc(c.src||'')}">`)+
    `<span class="lbl">카드 번호(쉼표로 구분, 예: 01020, 12020)</span><input class="ed-why" id="cCards" value="${esc((c.cards||[]).join(', '))}"><p class="ed-cards" id="cCardNames">${(c.cards||[]).map(x=>esc(cname(x))+' '+esc(x)).join(', ')}</p>`+
    `<span class="lbl">시나리오(카드로 자동 연결되면 비워 둠)</span><select id="cScen" style="font:inherit;padding:.3rem;max-width:100%"><option value="">없음</option>${scOpts}</select>`+
-   `<span class="lbl">캠페인 공통(카드나 시나리오 없이 캠페인 전체에 싣는 규칙이면 고름: 그 캠페인의 시나리오마다 ‘캠페인 공통’으로 보임)</span><select id="cCamp" style="font:inherit;padding:.3rem;max-width:100%"><option value="">없음</option>${D.camps.map(k=>`<option value="${esc(k.code)}"${c.camp===k.code?' selected':''}>${esc(k.ko||k.en)}</option>`).join('')}</select>`+
+   `<span class="lbl">범용 규칙, 캠페인 공통(카드나 시나리오 없이 싣는 규칙이면 고름. 범용 규칙은 목차 맨 위 ‘범용 규칙’에, 캠페인은 그 캠페인의 시나리오마다 ‘캠페인 공통’으로 보임)</span><select id="cCamp" style="font:inherit;padding:.3rem;max-width:100%"><option value="">없음</option>${[['general_all','범용 규칙(챕터 1, 2 모두)'],['general_c2','범용 규칙(챕터 2만)'],['general_c1','범용 규칙(챕터 1만)']].map(([k,l])=>`<option value="${k}"${c.camp===k?' selected':''}>${l}</option>`).join('')}${D.camps.map(k=>`<option value="${esc(k.code)}"${c.camp===k.code?' selected':''}>${esc(k.ko||k.en)}</option>`).join('')}</select>`+
    `<span class="lbl">질문(없으면 비워 둠)</span><textarea class="q" id="cQ">${esc(c.q||'')}</textarea><span class="lbl">내용</span><textarea class="a" id="cA">${esc(c.a||'')}</textarea>`+
    `<p style="margin:.8rem 0 0"><button type="button" id="cDel">이 항목 지우기</button></p></div>`+
    `<div class="ed-prev"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;

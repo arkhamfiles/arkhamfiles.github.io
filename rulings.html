@@ -246,6 +246,8 @@ function toc(){
     html+=`<div class="idx-section sf-camp${open?' open':''}"><div class="idx-section-title"><button type="button" class="sf-ctog" data-camp="${c.code}" aria-expanded="${open}"><span class="sf-car" aria-hidden="true"></span>${esc(c.ko||c.en)}${c.ko?'':'<span class="unv">한글명 미확인</span>'}<span class="n">${tot}</span></button></div>`+
       `<div class="sf-list">`+(pMatch?`<a class="idx-item sf-pc${cur==='p:'+c.code?' active':''}" href="#p-${c.code.replace(/_/g,'-')}"><span class="n">${pn}</span>플레이어 카드</a>`:'')+list.map(s=>{const n=cnt(s);return `<a class="idx-item${s===cur?' active':''}${n?'':' zero'}" href="#${hashOf(s)}"><span class="n">${n}</span>${esc(sName(s))}</a>`}).join('')+`</div></div>`;
   }
+  const gn=genItems(chap).length;
+  if(gn&&(q.length<2||'범용 규칙'.includes(q))) html=`<div class="idx-section sf-gen"><a class="idx-item${cur==='g:'+chap?' active':''}" href="#g-${chap}"><span class="n">${gn}</span>범용 규칙</a></div>`+html;
   $('#toc').innerHTML=html||'<p style="padding:.5rem;color:var(--muted);font-size:.85rem">찾는 시나리오가 없습니다.</p>';
   $('#search-count').textContent=q.length>1?hits+'곳':'';
 }
@@ -406,8 +408,18 @@ function render(code){
   $('#panel').innerHTML=h; probeArt($('#panel')); if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=sName(code)+' | 룰링 모음'; toc();
   const a=$('#toc .idx-item.active'); if(a){const ts=$('#toc-scroll'); if(a.offsetTop<ts.scrollTop||a.offsetTop>ts.scrollTop+ts.clientHeight-40) ts.scrollTop=a.offsetTop-ts.offsetTop-ts.clientHeight/3}
 }
-function show(k){k.startsWith('p:')?renderPlayer(k.slice(2)):render(k)}
+// 범용 규칙: 카드나 캠페인에 매이지 않는 규칙(편집기에서 camp를 general_all/general_c1/general_c2로 고른 항목)
+function genItems(ch){return D.items.filter(i=>i.camps.includes('general_all')||i.camps.includes('general_'+ch))}
+function renderGen(ch){
+  cur='g:'+ch; chap=ch; subtabs();
+  const list=genItems(ch), srt=list.slice().sort((x,y)=>ORDER.indexOf(grp(x))-ORDER.indexOf(grp(y))||byDate(x,y));
+  let h=`<section class="ch2-section" id="sf-top"><h2 class="subsec-title">범용 규칙</h2><div class="block-body sec-intro"><p>특정 캠페인이나 카드에 매이지 않고 모든 시나리오에 적용되는 판정 ${list.length}건이 등재되어 있습니다.</p></div></section>`;
+  h+=srt.map(it=>`<article class="rules-block cvGen"><div class="block-body">${pEntry(it,null)}</div></article>`).join('');
+  $('#panel').innerHTML=h; document.title='범용 규칙 | 룰링 모음'; toc();
+}
+function show(k){k.startsWith('g:')?renderGen(k.slice(2)):k.startsWith('p:')?renderPlayer(k.slice(2)):render(k)}
 function go(){const hs=location.hash||'';
+  if(/^#g-c[12]$/.test(hs)){const ch=hs.slice(3); if(ch==='c1'&&!/[?&]admin\b/.test(location.search)){location.href=SITE+'?tab=chapter_1';return} if('g:'+ch!==cur){filter='all';renderGen(ch);scrollTo(0,0)} closeToc(); return}
   if(/^#p-/.test(hs)){const c=hs.slice(3).replace(/-/g,'_'); if(D.products[c]){const k='p:'+c; if(k!==cur){filter='all';renderPlayer(c);scrollTo(0,0)}} closeToc(); return}
   const c=codeOf(hs); if(D.scen[c]){if(c!==cur){filter='all';render(c);scrollTo(0,0)}} else if(!cur){chap='c2'; const c0=campList()[0]; D.products[c0.code]?renderPlayer(c0.code):render(c0.scen[0])} closeToc()}
 
