@@ -382,7 +382,10 @@ async function folderSave(){ if(!DIR){toast('먼저 자료 폴더를 연결해 �
     setDirty(false); toast('폴더에 저장했습니다')}catch(err){toast('저장하지 못했습니다: '+err.message)}}
 $('#bLoad').onclick=pickDir;
 $('#bFolderSave').onclick=folderSave;
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault(); folderSave()}});
+// 웹 주소로 연 경우에는 폴더를 쓰지 않음: 폴더 버튼을 숨기고, Ctrl+S는 GitHub 저장 창을 엶
+const WEB=location.protocol!=='file:';
+if(WEB){$('#bLoad').hidden=true; $('#bFolderSave').hidden=true}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault(); if(WEB) $('#bSave').click(); else folderSave()}});
 $('#ldCancel').onclick=()=>$('#dlgLoad').close();
 $('#ldFiles').onchange=async e=>{const fs=[...e.target.files], by={};
   for(const f of fs){try{by[f.name.replace(/\s*\(\d+\)/,'')]=JSON.parse(await f.text())}catch(err){$('#ldlog').textContent=f.name+' 읽기 실패'}}
@@ -393,7 +396,8 @@ function askReopen(dir){$('#pane').innerHTML=`<div class="ed-empty"><p>지난번
 function askFirst(){$('#pane').innerHTML=`<div class="ed-empty"><p>처음 한 번만 자료 폴더를 연결해 주세요. 이 편집기 파일과 scenario_faq.json이 들어 있는 폴더를 고르면 됩니다.</p><p><button type="button" id="first" style="font:inherit;padding:.5rem 1.2rem;border:1px solid var(--crim);background:var(--crim);color:#fff;border-radius:var(--rounded);cursor:pointer">자료 폴더 연결</button></p><p style="font-size:.82rem">판정과 번역은 같은 폴더의 scenario_faq_ko.json에, 한국어판 전용 항목은 korean_rulings.json에 저장됩니다(위쪽 ‘폴더에 저장’ 또는 Ctrl+S).</p></div>`; $('#first').onclick=pickDir}
 (async()=>{
   // 웹 서버로 열린 경우(시안 미리보기)는 같은 폴더의 json/을 바로 읽음
-  if(location.protocol!=='file:'){try{const r=await fetch('json/scenario_faq.json'); if(r.ok){const d=await r.json(); const br=(()=>{try{return localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){return 'rulings-edit'}})(); let from='사이트'; const get=async(f,def)=>{if(location.hostname.endsWith('github.io')){const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${br}/json/${f}`,{cache:'no-store'}).catch(()=>null); if(r&&r.ok){from=`사이트, 편집 내용은 ${br} 브랜치`; return r.json()}} return fetch('json/'+f).then(x=>x.ok?x.json():def).catch(()=>def)}; const ko=await get('scenario_faq_ko.json',{}), adb=await get('arkhamdb_faq.json',null), cu=await get('korean_rulings.json',[]); start(d,ko,adb,from,cu); return}}catch(e){}}
+  if(location.protocol!=='file:'){try{const r=await fetch('json/scenario_faq.json'); if(r.ok){const d=await r.json(); const br=(()=>{try{return localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){return 'rulings-edit'}})(); let from='사이트'; const get=async(f,def)=>{if(location.hostname.endsWith('github.io')){const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${br}/json/${f}`,{cache:'no-store'}).catch(()=>null); if(r&&r.ok){from=`사이트, 편집 내용은 ${br} 브랜치`; return r.json()}} return fetch('json/'+f).then(x=>x.ok?x.json():def).catch(()=>def)}; const ko=await get('scenario_faq_ko.json',{}), adb=await get('arkhamdb_faq.json',null), cu=await get('korean_rulings.json',[]); start(d,ko,adb,from,cu); return}}catch(e){console.error(e)}
+    $('#pane').innerHTML='<div class="ed-empty"><p>룰링 자료를 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.</p><p><button type="button" onclick="location.reload()" style="font:inherit;padding:.5rem 1.2rem;border:1px solid var(--crim);background:var(--crim);color:#fff;border-radius:var(--rounded);cursor:pointer">새로 고침</button></p></div>'; return}
   const dir=window.showDirectoryPicker?await IDB.get('dir').catch(()=>null):null;
   if(dir){ if(await dir.queryPermission({mode:'readwrite'})==='granted'){ if(await openDir(dir)) return } askReopen(dir); return }
   askFirst()})();
