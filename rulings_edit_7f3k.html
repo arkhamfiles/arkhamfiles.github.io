@@ -182,7 +182,7 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 </div>
 <dialog id="dlgLoad"><h3>파일 직접 고르기</h3>
   <p id="ldlog"></p>
-  <label>scenario_faq.json(필수), scenario_faq_ko.json, arkhamdb_faq.json, korean_rulings.json</label><input id="ldFiles" type="file" accept=".json,application/json" multiple>
+  <label>scenario_faq.json(필수), scenario_faq_ko.json, arkhamdb_faq.json, korean_rulings.json, hub_c1_faq.json, hub_c1_notes.json</label><input id="ldFiles" type="file" accept=".json,application/json" multiple>
   <div class="row"><button type="button" id="ldCancel">닫기</button></div>
 </dialog>
 <dialog id="dlgSave"><h3>GitHub에 저장</h3>
@@ -204,7 +204,7 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 {
 const REPO='arkhamfiles/arkhamfiles.github.io', META_RAW='https://raw.githubusercontent.com/arkham-build/arkhamlcg-metadata/main/';
 const ADB_API=c=>`https://arkhamdb.com/api/public/faq/${c}.json`;
-const KIND={kor:'직접 추가한 항목',cafe:'공식 FAQ(허브 한국어)',faq:'FFG 공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',mail:'이메일 답변',adb:'ArkhamDB 룰링'};
+const KIND={hubfaq:'허브 FAQ 탭',hubnotes:'허브 규칙 보충 해설 탭',kor:'직접 추가한 항목',cafe:'공식 FAQ(허브 한국어)',faq:'FFG 공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',mail:'이메일 답변',adb:'ArkhamDB 룰링'};
 const VER={none:['미판정','st-none'],adopt:['채택','st-adopt'],caution:['주의','st-caution'],reject:['기각','st-reject'],na:['한국어판 해당 없음','st-na']};
 const TR={none:'번역 없음',draft:'번역 초안',reviewed:'검토 완료'};
 const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -265,14 +265,15 @@ addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='
 
 // 편집 상태는 브라우저에 바로 보관(저장 전에도 날아가지 않게)
 const LS='rulingEditor.v1';
-function stash(){try{localStorage.setItem(LS,JSON.stringify({KO,ADB,flags,CUST}))}catch(e){}}
-function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
+function stash(){try{localStorage.setItem(LS,JSON.stringify({KO,ADB,flags,CUST,HUBX,HUBADD}))}catch(e){}}
+function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.HUBX) for(const [id,x] of Object.entries(s.HUBX)) if(!HUBX[id]||(x.at||'')>=(HUBX[id].at||'')) HUBX[id]=x; if(s.HUBADD) for(const a of s.HUBADD) if(!HUBADD.some(b=>b.node.id===a.node.id)) HUBADD.push(a); if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
 
 function buildItems(){
   items=D.items.filter(it=>it.kind!=='kor'&&it.kind!=='adb').map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html,sum:it.sum,links:it.links,adbdup:it.adbdup}));
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
+  items.push(...hubItems());
   for(const c of CUST) items.unshift({id:c.id,kind:'kor',q:c.q||'',a:c.a||'',cite:c.src||'',cards:c.cards||[],scen:c.scen?[c.scen]:[],camps:c.camp?[c.camp]:[],hubko:true,custom:true});
   // 귀속: 생성기가 남긴 자동값(orig)과 이 브라우저에서 고친 값(KO[id].ocards/olinks/oplaces)
   const DI=new Map(D.items.map(x=>[x.id,x]));
@@ -286,9 +287,9 @@ const trs=it=>it.hubko?'reviewed':(KO[it.id]?.tr||'none');
 
 function side(){
   const cc={}; items.forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
-  const P=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items;
+  const P0=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub);
   const cnt=(fn)=>{const m={};P.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
-  const cs=cnt(i=>i.kind), cv=cnt(ver), ct=cnt(trs), cf=cnt(i=>flags[i.id]||'');
+  const cs={}; P0.forEach(i=>cs[i.kind]=(cs[i.kind]||0)+1); const cv=cnt(ver), ct=cnt(trs), cf=cnt(i=>flags[i.id]||'');
   const box=(grp,key,label,n)=>`<label><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
   const done=P.filter(i=>ver(i)!=='none').length, hid=i=>ver(i)==='reject'||ver(i)==='na', trd=P.filter(i=>!hid(i)&&trs(i)!=='none').length, need=P.filter(i=>!hid(i)).length;
   $('#side').innerHTML=`<h4>검색</h4><input type="search" id="q" placeholder="카드 이름, 문구, 번호" value="${esc(F.q)}">`+
@@ -307,7 +308,7 @@ function match(i){
   return true}
 function list(){
   const L=items.filter(match);
-  $('#list').innerHTML=L.length?L.slice(0,400).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span>${KIND[i.kind]}</span><span>${esc(i.cards.slice(0,2).map(cname).join(', '))}</span><span class="st ${v[1]}">${v[0]}</span></div><div class="q">${esc((KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'').replace(/\[([^\]\[]+)\]\(\/card\/[0-9a-z]+\)/g,'$1').replace(/<[^>]+>|\[\[|\]\]/g,''))}</div></button>`}).join('')+(L.length>400?`<p class="ed-empty">앞의 400건만 보입니다. 거르기를 좁혀 주세요.</p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
+  $('#list').innerHTML=L.length?L.slice(0,400).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span>${KIND[i.kind]}</span><span>${esc(i.cards.slice(0,2).map(cname).join(', '))}</span>${i.hub?'':`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${esc((KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'').replace(/\[([^\]\[]+)\]\(\/card\/[0-9a-z]+\)/g,'$1').replace(/<[^>]+>|\[\[|\]\]/g,''))}</div></button>`}).join('')+(L.length>400?`<p class="ed-empty">앞의 400건만 보입니다. 거르기를 좁혀 주세요.</p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
 }
 // 직접 추가한 항목의 종류(sub): 허브 룰링 모음에서 보이는 출처
 const CSUB=[['공식FAQ','공식 FAQ'],['보충해설','규칙 보충 해설'],['정오','한국어판 정오(인쇄 오류 바로잡기)'],['룰링','한국어판 룰링(번역 표현 해설 등)'],['이메일','FFG 규칙팀 이메일 답변(직접 추가, 한 답변을 나눠 싣기 등)']];
@@ -315,6 +316,7 @@ const csubName=x=>(CSUB.find(y=>y[0]===x)||[,x||'한국어판 정오'])[1].repla
 const LKBOX=`<div class="lk"><span class="lbl">링크 넣기(커서 자리에 들어감, 글자를 골라 두면 그 글자에 링크를 겁니다)</span><div class="srch"><input id="lkIn" placeholder="마도서, 참조 안내서, FAQ 항목 제목이나 카드 이름" autocomplete="off"><div class="dd" id="lkDd" hidden></div></div></div>`;
 function pane(){
   const i=items.find(x=>x.id===cur); if(!i){$('#pane').innerHTML='<p class="ed-empty">왼쪽 목록에서 항목을 고르세요.</p>';return}
+  if(i.hub) return paneHub(i);
   const k=KO[i.id]||{}, v=ver(i), where=[...i.scen.map(s=>D.scen[s]?.ko||s),...i.camps.map(c=>(D.camps.find(x=>x.code===c)||{}).ko||c)];
   const c=i.custom?CUST.find(x=>x.id===i.id):null, cafe=i.kind==='cafe'&&!i.custom, roKo=i.hubko&&!c&&!cafe;  // roKo: 허브 마도서 FAQ처럼 한국어를 여기서 못 고치는 항목
   const cardsTxt=i.cards.map(c=>`<a class="card-link" data-code="${esc(c)}" href="https://ko.arkhamdb.com/card/${esc(c)}" target="_blank" rel="noopener">${esc(cname(c))}</a> ${esc(c)}`).join(', ');
@@ -334,6 +336,7 @@ function pane(){
       `<p style="margin:.6rem 0 0"><button type="button" id="cDel">이 항목 지우기</button></p></div>`:'';
   $('#pane').innerHTML=`<h2>${esc(i.cards.slice(0,3).map(cname).join(', ')||(c?'새 항목':'시나리오 전반'))}</h2>`+
     `<p class="ed-meta">${c?'직접 추가한 항목, '+esc(csubName(c.sub)):KIND[i.kind]}${!c&&i.cite?' ('+esc(i.cite)+')':''}, 항목 ${esc(i.id)}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
+    (Object.entries(HUBMAP).filter(([h,l])=>l.includes(i.id)).map(([h])=>`<p class="ed-meta">허브 FAQ 탭 대응 항목: <a href="#" data-goto="${esc(h)}">${esc(h)}</a></p>`).join(''))+
     (cafe?`<p class="ed-meta">허브에 실린 공식 FAQ입니다. 한국어를 고치면 룰링 모음에 고친 문구가 실립니다.</p>`:'')+srcBox+
     `<div class="ed-verdict" role="group" aria-label="판정">${['adopt','caution','reject','na'].map(x=>`<button type="button" class="v-${x}" data-v="${x}" aria-pressed="${v===x}">${VER[x][0]}</button>`).join('')}<button type="button" data-v="none" aria-pressed="${v==='none'}">판정 취소</button></div>`+
     `<input class="ed-why" id="why" placeholder="사유(예: 2026년 규칙 문의 답변으로 뒤집힘 / 한국어판 인쇄본에 이미 반영)" value="${esc(k.why||'')}">`+mailBox(i,k)+
@@ -506,15 +509,84 @@ addEventListener('keydown',e=>{ if(e.target.matches('textarea,input')||!cur) ret
   if(e.key==='j'||e.key==='k'){const L=[...document.querySelectorAll('.ed-item')], n=L.findIndex(x=>x.dataset.id===cur)+(e.key==='j'?1:-1); if(L[n]){L[n].click(); L[n].scrollIntoView({block:'nearest'})}}
 });
 
+// ===== 허브 챕터 1 ‘FAQ’, ‘규칙 보충 해설’ 탭(원본 json/hub_c1_faq.json, hub_c1_notes.json, 병합 때 hub_c1_tabs.py build로 chapters.html을 다시 만듦) =====
+// 고친 것은 HUBX[id]={title, body, cls, tcls, en_q, en_a, del}, 새 항목은 HUBADD=[{tab, after, node}]로 두고, 저장할 때 원본에 얹어 파일 전체를 씀
+let HUB={}, HUBX={}, HUBADD=[];
+const HUBTAB={faq:['hubfaq','허브 FAQ 탭'],notes:['hubnotes','허브 규칙 보충 해설 탭']};
+const SPANT={};  // 아이콘, 확장 기호 클래스 → title(허브 표기 그대로 되살림)
+function hubWalk(parts,path,fn){for(const p of parts){ if(!p||typeof p!=='object'||p.h2) continue; if(p.id) fn(p,path); if(p.parts) hubWalk(p.parts,p.title?[...path,p.title]:path,fn)}}
+function hubScan(){for(const t in HUB) JSON.stringify(HUB[t]).replace(/<span title=\\"([^"\\]*)\\" class=\\"((?:icon|symbol)-[a-z0-9_]+)\\"><\/span>/g,(m,ti,c)=>{SPANT[c]=SPANT[c]||ti})}
+const toEd=h=>String(h||'').replace(/<span title="[^"]*" class="icon-([a-z0-9_]+)"><\/span>/g,'[$1]').replace(/<span title="[^"]*" class="symbol-([a-z0-9_]+)"><\/span>/g,'[sym:$1]');
+const fromEd=t=>String(t||'').replace(/\[card:([0-9a-z]+)(?:\|([^\]]+))?\]/g,(m,c,l)=>`${esc(l||cname(c))}(${symRef(c)})`).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
+const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+// 질문/답변/출처만으로 된 본문은 칸을 나눠 고침
+function qaSplit(body){const P=[...String(body).matchAll(/<p class="(question|answer|cite)">([\s\S]*?)<\/p>/g)]; const rest=String(body).replace(/<p class="(question|answer|cite)">[\s\S]*?<\/p>/g,'').trim(); if(!P.length||rest) return null;
+  const g=k=>P.filter(m=>m[1]===k).map(m=>toEd(m[2])); return {q:g('question').join('\n'),a:g('answer').join('\n'),c:g('cite').join('\n')}}
+const qaJoin=(q,a,c)=>'\n'+[...q.split('\n').filter(x=>x.trim()).map(x=>`<p class="question">${fromEd(x)}</p>`),...a.split('\n').filter(x=>x.trim()).map(x=>`<p class="answer">${fromEd(x)}</p>`),...c.split('\n').filter(x=>x.trim()).map(x=>`<p class="cite">${fromEd(x)}</p>`)].join('\n')+'\n';
+const hubNode=id=>{for(const a of HUBADD) if(a.node.id===id) return a.node; let r=null; for(const t in HUB) hubWalk(HUB[t].parts,[],p=>{if(p.id===id) r=p}); return r};
+const hubVal=(n,f)=>(HUBX[n.id]&&f in HUBX[n.id])?HUBX[n.id][f]:n[f];
+let HUBMAP={}; // 허브 FAQ 탭 항목 → 그 문구를 번역 초안으로 가져다 쓴 룰링 모음 일반 FAQ 항목(KO 사유 메모의 faq-… 표시로 앎)
+function hubMap(){HUBMAP={}; for(const [id,k] of Object.entries(KO)) for(const h of String(k.why||'').match(/faq-[A-Za-z0-9_]+/g)||[]) (HUBMAP[h]=HUBMAP[h]||[]).push(id)}
+function hubItems(){const out=[]; hubMap();
+  for(const t in HUB){ const add=(n,path)=>{const title=hubVal(n,'title')||''; const body=n.parts?'':hubVal(n,'body')||'';
+      out.push({id:n.id,kind:HUBTAB[t][0],tab:t,hub:true,grp:!!n.parts,path,q:strip(title),a:strip(body),cite:'',cards:[],scen:[],camps:['general_c1'],hubko:true});
+      for(const x of HUBADD.filter(x=>x.after===n.id)) add(x.node,path)};
+    hubWalk(HUB[t].parts,[],add)}
+  return out}
+function hubOut(t){const D=JSON.parse(JSON.stringify(HUB[t]));
+  const fix=parts=>{const out=[]; for(const p of parts){ if(!p||typeof p!=='object'||p.h2){out.push(p); continue} if(p.parts) p.parts=fix(p.parts);
+      const x=HUBX[p.id]; if(x) for(const f of ['title','body','cls','div','tcls','en_q','en_a']) if(f in x){ if(x[f]===''&&['tcls','en_q','en_a'].includes(f)) delete p[f]; else p[f]=x[f]}
+      if(x&&x.del){ if(out[out.length-1]==='\n') out.pop() } else out.push(p);
+      const adds=id=>{for(const a of HUBADD.filter(a=>a.after===id&&a.tab===t)){const n=JSON.parse(JSON.stringify(a.node)), y=HUBX[n.id]; if(y) for(const f of ['title','body','cls','div','tcls','en_q','en_a']) if(f in y) n[f]=y[f]; if(!(y&&y.del)) out.push('\n',n); adds(n.id)}}; adds(p.id)}
+    return out};
+  D.parts=fix(D.parts); return D}
+function hubEdit(fn){const id=cur; HUBX[id]=HUBX[id]||{}; fn(HUBX[id]); HUBX[id].at=new Date().toISOString(); setDirty(true); stash(); const it=items.find(x=>x.id===id), n=hubNode(id); if(it&&n){it.q=strip(hubVal(n,'title')); it.a=n.parts?'':strip(hubVal(n,'body'))}}
+function hubArticle(n){const cls=(hubVal(n,'cls')||'').split(' ').filter(x=>x&&x!=='subcard').join(' ');
+  return n.h4?`<div class="${esc(cls)}"><h4>${hubVal(n,'title')||''}</h4>${hubVal(n,'body')||''}</div>`:`<article class="rules-block subcard ${esc(cls)}">${'title' in n||HUBX[n.id]?.title?`<h3 class="block-title">${hubVal(n,'title')||''}</h3>`:''}<div class="block-body">${n.parts?'<p class="ed-meta">(하위 항목을 품은 묶음입니다. 하위 항목은 왼쪽 목록에서 따로 고칩니다.)</p>':hubVal(n,'body')||''}</div></article>`}
+function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class="ed-empty">항목을 찾지 못했습니다.</p>';return}
+  const x=HUBX[i.id]||{}, body=hubVal(n,'body')||'', qa=n.parts?null:qaSplit(body), del=!!x.del, isNew=HUBADD.some(a=>a.node.id===i.id);
+  const vcls=(hubVal(n,'cls')||'').split(' ').filter(c=>c&&c!=='subcard').join(' ');
+  $('#pane').innerHTML=`<h2>${esc(strip(hubVal(n,'title'))||i.id)}</h2>`+
+   `<p class="ed-meta">${HUBTAB[i.tab][1]}${i.path.length?', '+esc(i.path.map(strip).join(' › ')):''}, 항목 ${esc(i.id)}${isNew?', 새 항목':''}${del?', <b style="color:var(--crim)">허브에서 뺄 항목</b>':''}</p>`+
+   `<p class="ed-meta">허브 chapters.html의 이 탭은 이 편집 내용으로 다시 만들어집니다(병합할 때). 아이콘은 [action], 확장 기호는 [sym:tdl]처럼 적습니다. 그 밖의 HTML은 그대로 둡니다.</p>`+
+   `<div class="ed-box"><span class="lbl">제목</span><input class="ed-why" id="hT" value="${esc(toEd(hubVal(n,'title')||''))}">`+
+   `<div class="ed-cols" style="margin-top:.4rem"><div><span class="lbl">판, 확장 표시(본문: 처음 실린 판, 예: V1_1 tdl)</span><input class="ed-why" id="hC" value="${esc(vcls)}"></div><div><span class="lbl">목차의 판 표시(마지막으로 고친 판, 본문과 같으면 비움)</span><input class="ed-why" id="hTC" value="${esc(hubVal(n,'tcls')||'')}"></div></div>`+
+   `<p style="margin:.6rem 0 0;display:flex;gap:.4rem;flex-wrap:wrap"><button type="button" id="hAdd">이 항목 뒤에 새 항목 넣기</button><button type="button" id="hDel">${del?'빼기 취소':isNew?'새 항목 지우기':'허브에서 빼기'}</button>${Object.keys(x).some(k=>k!=='at')&&!isNew?'<button type="button" id="hReset">고친 것 되돌리기</button>':''}</p></div>`+
+   (n.parts?'':`<div class="ed-cols" style="margin-top:1rem"><div class="ed-box"><h3>원문(영문, 있으면)</h3><span class="lbl">질문</span><textarea class="q" id="hEq" lang="en">${esc(hubVal(n,'en_q')||'')}</textarea><span class="lbl">답변</span><textarea class="a" id="hEa" lang="en">${esc(hubVal(n,'en_a')||'')}</textarea></div>`+
+   `<div class="ed-box"><h3>한국어</h3>${qa?`<span class="lbl">질문(줄마다 문단 하나)</span><textarea class="q" id="hQ">${esc(qa.q)}</textarea><span class="lbl">답변(줄마다 문단 하나)</span><textarea class="a" id="hA">${esc(qa.a)}</textarea><span class="lbl">출처(예: 출처 - 공식 FAQ)</span><input class="ed-why" id="hS" value="${esc(qa.c)}">`
+     :`<span class="lbl">본문(HTML, &lt;p&gt; 문단 그대로)</span><textarea class="a" id="hB" style="font-family:ui-monospace,monospace;font-size:.8rem">${esc(toEd(body))}</textarea>`}${LKBOX}</div></div>`)+
+   hubLinks(i)+
+   `<div class="ed-prev" style="margin-top:1rem"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;
+  hubPrev(); growAll(); loadIdx()}
+function hubLinks(i){const L=(HUBMAP[i.id]||[]).map(id=>items.find(x=>x.id===id)).filter(Boolean); if(!L.length) return '';
+  return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음의 대응 항목(FFG 일반 FAQ, 이 항목 문구를 번역 초안으로 씀)</h3>${L.map(x=>`<div style="border-top:1px dashed var(--line);padding:.4rem 0"><p class="ed-meta" style="margin:0"><a href="#" data-goto="${esc(x.id)}">${esc(x.id)} 열기</a>, 번역 ${TR[trs(x)]}</p><div lang="en" style="font-size:.86rem">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}</div></div>`).join('')}<p class="ed-meta" style="margin:.3rem 0 0">허브 문구를 고치면 대응 항목의 번역도 함께 손봐 주세요.</p></div>`}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); if(!g) return; e.preventDefault(); cur=g.dataset.goto; F.q=''; refresh()});
+function hubPrev(){const n=hubNode(cur); if(!n||!$('#prev')) return; $('#prev').innerHTML=HUBX[cur]?.del?'<p class="ed-meta">허브에서 뺍니다.</p>':hubArticle(n)}
+document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|C|TC|Eq|Ea|Q|A|S|B)$/.test(id)||!items.find(x=>x.id===cur)?.hub) return;
+  const v=e.target.value;
+  if(id==='hT') hubEdit(x=>x.title=fromEd(v));
+  if(id==='hC'){const n=hubNode(cur); const sc=(n.cls||'').split(' ').includes('subcard')&&!n.h4; hubEdit(x=>{ if(n.h4) x.div=v.trim(); x.cls=((sc?'subcard ':'')+v.trim()).trim()})}
+  if(id==='hTC') hubEdit(x=>x.tcls=v.trim());
+  if(id==='hEq') hubEdit(x=>x.en_q=v); if(id==='hEa') hubEdit(x=>x.en_a=v);
+  if(id==='hQ'||id==='hA'||id==='hS') hubEdit(x=>x.body=qaJoin($('#hQ').value,$('#hA').value,$('#hS').value));
+  if(id==='hB') hubEdit(x=>x.body=fromEd(v));
+  hubPrev(); list()});
+document.addEventListener('click',e=>{const id=e.target.id; if(!['hAdd','hDel','hReset'].includes(id)) return; const it=items.find(x=>x.id===cur); if(!it||!it.hub) return; const n=hubNode(cur);
+  if(id==='hAdd'){const nid=(it.tab==='faq'?'faq-N':'notes-N')+Date.now().toString(36); const node=n.h4?{h4:true,id:nid,title:'새 항목',body:'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n'}:{id:nid,cls:(n.cls||'').split(' ').includes('subcard')?'subcard':'',title:'새 항목',body:it.tab==='faq'?'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n':'\n<p></p>\n'};
+    if(n.h4&&n.div!==undefined) node.div=''; if(!node.cls) delete node.cls; HUBADD.push({tab:it.tab,after:cur,node}); cur=nid}
+  if(id==='hDel'){const ai=HUBADD.findIndex(a=>a.node.id===cur); if(ai>=0){ if(!confirm('새 항목을 지울까요?')) return; HUBADD.splice(ai,1); HUBADD.forEach(a=>{if(a.after===cur) a.after=HUBADD[ai-1]?.node.id||n.id}); delete HUBX[cur]; cur=null} else {HUBX[cur]=HUBX[cur]||{}; HUBX[cur].del=!HUBX[cur].del; if(!HUBX[cur].del) delete HUBX[cur].del}}
+  if(id==='hReset'){ if(!confirm('이 항목에서 고친 것을 모두 되돌릴까요?')) return; delete HUBX[cur]}
+  setDirty(true); stash(); buildItems(); refresh()});
 // 저장할 자료
 function koOut(){const o={}; for(const [id,k] of Object.entries(KO)){const c={...k}; Object.keys(c).forEach(x=>{if(c[x]===undefined||c[x]==='') delete c[x]}); if(Object.keys(c).filter(x=>x!=='at').length) o[id]=c} return o}
 function custOut(){return CUST.map(c=>{const o={...c}; Object.keys(o).forEach(x=>{if(o[x]===undefined||o[x]==='') delete o[x]}); return o})}
+function OUTS(){return [['scenario_faq_ko.json',koOut()],['arkhamdb_faq.json',adbOut()],['korean_rulings.json',custOut()],...Object.keys(HUB).filter(t=>HUB[t]&&(Object.keys(HUBX).length||HUBADD.length)).map(t=>['hub_c1_'+t+'.json',hubOut(t)])]}
 function adbOut(){const o={...ADB}; delete o._newOfficial; return o}
 // 넓게 편집: 왼쪽 거르기 칸을 접고 목록을 좁혀 편집 칸을 넓힘(브라우저에 기억)
 {const w=$('.ed-wrap'), b=$('#bWide'), set=on=>{w.classList.toggle('wide',on); b.setAttribute('aria-pressed',on); b.textContent=on?'거르기 보이기':'넓게 편집'; setTimeout(growAll,0); try{localStorage.setItem('rulingEditor.wide',on?'1':'')}catch(e){}};
  set((()=>{try{return localStorage.getItem('rulingEditor.wide')==='1'}catch(e){return false}})()); b.onclick=()=>set(!w.classList.contains('wide'))}
 addEventListener('resize',()=>growAll());
-$('#bExport').onclick=()=>{for(const [n,obj] of [['scenario_faq_ko.json',koOut()],['arkhamdb_faq.json',adbOut()],['korean_rulings.json',custOut()]]){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'})); a.download=n; a.click()} toast('파일을 내려받았습니다')};
+$('#bExport').onclick=()=>{for(const [n,obj] of OUTS()){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'})); a.download=n; a.click()} toast('파일을 내려받았습니다')};
 $('#bSave').onclick=()=>{try{$('#ghTok').value=localStorage.getItem('rulingEditor.tok')||''; $('#ghBr').value=localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){} $('#log').textContent=''; $('#dlgSave').showModal()};
 $('#dlgCancel').onclick=()=>$('#dlgSave').close();
 $('#dlgGo').onclick=async()=>{const tok=$('#ghTok').value.trim(), br=$('#ghBr').value.trim()||'rulings-edit', log=t=>$('#log').textContent+=t+'\n';
@@ -523,7 +595,7 @@ $('#dlgGo').onclick=async()=>{const tok=$('#ghTok').value.trim(), br=$('#ghBr').
   try{
     let r=await fetch(api('branches/'+br),{headers:H});
     if(r.status===404){const m=await (await fetch(api('git/ref/heads/main'),{headers:H})).json(); r=await fetch(api('git/refs'),{method:'POST',headers:H,body:JSON.stringify({ref:'refs/heads/'+br,sha:m.object.sha})}); if(!r.ok) throw new Error('브랜치를 만들지 못했습니다 '+r.status); log('브랜치 '+br+' 만듦')}
-    for(const [path,obj] of [['json/scenario_faq_ko.json',koOut()],['json/arkhamdb_faq.json',adbOut()],['json/korean_rulings.json',custOut()]]){
+    for(const [path,obj] of OUTS().map(([n,o])=>['json/'+n,o])){
       const g=await fetch(api('contents/'+path+'?ref='+br),{headers:H}); const sha0=g.ok?(await g.json()).sha:undefined;
       const content=btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,1)+'\n')));
       const p=await fetch(api('contents/'+path),{method:'PUT',headers:H,body:JSON.stringify({message:'룰링 편집기: '+path.split('/')[1]+' 갱신',content,branch:br,sha:sha0})});
@@ -567,19 +639,20 @@ const IDB={db:()=>new Promise((ok,no)=>{const r=indexedDB.open('rulingEditor',1)
   get:async k=>{const d=await IDB.db();return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})},
   set:async(k,v)=>{const d=await IDB.db();return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}};
 let DIR=null;
-function start(d,ko,adb,label,cust){D=d; card2camp=null; F.ch.clear(); try{(localStorage.getItem('rulingEditor.ch')||'').split(',').filter(k=>CH[k]).forEach(k=>F.ch.add(k))}catch(e){} KO=ko||{}; ADB=adb||{_fetched:''}; CUST=Array.isArray(cust)?cust:[]; unstash(); buildItems(); cur=null; refresh(); $('#srcInfo').textContent='불러온 곳: '+label+(D.built?', 룰링 데이터 갱신일 '+D.built:'')}
+function start(d,ko,adb,label,cust,hub){D=d; HUB=hub||{}; HUBX={}; HUBADD=[]; hubScan(); card2camp=null; F.ch.clear(); try{(localStorage.getItem('rulingEditor.ch')||'').split(',').filter(k=>CH[k]).forEach(k=>F.ch.add(k))}catch(e){} KO=ko||{}; ADB=adb||{_fetched:''}; CUST=Array.isArray(cust)?cust:[]; unstash(); buildItems(); cur=null; refresh(); $('#srcInfo').textContent='불러온 곳: '+label+(D.built?', 룰링 데이터 갱신일 '+D.built:'')}
 async function readIn(dir,name){for(const d of [dir, await dir.getDirectoryHandle('json').catch(()=>null), await dir.getDirectoryHandle('자료').catch(()=>null)]){ if(!d) continue;
     try{const f=await (await d.getFileHandle(name)).getFile(); return {json:JSON.parse(await f.text()),dir:d}}catch(e){}} return null}
 async function openDir(dir){
   const main=await readIn(dir,'scenario_faq.json'); if(!main){toast('이 폴더에 scenario_faq.json이 없습니다'); return false}
-  DIR=main.dir; const ko=await readIn(DIR,'scenario_faq_ko.json'), adb=await readIn(DIR,'arkhamdb_faq.json'), cu=await readIn(DIR,'korean_rulings.json');
-  start(main.json,ko&&ko.json,adb&&adb.json,'폴더 ‘'+dir.name+'’',cu&&cu.json); $('#bFolderSave').disabled=false; return true}
+  DIR=main.dir; const ko=await readIn(DIR,'scenario_faq_ko.json'), adb=await readIn(DIR,'arkhamdb_faq.json'), cu=await readIn(DIR,'korean_rulings.json'), hf=await readIn(DIR,'hub_c1_faq.json'), hn=await readIn(DIR,'hub_c1_notes.json');
+  const hub={}; if(hf) hub.faq=hf.json; if(hn) hub.notes=hn.json;
+  start(main.json,ko&&ko.json,adb&&adb.json,'폴더 ‘'+dir.name+'’',cu&&cu.json,hub); $('#bFolderSave').disabled=false; return true}
 async function pickDir(){
   if(!window.showDirectoryPicker){$('#ldlog').textContent='이 브라우저는 폴더 연결을 지원하지 않습니다. 크롬이나 엣지로 열거나, 아래에서 파일을 직접 골라 주세요.'; $('#dlgLoad').showModal(); return}
   try{const dir=await showDirectoryPicker({id:'rulingEditor',mode:'readwrite'}); try{await IDB.set('dir',dir)}catch(e){} await openDir(dir)}catch(e){}}
 async function folderSave(){ if(!DIR){toast('먼저 자료 폴더를 연결해 주세요');return}
   try{ if(await DIR.queryPermission({mode:'readwrite'})!=='granted'&&await DIR.requestPermission({mode:'readwrite'})!=='granted') return;
-    for(const [n,obj] of [['scenario_faq_ko.json',koOut()],['arkhamdb_faq.json',adbOut()],['korean_rulings.json',custOut()]]){const w=await (await DIR.getFileHandle(n,{create:true})).createWritable(); await w.write(JSON.stringify(obj,null,1)+'\n'); await w.close()}
+    for(const [n,obj] of OUTS()){const w=await (await DIR.getFileHandle(n,{create:true})).createWritable(); await w.write(JSON.stringify(obj,null,1)+'\n'); await w.close()}
     setDirty(false); toast('폴더에 저장했습니다')}catch(err){toast('저장하지 못했습니다: '+err.message)}}
 $('#bLoad').onclick=pickDir;
 $('#bFolderSave').onclick=folderSave;
@@ -591,16 +664,16 @@ $('#ldCancel').onclick=()=>$('#dlgLoad').close();
 $('#ldFiles').onchange=async e=>{const fs=[...e.target.files], by={};
   for(const f of fs){try{by[f.name.replace(/\s*\(\d+\)/,'')]=JSON.parse(await f.text())}catch(err){$('#ldlog').textContent=f.name+' 읽기 실패'}}
   if(!by['scenario_faq.json']){$('#ldlog').textContent='scenario_faq.json을 함께 골라 주세요.';return}
-  start(by['scenario_faq.json'],by['scenario_faq_ko.json'],by['arkhamdb_faq.json'],'내 파일',by['korean_rulings.json']); $('#dlgLoad').close()};
+  start(by['scenario_faq.json'],by['scenario_faq_ko.json'],by['arkhamdb_faq.json'],'내 파일',by['korean_rulings.json'],Object.fromEntries([['faq',by['hub_c1_faq.json']],['notes',by['hub_c1_notes.json']]].filter(x=>x[1]))); $('#dlgLoad').close()};
 function askReopen(dir){$('#pane').innerHTML=`<div class="ed-empty"><p>지난번에 연결한 폴더 ‘${esc(dir.name)}’를 다시 엽니다.</p><p><button type="button" id="reopen" style="font:inherit;padding:.5rem 1.2rem;border:1px solid var(--crim);background:var(--crim);color:#fff;border-radius:var(--rounded);cursor:pointer">폴더 열기</button></p><p style="font-size:.82rem">크롬이 권한을 물으면 ‘방문할 때마다 허용’을 고르면 다음부터는 이 단계도 없이 바로 열립니다.</p></div>`;
   $('#reopen').onclick=async()=>{if(await dir.requestPermission({mode:'readwrite'})==='granted') openDir(dir)}}
 function askFirst(){$('#pane').innerHTML=`<div class="ed-empty"><p>처음 한 번만 자료 폴더를 연결해 주세요. 이 편집기 파일과 scenario_faq.json이 들어 있는 폴더를 고르면 됩니다.</p><p><button type="button" id="first" style="font:inherit;padding:.5rem 1.2rem;border:1px solid var(--crim);background:var(--crim);color:#fff;border-radius:var(--rounded);cursor:pointer">자료 폴더 연결</button></p><p style="font-size:.82rem">판정과 번역은 같은 폴더의 scenario_faq_ko.json에, 한국어판 전용 항목은 korean_rulings.json에 저장됩니다(위쪽 ‘폴더에 저장’ 또는 Ctrl+S).</p></div>`; $('#first').onclick=pickDir}
 (async()=>{
   // 웹 서버로 열린 경우(시안 미리보기)는 같은 폴더의 json/을 바로 읽음
-  if(location.protocol!=='file:'){let err='';try{const r=await fetch('json/scenario_faq.json',{cache:'no-cache'}); if(r.ok){const d=await r.json(); const br=(()=>{try{return localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){return 'rulings-edit'}})(); let from='사이트'; const get=async(f,def)=>{if(location.hostname.endsWith('github.io')){const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${br}/json/${f}`,{cache:'no-store'}).catch(()=>null); if(r&&r.ok){from=`사이트, 편집 내용은 ${br} 브랜치`; return r.json()}} return fetch('json/'+f).then(x=>x.ok?x.json():def).catch(()=>def)}; const ko=await get('scenario_faq_ko.json',{}), adb=await get('arkhamdb_faq.json',null), cu=await get('korean_rulings.json',[]); try{start(d,ko,adb,from,cu)}catch(e){
+  if(location.protocol!=='file:'){let err='';try{const r=await fetch('json/scenario_faq.json',{cache:'no-cache'}); if(r.ok){const d=await r.json(); const br=(()=>{try{return localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){return 'rulings-edit'}})(); let from='사이트'; const get=async(f,def)=>{if(location.hostname.endsWith('github.io')){const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${br}/json/${f}`,{cache:'no-store'}).catch(()=>null); if(r&&r.ok){from=`사이트, 편집 내용은 ${br} 브랜치`; return r.json()}} return fetch('json/'+f).then(x=>x.ok?x.json():def).catch(()=>def)}; const ko=await get('scenario_faq_ko.json',{}), adb=await get('arkhamdb_faq.json',null), cu=await get('korean_rulings.json',[]), hub={faq:await get('hub_c1_faq.json',null),notes:await get('hub_c1_notes.json',null)}; Object.keys(hub).forEach(k=>{if(!hub[k]) delete hub[k]}); try{start(d,ko,adb,from,cu,hub)}catch(e){
       // 이 브라우저에 남은 임시 저장분이 새 자료와 맞지 않으면 열리지 않음: 임시 저장분을 따로 옮겨 두고 다시 엶
       console.error(e); const old=localStorage.getItem(LS); if(!old) throw e;
-      localStorage.setItem(LS+'.bak',old); localStorage.removeItem(LS); start(d,ko,adb,from,cu);
+      localStorage.setItem(LS+'.bak',old); localStorage.removeItem(LS); start(d,ko,adb,from,cu,hub);
       toast('이 브라우저에 남아 있던 임시 저장분이 새 자료와 맞지 않아 빼 두고 열었습니다')}
       return} err='scenario_faq.json 응답 '+r.status}catch(e){console.error(e); err=e.message}
     $('#pane').innerHTML='<div class="ed-empty"><p>룰링 자료를 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.</p><p style="font-size:.8rem;color:var(--muted,#777)">'+esc(err)+'</p><p><button type="button" onclick="location.reload()" style="font:inherit;padding:.5rem 1.2rem;border:1px solid var(--crim);background:var(--crim);color:#fff;border-radius:var(--rounded);cursor:pointer">새로 고침</button></p></div>'; return}
