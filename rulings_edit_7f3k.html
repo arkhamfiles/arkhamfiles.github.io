@@ -111,6 +111,8 @@ body{margin:0}
 .ed-pane{padding:1.1rem 1.4rem 3rem;background:var(--paper)}
 .ed-pane h2{margin:0 0 .2rem;font-size:1.1rem;color:var(--crim)}
 .ed-meta{font-size:.8rem;color:var(--muted);margin:0 0 .8rem}
+.ed-id{display:inline-block;font:700 .78rem ui-monospace,monospace;background:#2f2a24;color:#fff;border-radius:4px;padding:.05rem .4rem;margin-right:.45rem;user-select:all}
+.ed-item .rid{font:600 .7rem ui-monospace,monospace;color:var(--muted)}
 .ed-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .ed-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--rounded);padding:.7rem .9rem}
 .ed-box h3{margin:0 0 .4rem;font-size:.82rem;color:var(--muted)}
@@ -312,12 +314,14 @@ function match(i){
   if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.flag.size&&!F.flag.has(flags[i.id]||'')) return false;
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
   return true}
+const sid=id=>String(id).replace(/^(mail|faq|cafe|rules|errata|general)-/,'').replace(/^adb-/,'');
+const idTag=id=>`<span class="ed-id" title="항목 번호. 검색창에 넣으면 이 항목이 나옵니다">${esc(sid(id))}</span>`;
 let LIM=300;  // 목록에 한 번에 보이는 줄 수(‘더 보기’로 늘림)
 const rowTxt=t=>esc(String(t||'').replace(/\[([^\]\[]+)\]\((?:\/card\/[0-9a-z]+|\/rules[^)]*|#[^)]*)\)/g,'$1').replace(/\[card:([0-9a-z]+)\|([^\]]+)\]/g,'$2').replace(/\[card:([0-9a-z]+)\]/g,(m,c)=>cname(c)).replace(/\[sym:[a-z0-9_]+\]/g,'').replace(/\*\*/g,'').replace(/<[^>]+>|\[\[|\]\]/g,'')).replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m);
 const rowWhere=i=>i.cards.length?i.cards.slice(0,2).map(cname).join(', ')+(i.cards.length>2?' 외 '+(i.cards.length-2):''):i.hub?(i.path||[]).map(strip).slice(-1).join(''):[...i.scen.map(x=>D.scen[x]?.ko||x),...i.camps.map(c=>(GEN.find(g=>g[0]===c)||[])[1]||((D.camps.find(x=>x.code===c)||{}).ko||c)+' 공통')].slice(0,2).join(', ')||'실릴 곳 없음';
 function list(){
   const L=items.filter(match);
-  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span>${KIND[i.kind]}</span><span>${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.hub?(HUBREF[i.id]?'<span class="st on" title="룰링 모음에도 실립니다(카드나 시나리오 페이지)">룰링 모음에 실림</span>':''):`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
+  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span class="rid">${esc(sid(i.id))}</span><span>${KIND[i.kind]}</span><span>${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.hub?(HUBREF[i.id]?'<span class="st on" title="룰링 모음에도 실립니다(카드나 시나리오 페이지)">룰링 모음에 실림</span>':''):`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
 }
 document.addEventListener('click',e=>{if(e.target.id==='more'){LIM+=300; list()}});
 // 직접 추가한 항목의 종류(sub): 허브 룰링 모음에서 보이는 출처
@@ -346,7 +350,7 @@ function pane(){
        :`<span class="lbl">${c.sub==='공식FAQ'?'출처 덧붙임(허브에 ‘공식 FAQ(덧붙임)’으로 보임, 비워 두어도 됨)':c.sub==='보충해설'?'출처 표기(비워 두면 ‘규칙 보충 해설’)':'출처 표기(허브에 그대로 보임, 예: 코리아보드게임즈 정오표 2026/12)'}</span><input class="ed-why" id="cSrc" value="${esc(c.src||'')}">`)+
       `<p style="margin:.6rem 0 0"><button type="button" id="cDel">이 항목 지우기</button></p></div>`:'';
   $('#pane').innerHTML=`<h2>${esc(i.cards.slice(0,3).map(cname).join(', ')||(c?'새 항목':'시나리오 전반'))}</h2>`+
-    `<p class="ed-meta">${c?'직접 추가한 항목, '+esc(csubName(c.sub)):KIND[i.kind]}${!c&&i.cite?' ('+esc(i.cite)+')':''}, 항목 ${esc(i.id)}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
+    `<p class="ed-meta">${idTag(i.id)}${c?'직접 추가한 항목, '+esc(csubName(c.sub)):KIND[i.kind]}${!c&&i.cite?' ('+esc(i.cite)+')':''}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
     (Object.entries(HUBMAP).filter(([h,l])=>l.includes(i.id)).map(([h])=>`<p class="ed-meta">허브 FAQ 탭 대응 항목: <a href="#" data-goto="${esc(h)}">${esc(hubTitle(h)||h)}</a></p>`).join(''))+
     ((D.items.find(x=>x.id===i.id)||{}).same?`<p class="ed-meta" style="background:#eef3e8;padding:.35rem .6rem;border-radius:var(--rounded)">같은 판정이라 이 항목으로 합친 것: ${(D.items.find(x=>x.id===i.id).same).map(esc).join(', ')} (따로 싣지 않고 목록에서도 뺐습니다. 한국어가 없을 때는 합친 항목의 번역을 씁니다.)</p>`:'')+
     (cafe?`<p class="ed-meta">허브에 실린 공식 FAQ입니다. 한국어를 고치면 룰링 모음에 고친 문구가 실립니다.</p>`:'')+srcBox+
@@ -581,7 +585,7 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
   const x=HUBX[i.id]||{}, body=hubVal(n,'body')||'', qa=n.parts?null:qaSplit(body), del=!!x.del, isNew=HUBADD.some(a=>a.node.id===i.id);
   const vcls=(hubVal(n,'cls')||'').split(' ').filter(c=>c&&c!=='subcard').join(' ');
   $('#pane').innerHTML=`<h2>${esc(strip(hubVal(n,'title'))||i.id)}</h2>`+
-   `<p class="ed-meta">${HUBTAB[i.tab][1]}${i.path.length?', '+esc(i.path.map(strip).join(' › ')):''}, 항목 ${esc(i.id)}${isNew?', 새 항목':''}${del?', <b style="color:var(--crim)">허브에서 뺄 항목</b>':''}</p>`+
+   `<p class="ed-meta">${idTag(i.id)}${HUBTAB[i.tab][1]}${i.path.length?', '+esc(i.path.map(strip).join(' › ')):''}${isNew?', 새 항목':''}${del?', <b style="color:var(--crim)">허브에서 뺄 항목</b>':''}</p>`+
    `<p class="ed-meta">허브 chapters.html의 이 탭은 이 편집 내용으로 다시 만들어집니다(병합할 때). 아이콘은 [action], 확장 기호는 [sym:tdl]처럼 적습니다. 그 밖의 HTML은 그대로 둡니다.</p>`+
    `<div class="ed-box"><span class="lbl">제목</span><input class="ed-why" id="hT" value="${esc(toEd(hubVal(n,'title')||''))}">`+
    `<div class="ed-cols" style="margin-top:.4rem"><div><span class="lbl">판, 확장 표시(본문: 처음 실린 판, 예: V1_1 tdl)</span><input class="ed-why" id="hC" value="${esc(vcls)}"></div><div><span class="lbl">목차의 판 표시(마지막으로 고친 판, 본문과 같으면 비움)</span><input class="ed-why" id="hTC" value="${esc(hubVal(n,'tcls')||'')}"></div></div>`+
