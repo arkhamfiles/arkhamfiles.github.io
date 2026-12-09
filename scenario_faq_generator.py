@@ -124,6 +124,9 @@ for k, v in J(f'{SITE}/json/faq.json').items():
          'q_ko': _q, 'a_ko': _a,
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
     if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
+    # 룰링 편집기에서 고친 한국어 문구(KO[id].q, a)가 있으면 그것으로 실음
+    if k in ko_tr and isinstance(ko_tr[k].get('a'), str) and ko_tr[k]['a'].strip():
+        items[-1]['q_ko'], items[-1]['a_ko'] = ko_tr[k].get('q', ''), ko_tr[k]['a']
 
 # 허브 FAQ의 일반 규칙 항목 셋은 card_list가 바로 앞 항목과 어긋나 있음(예: ‘전용 카드’ 항목에 ‘자동 성공/실패’ 규칙 카드들이 붙음).
 # 첫 카드만 남기고 나머지 카드는 실제 내용이 맞는 항목으로 옮김
@@ -158,6 +161,9 @@ def adb_text(r):
     paras = [x for x in paras if not re.search(r'misattributed illustrators', x)]
     return '\n'.join(paras)
 
+def _hkey(p):
+    p = re.sub(r'\[([^\]]+)\]\(/card/[^)]+\)', r'\1', p); p = re.sub(r'<[^>]+>', '', p).replace('**', '')
+    return re.sub(r'\s+', ' ', re.sub(r'^\s*-\s+', '', p)).strip()[:60]
 # ArkhamDB 카드별 룰링(룰링 편집기가 json/arkhamdb_faq.json에 저장). 판정·번역은 scenario_faq_ko.json
 _adb = f'{SITE}/json/arkhamdb_faq.json'
 if os.path.exists(_adb):
@@ -166,7 +172,11 @@ if os.path.exists(_adb):
         for r in lst:
             it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r), 'cite': (r.get('updated') or '')[:10],
                   'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
-            if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
+            if r['id'] in ko_tr:
+                it['ko'] = {k: v for k, v in ko_tr[r['id']].items() if k != 'hide'}
+                # 룰링 편집기에서 ‘공식 FAQ와 중복’으로 체크한 문단은 뺌(KO[id].hide: 문단 앞 60자, 편집기와 같은 방식으로 다듬은 글자)
+                _hide = set(ko_tr[r['id']].get('hide') or [])
+                if _hide: it['a_en'] = '\n'.join(p for p in it['a_en'].split('\n') if _hkey(p) not in _hide)
             add(it)
 
 # FFG 규칙팀 이메일 답변(email_rulings_import.py가 json/email_rulings.json으로 만듦). 번역·판정·정정 표시는 scenario_faq_ko.json
@@ -179,7 +189,7 @@ if os.path.exists(_mail):
         if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
         add(it)
 
-# 한국어판 전용 항목(룰링 편집기가 json/korean_rulings.json에 저장): 영문 출처 없는 한국어판 정오, 룰링
+# 직접 추가한 항목(룰링 편집기가 json/korean_rulings.json에 저장): 한국어판 정오, 룰링, 공식 FAQ, 규칙 보충 해설, 이메일 답변
 _kor = f'{SITE}/json/korean_rulings.json'
 if os.path.exists(_kor):
     for c in J(_kor):
@@ -192,9 +202,16 @@ if os.path.exists(_kor):
                   'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': [],
                   'ko': {'q': c.get('q', ''), 'a': c.get('a', ''), 'tr': 'reviewed', 'at': c.get('at', '')}}
         else:
-            it = {'id': c['id'], 'kind': 'kor', 'cite': c.get('src') or ('한국어판 ' + c.get('sub', '정오')),
+            # sub: 정오, 룰링(한국어판 전용), 공식FAQ(공식 FAQ로 보임), 보충해설(규칙 보충 해설로 보임)
+            _k = {'공식FAQ': 'cafe', '보충해설': 'notes'}.get(c.get('sub'), 'kor')
+            _cite = c.get('src') or {'cafe': c['id'], 'notes': '규칙 보충 해설'}.get(_k) or ('한국어판 ' + c.get('sub', '정오'))
+            it = {'id': c['id'], 'kind': _k, 'cite': _cite,
                   'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
                   'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': []}
+            if c.get('src'): it['src'] = c['src']
+        # 판정, 사유, 코멘트는 다른 항목처럼 scenario_faq_ko.json에서(원문 qe, ae는 편집기 보관용이라 싣지 않음)
+        _o = ko_tr.get(c['id']) or {}
+        if _o.get('v') or _o.get('cm'): it['ko'] = {**it.get('ko', {}), 'v': _o.get('v', ''), 'why': _o.get('why', ''), 'cm': _o.get('cm', '')}
         add(it)
 
 # ArkhamDB 룰링 중 같은 카드의 FFG 판정(공식 FAQ, 정오, 규칙 문의 답변, 일반 FAQ)을 그대로 옮겨 적은 문단은 뺌

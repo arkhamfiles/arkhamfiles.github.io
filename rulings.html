@@ -159,8 +159,8 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 {
 const SITE='chapters.html';
 const SUBS=[['rules','규칙'],['notes','규칙 보충 해설'],['faq','FAQ'],['sfaq','룰링 모음'],['taboo','금기 목록'],['modreprints','개정되어 재수록된 카드','c2'],['changes','챕터 1과 달라진 규칙','c2'],['ultimatums','최후통첩'],['starter','초심자용 덱'],['errata','정오표']];
-const KIND={mail:'이메일 답변',faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오'};
-const ORDER=['kor','faq','errata','rules','general','mail','adb'];
+const KIND={mail:'이메일 답변',faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오',notes:'규칙 보충 해설'};
+const ORDER=['kor','notes','faq','errata','rules','general','mail','adb'];
 const byDate=(x,y)=>x.kind==='mail'&&y.kind==='mail'?String(y.cite).localeCompare(String(x.cite)):0;  // 이메일 답변은 최신순
 const grp=it=>it.kind==='cafe'?'faq':it.kind;  // 허브 수록 한국어 공식 FAQ는 공식 FAQ로 묶음
 const CHAP2=['core_ch2','cob','scenario_packs_ch2','investigator_decks_ch2'];
@@ -267,9 +267,9 @@ function toc(){
 /* 본문 */
 // 판정: 편집기에서 고른 값, 없으면 허브 수록 한국어판과 직접 추가한 항목은 채택, 나머지는 미판정
 const ADMIN_URL=/[?&]admin\b/.test(location.search);
-function verdict(it){return (it.ko&&it.ko.v)||((it.kind==='cafe'||it.kind==='kor'||it.ko_html||String(it.id).startsWith('kor-'))?'adopt':'none')}
+function verdict(it){return (it.ko&&it.ko.v)||((it.kind==='cafe'||it.kind==='kor'||it.kind==='notes'||it.ko_html||String(it.id).startsWith('kor-'))?'adopt':'none')}
 function status(it){if(verdict(it)==='none') return '<span class="sf-kind sf-wait">미판정, 관리 보기에서만 보임</span>'+status0(it); return status0(it)}
-function status0(it){return (it.kind==='cafe'||it.kind==='kor'||it.ko_html)?'':((it.ko&&it.ko.a)?(it.ko.tr==='reviewed'?'':'<span class="sf-kind sf-wait">번역 초안</span>'):'<span class="sf-kind sf-wait">번역 대기</span>')}
+function status0(it){return (it.kind==='cafe'||it.kind==='kor'||it.kind==='notes'||it.ko_html)?'':((it.ko&&it.ko.a)?(it.ko.tr==='reviewed'?'':'<span class="sf-kind sf-wait">번역 초안</span>'):'<span class="sf-kind sf-wait">번역 대기</span>')}
 function title(it,s){
   const own=[...new Set(it.cards)].filter(c=>D.cards[c]&&(!D.cards[c].e||s.sets.includes(D.cards[c].e)));
   const pick=(own.length?own:[...new Set(it.cards)].filter(c=>D.cards[c])).slice(0,3);
@@ -277,7 +277,8 @@ function title(it,s){
   return t+status(it);
 }
 function cite(it){
-  if(it.kind==='cafe') return '출처 - 공식 FAQ';
+  if(it.kind==='cafe') return '출처 - 공식 FAQ'+(it.src?' ('+esc(it.src)+')':'');
+  if(it.kind==='kor'||it.kind==='notes') return '출처 - '+esc(it.cite);
   if(it.kind==='rules') return `출처 - FFG 규칙 문의 답변 (${esc(it.cite)})`;
   const cv=String(it.cite); if(/^grimoire-/.test(cv)) return `출처 - 『아컴 마도서』 ${esc(cv.slice(9))}판`;
   return `출처 - FFG ${KIND[it.kind]} ${esc(cv.replace(/^faq-/,''))}`;
@@ -285,7 +286,7 @@ function cite(it){
 function entry(it,s){
   let b='';
   if(it.ko_html) b=it.ko_html.body+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
-  else if(it.kind==='cafe'||it.kind==='kor') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
+  else if(it.kind==='cafe'||it.kind==='kor'||it.kind==='notes') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer')+(it.kind==='mail'?'':
     `<details class="sf-orig"><summary>영문 원문</summary><div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div></details>`);
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
@@ -360,7 +361,7 @@ function renderPlayer(camp){
   cur='p:'+camp; chap=CHAP2.includes(camp)?'c2':'c1'; subtabs();
   const c=D.camps.find(x=>x.code===camp), list=pItems(camp), show=it=>filter==='all'||grp(it)===filter;
   const kc={}; list.forEach(i=>kc[grp(i)]=(kc[grp(i)]||0)+1);
-  const ko=list.filter(i=>i.kind==='cafe'||i.kind==='kor'||(i.ko&&i.ko.a)||i.ko_html).length, ncard=D.products[camp].reduce((a,x)=>a+x[1].length,0);
+  const ko=list.filter(i=>i.kind==='cafe'||i.kind==='kor'||i.kind==='notes'||(i.ko&&i.ko.a)||i.ko_html).length, ncard=D.products[camp].reduce((a,x)=>a+x[1].length,0);
   let h=`<section class="ch2-section" id="sf-top"><h2 class="subsec-title">${esc(c.ko||c.en)} 플레이어 카드</h2><div class="block-body sec-intro">`+
     `<p>『${esc(c.code==='core_ch2'?'잿불 결사단(기본판)':(c.ko||c.en))}』에 수록된 플레이어 카드 ${ncard}장에 관한 판정 ${list.length}건이 등재되어 있습니다.${ko===list.length?'':` 이 중 ${list.length-ko}건은 아직 번역 전이라 영문 원문으로 싣습니다.`}</p></div></section>`;
   if(list.length>1) h+=`<div class="sf-filter" role="group" aria-label="종류">`+[['all','전체',list.length],...ORDER.filter(k=>kc[k]).map(k=>[k,KIND[k],kc[k]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l} ${n}</button>`).join('')+`</div>`;
@@ -380,8 +381,8 @@ function renderPlayer(camp){
   $('#panel').innerHTML=h; probeArt($('#panel')); if(matchMedia('(max-width:48rem)').matches) document.querySelectorAll('.cvE-fold').forEach(x=>x.open=false); document.title=(c.ko||c.en)+' 플레이어 카드 | 룰링 모음'; toc();
 }
 function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출처
-  if(it.kind==='cafe') return '공식 FAQ';
-  if(it.kind==='kor') return esc(it.cite||'한국어판 정오');
+  if(it.kind==='cafe') return '공식 FAQ'+(it.src?'('+esc(it.src)+')':'');
+  if(it.kind==='kor'||it.kind==='notes') return esc(it.cite||'한국어판 정오');
   if(it.kind==='mail') return `<span class="sf-mail" aria-hidden="true">✉</span>FFG 규칙팀 이메일 답변(${esc(String(it.cite).replace(/-/g,'/'))})${it.ko&&it.ko.fix?`<span class="sf-kind sf-wait">${esc(it.ko.fix)}</span>`:''}`;
   if(it.kind==='adb') return `ArkhamDB 룰링${it.cite?'('+esc(String(it.cite).replace(/-/g,'/'))+')':''}`;
   if(it.kind==='rules') return `FFG 규칙 문의 답변(${esc(String(it.cite).replace(/-/g,'/'))})`;
@@ -391,7 +392,7 @@ function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출�
 function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 + 본문 + 출처
   let b='';
   if(it.ko_html) b=it.ko_html.body+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
-  else if(it.kind==='cafe'||it.kind==='kor') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
+  else if(it.kind==='cafe'||it.kind==='kor'||it.kind==='notes') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer'), b=(it.kind==='mail'&&it.ko.fix)?`<div class="sf-old">${b}</div>`:b;
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
   if(it.ko&&it.ko.cm) b+=`<div class="sf-cm"><b>아컴파일즈 코멘트</b>${fmt(it.ko.cm,'')}</div>`;  // 관리자 코멘트(편집기에서 항목마다)
