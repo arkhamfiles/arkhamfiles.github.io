@@ -278,8 +278,8 @@ function entry(it,s){
     `<details class="sf-orig"><summary>영문 원문</summary><div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div></details>`);
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
   if(it.ko&&it.ko.cm) b+=`<div class="sf-cm"><b>아컴파일즈 코멘트</b>${fmt(it.ko.cm,'')}</div>`;  // 관리자 코멘트(편집기에서 항목마다)
-  const more=[...new Set(it.cards)].filter(c=>D.cards[c]);
-  if(more.length>3) b+=`<p class="sf-cards">연관된 카드: ${more.slice(0,10).map(c=>cardRef(c)).join(', ')}${more.length>10?' 외 '+(more.length-10)+'장':''}</p>`;
+  const more=[...new Set([...it.cards,...(it.rel||[])])].filter(c=>D.cards[c]);  // rel: 편집기에서 ‘연관된 카드로만’ 둔 카드
+  if(more.length>3||(it.rel&&it.rel.length)) b+=`<p class="sf-cards">연관된 카드: ${more.slice(0,10).map(c=>cardRef(c)).join(', ')}${more.length>10?' 외 '+(more.length-10)+'장':''}</p>`;
   b+=`<p class="cite">${cite(it)}</p>`;
   b+=`<div class="sf-adm"><span>항목 <code>${esc(it.id)}</code></span>${it.kind==='cafe'?`<span>허브 수록 한국어판, 원본 json/faq.json${it.level?', 등급 '+esc(it.level):''}</span>`:`<button type="button" data-copy="${esc(it.id)}">번역 서식 복사</button>`}</div>`;
   return `<article class="rules-block subcard" id="i-${esc(it.id)}"><h3 class="block-title">${title(it,s)}</h3><div class="block-body">${b}</div></article>`;
@@ -383,7 +383,7 @@ function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer'), b=(it.kind==='mail'&&it.ko.fix)?`<div class="sf-old">${b}</div>`:b;
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
   if(it.ko&&it.ko.cm) b+=`<div class="sf-cm"><b>아컴파일즈 코멘트</b>${fmt(it.ko.cm,'')}</div>`;  // 관리자 코멘트(편집기에서 항목마다)
-  const pool=(code&&it.pcards&&it.pcards.includes(code))?it.pcards:[...new Set(it.cards)];
+  const pool=[...new Set([...((code&&it.pcards&&it.pcards.includes(code))?it.pcards:it.cards),...(it.rel||[])])];
   const others=pool.filter(k=>k!==code&&D.cards[k]);
   if(others.length) b+=`<p class="sf-cards">연관된 카드: ${others.slice(0,8).map(k=>cardRef(k)).join(', ')}${others.length>8?' 외 '+(others.length-8)+'장':''}</p>`;
   b+=`<div class="sf-adm"><span>항목 <code>${esc(it.id)}</code></span>${it.kind==='cafe'?'<span>허브 수록 한국어판, 원본 json/faq.json</span>':`<button type="button" data-copy="${esc(it.id)}">번역 서식 복사</button>`}</div>`;
