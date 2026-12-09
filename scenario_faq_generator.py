@@ -253,14 +253,25 @@ if os.environ.get('DUP_REPORT'):
         for c, why, para in DUP_REPORT: fh.write(f"{c} {(cards.get(c) or {}).get('name','')} | {why} | {para[:300].replace('|','/')}\n")
 print('ArkhamDB 중복/안내 문단 제외', len(DUP_REPORT))
 
-# 귀속 바꾸기(룰링 편집기에서 항목마다 KO[id].ocards/ocamp/oscen): 자동 연결 대신 사람이 정한 카드, 캠페인(또는 범용 규칙), 시나리오에 붙임
-# ocards: 카드 번호 목록([]이면 카드 페이지에서 뺌), ocamp: 캠페인 코드나 general_all/general_c1/general_c2, oscen: 시나리오 코드
+# 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임
+#   ocards: 페이지에 싣는 카드(순서대로, 맨 앞이 대표 카드), olinks: ‘연관된 카드’로만 보일 카드,
+#   oplaces: 실을 곳(캠페인 코드, general_all/general_c1/general_c2, 시나리오 코드) 목록. 자동으로 걸린 캠페인, 시나리오를 대신함
+#   ocamp, oscen: 예전 방식(캠페인 하나, 시나리오 하나). oplaces가 없을 때만 씀
 _campset = {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'}
 for it in items:
     o = ko_tr.get(it['id']) or {}
+    if not any(k in o for k in ('ocards', 'olinks', 'oplaces', 'ocamp', 'oscen')): continue
+    it['orig'] = {'cards': list(it['cards']), 'camps': list(it['camps']), 'scen': list(it['scenarios'])}  # 편집기의 ‘자동으로 되돌리기’용
     if isinstance(o.get('ocards'), list): it['cards'] = [c for c in o['ocards'] if c]
-    if o.get('ocamp') in _campset and o['ocamp'] not in it['camps']: it['camps'] = [o['ocamp']]
-    if o.get('oscen') in scen: it['scenarios'] = [o['oscen']]
+    if isinstance(o.get('olinks'), list):
+        rel = [c for c in o['olinks'] if c and c not in it['cards']]
+        if rel: it['rel'] = rel
+    if isinstance(o.get('oplaces'), list):
+        it['camps'] = [x for x in o['oplaces'] if x in _campset]
+        it['scenarios'] = [x for x in o['oplaces'] if x in scen]
+    else:
+        if o.get('ocamp') in _campset and o['ocamp'] not in it['camps']: it['camps'] = [o['ocamp']]
+        if o.get('oscen') in scen: it['scenarios'] = [o['oscen']]
 
 # 카드 → 조우 세트 → 시나리오 연결
 for it in items:
@@ -284,7 +295,7 @@ for it in items:
 items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
 
 # 쓰인 카드만 추려 내보냄. 조우 카드는 이름·특성·유형·세트만(저작권: 시나리오 참조 카드 예외는 본문 미사용)
-used = {c for i in items for c in i['cards']}
+used = {c for i in items for c in i['cards'] + i.get('rel', [])}
 out_cards = {}
 for code in used:
     c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
@@ -351,6 +362,12 @@ for i in items:
         lst = g.setdefault(label, [])
         if code not in lst: lst.append(code)
 products = {k: [[lab, sorted(v)] for lab, v in g.items()] for k, g in products.items()}
+# 룰링 편집기의 카드 검색용 전체 목록: {번호: [한국어 이름, 영문 이름, 종류, 진영, 팩, 조우 세트]}
+_idx = {}
+for code, c in sorted(cards.items()):
+    if c.get('hidden') and not c.get('encounter_code'): continue
+    _idx[code] = [c.get('name', '') if c.get('_ko') else '', c.get('_name_en', ''), c.get('type_code', ''), c.get('faction_code', ''), c.get('pack_code', ''), c.get('encounter_code', '')]
+json.dump(_idx, open(os.path.join(os.path.dirname(OUT) or '.', 'card_index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
            'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items,
            'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
