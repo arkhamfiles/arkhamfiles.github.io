@@ -366,11 +366,13 @@ for i in items:
         lst = g.setdefault(label, [])
         if code not in lst: lst.append(code)
 products = {k: [[lab, sorted(v)] for lab, v in g.items()] for k, g in products.items()}
-# 룰링 편집기의 카드 검색용 전체 목록: {번호: [한국어 이름, 영문 이름, 종류, 진영, 팩, 조우 세트]}
+# 룰링 편집기의 카드 검색용 전체 목록: {번호: [한국어 이름, 영문 이름, 종류, 진영, 팩, 조우 세트, 부제, 레벨]}
 _idx = {}
 for code, c in sorted(cards.items()):
     if c.get('hidden') and not c.get('encounter_code'): continue
-    _idx[code] = [c.get('name', '') if c.get('_ko') else '', c.get('_name_en', ''), c.get('type_code', ''), c.get('faction_code', ''), c.get('pack_code', ''), c.get('encounter_code', '')]
+    o = cards.get(c.get('duplicate_of') or '') or {}  # 챕터 2 재수록 카드는 원본에서 빈 칸을 채움
+    g = lambda k: c.get(k) if c.get(k) not in (None, '') else o.get(k)
+    _idx[code] = [c.get('name', '') if c.get('_ko') else (o.get('name', '') if o.get('_ko') else ''), g('_name_en') or '', g('type_code') or '', g('faction_code') or '', c.get('pack_code', ''), c.get('encounter_code', ''), (c.get('subname') if c.get('_ko') or not o else o.get('subname')) or '', g('xp')]
 json.dump(_idx, open(os.path.join(os.path.dirname(OUT) or '.', 'card_index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # 룰링 편집기의 ‘링크 넣기’ 검색용 허브 항목 목록: {앵커 id: [제목, 챕터, 하위 탭]} (chapters.html의 본문 칸에서)
 _anc = {}

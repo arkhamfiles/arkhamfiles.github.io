@@ -355,7 +355,7 @@ async function loadIdx(){ if(IDX||loadIdx.busy) return; loadIdx.busy=true;
   }finally{loadIdx.busy=false}}
 const FACK={guardian:'수호자',seeker:'탐구자',rogue:'무법자',mystic:'신비주의자',survivor:'생존자',neutral:'중립',mythos:'조우'};
 function plSearch(q,st){q=q.trim().toLowerCase(); if(!q) return []; const r=[], have=new Set(st.list.map(x=>x.c)), hp=new Set(st.places.map(x=>x.x));
-  const src=IDX||Object.fromEntries(Object.entries(D.cards).map(([k,v])=>[k,[v.n||'',v.ne||'',v.t||'',v.f||'',v.p||'',v.e||'']]));
+  const src=IDX||Object.fromEntries(Object.entries(D.cards).map(([k,v])=>[k,[v.n||'',v.ne||'',v.t||'',v.f||'',v.p||'',v.e||'',v.sub||'',v.xp]]));
   for(const g of GEN) if(!hp.has(g[0])&&(g[1].includes(q)||'범용 규칙'.includes(q))) r.push({t:'place',v:g[0],l:g[1],s:''});
   for(const c of D.camps) if(!hp.has(c.code)&&((c.ko||'')+(c.en||'')).toLowerCase().includes(q)) r.push({t:'place',v:c.code,l:(c.ko||c.en)+' 캠페인 공통',s:'시나리오 '+c.scen.length+'곳'});
   for(const [k,x] of Object.entries(D.scen)) if(!hp.has(k)&&((x.ko||'')+(x.en||'')).toLowerCase().includes(q)){const c=D.camps.find(c=>c.code===x.camp); r.push({t:'place',v:k,l:(x.ko||x.en)+' 시나리오',s:c?(c.ko||c.en):''})}
@@ -394,8 +394,8 @@ const cleanT=t=>t.replace(/\(\s*\d*\s*\)/g,'').replace(/\s{2,}/g,' ').trim();
 function lkSearch(q){q=q.trim().toLowerCase(); if(!q) return []; const r=[];
   for(const [c,nm] of Object.entries(SYMNAME)) if(nm.toLowerCase().includes(q)||c.includes(q)) r.push({t:'sym',v:c.replace(/^sym(bol|2)-/,''),l:nm+' 기호',s:'확장 기호'});
   if(HA) for(const [id,[t,ch,sub]] of Object.entries(HA)){ if(t.toLowerCase().includes(q)||id.toLowerCase().includes(q)){r.push({t:'hub',v:id,l:cleanT(t),s:CHL[ch+sub]||'',ch:ch==='c2'?'챕터 2':'챕터 1'}); if(r.length>=20) break}}
-  const src=IDX||Object.fromEntries(Object.entries(D.cards).map(([k,v])=>[k,[v.n||'',v.ne||'',v.t||'',v.f||'',v.p||'',v.e||'']])); let n=0;
-  for(const [k,v] of Object.entries(src)){ if(k.startsWith(q)||(v[0]||'').toLowerCase().includes(q)||(v[1]||'').toLowerCase().includes(q)){r.push({t:'card',v:k,l:v[0]||v[1]||k,s:`${v[0]&&v[1]?v[1]+' ':''}${k}`}); if(++n>=12) break}}
+  const src=IDX||Object.fromEntries(Object.entries(D.cards).map(([k,v])=>[k,[v.n||'',v.ne||'',v.t||'',v.f||'',v.p||'',v.e||'',v.sub||'',v.xp]])); let n=0;
+  for(const [k,v] of Object.entries(src)){ if(k.startsWith(q)||(v[0]||'').toLowerCase().includes(q)||(v[1]||'').toLowerCase().includes(q)){r.push({t:'card',v:k,sr:symRef(k),l:(v[0]||v[1]||k)+(v[6]?': '+v[6]:''),s:`${v[7]!=null&&v[7]!==''&&!v[5]?'레벨 '+v[7]+' ':''}${v[0]&&v[1]?v[1]+' ':''}${k}`}); if(++n>=12) break}}
   return r}
 function lkInsert(x){const ta=lastTA&&document.body.contains(lastTA)?lastTA:($('#ta')||$('#cA')); if(!ta) return;
   const a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a, sel=ta.value.slice(a,b).trim();
@@ -403,7 +403,7 @@ function lkInsert(x){const ta=lastTA&&document.body.contains(lastTA)?lastTA:($('
   ta.focus(); ta.setRangeText(txt,a,b,'end'); ta.dispatchEvent(new Event('input',{bubbles:true}))}
 document.addEventListener('input',e=>{if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'); inp._act=0; lkDraw(inp,dd)});
 function lkDraw(inp,dd){const R=inp._R=lkSearch(inp.value), act=inp._act||0; dd.hidden=!inp.value;
-  dd.innerHTML=R.length?R.map((x,n)=>`<button type="button" data-li="${n}" class="${n===act?'act':''}"><span class="k${x.ch==='챕터 2'?' c2':x.ch?' c1':''}">${x.t==='card'?'카드':x.t==='sym'?'기호':x.ch}</span>${x.t==='sym'?symTok(x.v)+' ':''}${esc(x.l)}<small>${esc(x.s)}</small></button>`).join(''):(inp.value?`<p class="ed-meta" style="padding:.5rem .6rem;margin:0">${HA?'찾는 것이 없습니다.':'허브 항목 목록을 읽는 중입니다.'}</p>`:'')}
+  dd.innerHTML=R.length?R.map((x,n)=>`<button type="button" data-li="${n}" class="${n===act?'act':''}"><span class="k${x.ch==='챕터 2'?' c2':x.ch?' c1':''}">${x.t==='card'?'카드':x.t==='sym'?'기호':x.ch}</span>${x.t==='sym'?symTok(x.v)+' ':''}${esc(x.l)}${x.sr?' ('+x.sr+')':''}<small>${esc(x.s)}</small></button>`).join(''):(inp.value?`<p class="ed-meta" style="padding:.5rem .6rem;margin:0">${HA?'찾는 것이 없습니다.':'허브 항목 목록을 읽는 중입니다.'}</p>`:'')}
 document.addEventListener('keydown',e=>{if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'), R=inp._R||[];
   if(e.key==='ArrowDown'){inp._act=Math.min((inp._act||0)+1,R.length-1); lkDraw(inp,dd); e.preventDefault()}
   else if(e.key==='ArrowUp'){inp._act=Math.max((inp._act||0)-1,0); lkDraw(inp,dd); e.preventDefault()}
