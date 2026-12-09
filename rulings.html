@@ -253,7 +253,11 @@ function toc(){
 }
 
 /* 본문 */
-function status(it){return (it.kind==='cafe'||it.kind==='kor'||it.ko_html)?'':((it.ko&&it.ko.a)?(it.ko.tr==='reviewed'?'':'<span class="sf-kind sf-wait">번역 초안</span>'):'<span class="sf-kind sf-wait">번역 대기</span>')}
+// 판정: 편집기에서 고른 값, 없으면 허브 수록 한국어판과 직접 추가한 항목은 채택, 나머지는 미판정
+const ADMIN_URL=/[?&]admin\b/.test(location.search);
+function verdict(it){return (it.ko&&it.ko.v)||((it.kind==='cafe'||it.kind==='kor'||it.ko_html||String(it.id).startsWith('kor-'))?'adopt':'none')}
+function status(it){if(verdict(it)==='none') return '<span class="sf-kind sf-wait">미판정, 관리 보기에서만 보임</span>'+status0(it); return status0(it)}
+function status0(it){return (it.kind==='cafe'||it.kind==='kor'||it.ko_html)?'':((it.ko&&it.ko.a)?(it.ko.tr==='reviewed'?'':'<span class="sf-kind sf-wait">번역 초안</span>'):'<span class="sf-kind sf-wait">번역 대기</span>')}
 function title(it,s){
   const own=[...new Set(it.cards)].filter(c=>D.cards[c]&&(!D.cards[c].e||s.sets.includes(D.cards[c].e)));
   const pick=(own.length?own:[...new Set(it.cards)].filter(c=>D.cards[c])).slice(0,3);
@@ -469,7 +473,7 @@ $('#sfAdmin').addEventListener('click',()=>{const on=!body.classList.contains('s
 try{if(localStorage.getItem('sfaqAdmin')){body.classList.add('sf-admin');$('#sfAdmin').classList.add('on')}}catch(e){}
 $('#toc-search').addEventListener('input',()=>{toc(); tocBar.querySelector('.tb-cur').textContent=$('#search-count').textContent});
 
-fetch('json/scenario_faq.json').then(r=>r.json()).then(d=>{D=d; D.items=D.items.filter(i=>!(i.ko&&(i.ko.v==='reject'||i.ko.v==='na'))&&!(i.kind==='mail'&&!(i.ko&&i.ko.a)));  // 이메일 답변은 한국어로 옮긴 것만 // 편집기에서 기각한 룰링은 싣지 않음
+fetch('json/scenario_faq.json').then(r=>r.json()).then(d=>{D=d; D.items=D.items.filter(i=>!(i.ko&&(i.ko.v==='reject'||i.ko.v==='na'))&&!(i.kind==='mail'&&!(i.ko&&i.ko.a))&&(ADMIN_URL||['adopt','caution'].includes(verdict(i))));  // 공개 화면은 채택, 주의만(사용자 12/09), ?admin이면 미판정도 보임  // 이메일 답변은 한국어로 옮긴 것만 // 편집기에서 기각한 룰링은 싣지 않음
  go(); addEventListener('hashchange',go)})
  .catch(()=>{$('#panel').innerHTML='<p>자료를 불러오지 못했습니다.</p>'});
 }
