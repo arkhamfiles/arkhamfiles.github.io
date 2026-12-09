@@ -100,6 +100,8 @@ official('faqs/general_faq.json', 'general', '일반 FAQ')
 _hub = open(f'{SITE}/chapters.html', encoding='utf-8').read()
 _c2 = re.findall(r'<article class="rules-block entry" id="c2-faq-q(\d+)"><h3 class="block-title">(.*?)</h3><div class="block-body">(.*?)</div></article>', _hub, re.S)
 _gr = [i for i in items if i['kind'] == 'general' and str(i['cite']).startswith('grimoire')]
+for it in _gr:  # 영문 질문 속 ‘<small>(<i data-icon=…></i> 1)</small>’ 카드 번호 표기는 뺌(카드 링크로 충분)
+    for f in ('q_en', 'a_en'): it[f] = re.sub(r"\s*<small>\((?:[^()]|<i [^>]*></i>)*\)</small>", '', it.get(f) or '')
 for it, (n, tl, bd) in zip(_gr, _c2):
     it['ko_html'] = {'title': tl, 'body': bd, 'anchor': f'c2-faq-q{n}'}
 
@@ -237,6 +239,10 @@ def _hubnodes():
             for p in ps:
                 if not isinstance(p, dict) or 'h2' in p: continue
                 if p.get('id') and 'body' in p: out[p['id']] = (t, p, path)
+                # 묶음(parts) 머리글에 문답이 든 경우(예: faq-FAQ120, faq-FAQ_TFA): 머리글 글을 본문으로 봄
+                elif p.get('id') and 'parts' in p:
+                    lead = ''.join(x for x in p['parts'] if isinstance(x, str))
+                    if re.sub(r'<[^>]+>|\s', '', lead): out[p['id']] = (t, dict(p, body=lead), path)
                 if 'parts' in p: w(p['parts'], path + ([p['title']] if p.get('title') else []))
         w(J(f)['parts'], [])
     return out
@@ -297,15 +303,34 @@ for i in items:
 # (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
 _gdup = J(f'{SITE}/json/general_cafe_dup.json') if os.path.exists(f'{SITE}/json/general_cafe_dup.json') else {}
 items[:] = [i for i in items if not (i['kind'] == 'general' and i['id'] in _gdup)]
-_hubcamp, _hubscen, _huben = {}, {}, {}
+_hubcamp, _hubscen, _huben, _hubko = {}, {}, {}, {}
+# json/same_ruling.json: {항목 id: 같은 판정의 허브 탭 항목 id 또는 룰링 모음 항목 id} (문맥 대조)
+_same = {k: v for k, v in (J(f'{SITE}/json/same_ruling.json') if os.path.exists(f'{SITE}/json/same_ruling.json') else {}).items() if not k.startswith('_')}
 def _tohub(i):
-    _h = (_ghub if i['kind'] == 'general' else _chub if i['kind'] == 'cafe' else {}).get(i['id'])
-    return _h if _h in _hn else None
+    _h = (_ghub if i['kind'] == 'general' else _chub if i['kind'] == 'cafe' else {}).get(i['id']) or _same.get(i['id'])
+    return _h if _h and _h.split('#')[0] in _hn else None
+# 룰링 모음 항목끼리 같은 판정: 왼쪽은 빼고 오른쪽이 카드, 실릴 곳을 이어받음. 오른쪽에 한국어가 없으면 왼쪽 한국어를 씀
+_byid = {i['id']: i for i in items}
+for _a, _b in _same.items():
+    if _b.split('#')[0] in _hn or _a not in _byid or _b not in _byid: continue
+    A, B = _byid[_a], _byid[_b]
+    for f in ('cards', 'scenarios', 'camps'): B[f] = list(dict.fromkeys((B.get(f) or []) + (A.get(f) or [])))
+    if B.get('pcards') is not None or A.get('pcards'): B['pcards'] = list(dict.fromkeys((B.get('pcards') or B['cards']) + (A.get('pcards') or A['cards'])))
+    ka, kb = A.get('ko') or {}, B.get('ko') or {}
+    if B['kind'] not in ('cafe', 'kor') and not (kb.get('a') or '').strip() and (ka.get('a') or '').strip():
+        B['ko'] = {**kb, 'q': ka.get('q', ''), 'a': ka['a'], 'tr': ka.get('tr', 'draft')}
+    B.setdefault('same', []).append(_a)
+items[:] = [i for i in items if not (i['id'] in _same and _same[i['id']] in _byid)]
 for i in items:
     _h = _tohub(i)
     if not _h: continue
+    _k = i.get('ko') or {}
+    if _k.get('v') == 'caution' or _k.get('cm'):  # 합친 항목의 ‘주의’ 판정, 아컴파일즈 코멘트는 허브 항목으로 옮김
+        _o = _hubko.setdefault(_h, {})
+        if _k.get('v') == 'caution': _o['v'] = 'caution'
+        if _k.get('cm'): _o['cm'] = ((_o.get('cm') or '') + '\n' + _k['cm']).strip()
     _hubref.setdefault(_h, []).extend(i['cards']); _hubcamp.setdefault(_h, []).extend(i.get('camps') or []); _hubscen.setdefault(_h, []).extend(i.get('scenarios') or [])
-    if i['kind'] == 'general': _huben.setdefault(_h, []).append({'id': i['id'], 'q': i.get('q_en') or '', 'a': i.get('a_en') or '', 'cite': i.get('cite')})
+    if i['kind'] in ('general', 'faq', 'rules', 'errata', 'mail', 'adb'): _huben.setdefault(_h, []).append({'id': i['id'], 'q': i.get('q_en') or '', 'a': i.get('a_en') or '', 'cite': i.get('cite')})
     else: _huben.setdefault(_h, []).append({'id': i['id'], 'ko': True, 'q': i.get('q_ko') or '', 'a': i.get('a_ko') or ''})
 items[:] = [i for i in items if not _tohub(i)]
 items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
@@ -316,11 +341,18 @@ if os.environ.get('DUP_REPORT'):
 print('ArkhamDB 중복/안내 문단 제외', len(DUP_REPORT))
 
 # 허브 챕터 1 FAQ 탭, 규칙 보충 해설 탭 항목을 카드 페이지에 싣기(ArkhamDB 문단이 그 항목과 같아 병합한 경우). 원본은 json/hub_c1_*.json
+def _qpart(body, n):  # 본문의 n번째 문답(질문 문단부터 다음 질문 문단 앞까지)
+    pos = [m.start() for m in re.finditer(r'<p class="question[" ]', body)]
+    if n < 1 or n > len(pos): return body
+    return body[pos[n - 1]:pos[n] if n < len(pos) else len(body)]
 for _h, _cs in _hubref.items():
-    if _h not in _hn: continue
-    _t, _p, _path = _hn[_h]
-    add({'id': 'hub:' + _h, 'kind': 'hub', 'tab': _t, 'anchor': _h, 'title': _p.get('title', ''), 'body': re.sub(r'\s*<p class="cite">.*?</p>', '', _p['body'], flags=re.S),
-         'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': sorted(set(_hubscen.get(_h, []))), 'camps': sorted(set(_hubcamp.get(_h, []))), 'via': [], 'en': _huben.get(_h, [])})
+    _base, _, _n = _h.partition('#')
+    if _base not in _hn: continue
+    _t, _p, _path = _hn[_base]
+    _body = _qpart(_p['body'], int(_n)) if _n else _p['body']
+    if _n: _body = re.sub(r'\s*</div>\s*$', '', _body)
+    add({'id': 'hub:' + _h, 'kind': 'hub', 'tab': _t, 'anchor': _base, 'title': _p.get('title', ''), 'body': re.sub(r'\s*<p class="cite">.*?</p>', '', _body, flags=re.S),
+         'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': sorted(set(_hubscen.get(_h, []))), 'camps': sorted(set(_hubcamp.get(_h, []))), 'via': [], 'en': _huben.get(_h, []), **({'ko': _hubko[_h]} if _h in _hubko else {})})
 
 
 # 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임

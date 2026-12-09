@@ -412,7 +412,7 @@ function render(code){
   cur=code; const s=D.scen[code]; chap=CHAP2.includes(s.camp)?'c2':'c1'; subtabs();
   const camp=D.camps.find(c=>c.code===s.camp), g=group(code), show=it=>filter==='all'||grp(it)===filter;
   const all=[...g.direct,...g.camp], kc={}; all.forEach(i=>kc[grp(i)]=(kc[grp(i)]||0)+1);
-  const off=all.filter(i=>i.kind!=='cafe'), ko=all.filter(i=>i.kind==='cafe'||i.kind==='kor'||(i.ko&&i.ko.a)||i.ko_html).length, idx=camp?camp.scen.indexOf(code)+1:0;
+  const off=all.filter(i=>i.kind!=='cafe'), ko=all.filter(i=>i.kind==='cafe'||i.kind==='kor'||i.kind==='notes'||i.kind==='hub'||(i.ko&&i.ko.a)||i.ko_html).length, idx=camp?camp.scen.indexOf(code)+1:0;
   let h=`<section class="ch2-section" id="sf-top"><h2 class="subsec-title">${esc(sName(code))}</h2>`+
     `${s.ko?'':'<p class="sf-en">(한글 시나리오명 미확인)</p>'}<div class="block-body sec-intro">`+
     `<p>판정 ${all.length}건이 등재되어 있습니다.${ko===all.length?'':` 이 중 ${all.length-ko}건은 아직 번역 전이라 영문 원문으로 싣습니다.`}</p>`+

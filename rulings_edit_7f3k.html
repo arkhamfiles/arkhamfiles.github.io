@@ -104,6 +104,7 @@ body{margin:0}
 .ed-item .top{display:flex;gap:.4rem;align-items:center;font-size:.72rem;color:var(--muted)}
 .ed-item .top .st{margin-left:auto;font-weight:700}
 .ed-item .q{font-size:.84rem;margin-top:.2rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st.off{color:#9a2a2a;font-weight:600}.st.on{color:#2f6b2f;font-weight:600}
 .st-na{color:#4a5a7a}.st-adopt{color:#2f6b2f}.st-caution{color:#a46500}.st-reject{color:#9a2a2a}.st-none{color:var(--muted)}
 .new{color:#fff;background:var(--crim);border-radius:.2rem;padding:0 .3rem;font-weight:700}
 .chg{color:#4a3800;background:var(--hl);border-radius:.2rem;padding:0 .3rem;font-weight:700}
@@ -256,7 +257,7 @@ const unesc=t=>String(t||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replac
 // 본문 링크 [보이는 글](#허브 항목 id): 허브 chapters.html의 마도서, 참조 안내서, FAQ 등 항목으로(id 앞부분으로 챕터와 하위 탭을 정함)
 const HUBSUB=[[/^rules-/,'chapter_1','rules'],[/^notes-/,'chapter_1','notes'],[/^faq-/,'chapter_1','faq'],[/^taboo-/,'chapter_1','taboo'],[/^ultimatums-/,'chapter_1','ultimatums'],[/^starter-/,'chapter_1','starter'],[/^errata-/,'chapter_1','errata'],[/^c2starter-/,'chapter_2','starter'],[/^chg-|^c2sec-changes/,'chapter_2','changes'],[/^c2-faq|^c2sec-frequently/,'chapter_2','faq'],[/^c2-erra|^c2sec-notes/,'chapter_2','errata'],[/^c2sec-modified/,'chapter_2','modreprints'],[/^c2-opti|^c2-encv|^c2-ulti|^c2-boon|^c2-refr|^c2sec-(optional|ultimatums|boons|refractions|encounter)/,'chapter_2','ultimatums'],[/^c2/,'chapter_2','rules']];
 const hubHref=(id,base)=>{const m=HUBSUB.find(r=>r[0].test(id)); return m?`${base}?tab=${m[1]}&sub=${m[2]}#${id}`:`${base}#${id}`};
-function fmt(t,cls){return esc(t).replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,'https://arkhamfiles.github.io/chapters.html'),t)).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,'<a class="card-link" data-code="$2" href="https://ko.arkhamdb.com/card/$2" target="_blank" rel="noopener">$1</a>')
+function fmt(t,cls){return esc(t).replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]\[]+)\]\(\/rules[^)]*\)/g,'$1').replace(/^&gt;\s?/gm,'').replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,'https://arkhamfiles.github.io/chapters.html'),t)).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,'<a class="card-link" data-code="$2" href="https://ko.arkhamdb.com/card/$2" target="_blank" rel="noopener">$1</a>')
   .replace(/\[card:([0-9a-z]+)(?:\|([^\]]+))?\]/g,(m,c,l)=>cardRef(c,l?unesc(l):undefined)).replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m).replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>').replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m).split(/\n+/).filter(p=>p.trim()).map(p=>`<p class="${cls}">${p}</p>`).join('')}
 const cname=c=>D.cards[c]?.n||(IDX&&IDX[c]&&(IDX[c][0]||IDX[c][1]))||c;
 let IDX=null; // 전체 카드 검색 목록(json/card_index.json, 처음 쓸 때 읽음)
@@ -271,7 +272,7 @@ function stash(){try{localStorage.setItem(LS,JSON.stringify({KO,ADB,flags,CUST,H
 function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.HUBX) for(const [id,x] of Object.entries(s.HUBX)) if(!HUBX[id]||(x.at||'')>=(HUBX[id].at||'')) HUBX[id]=x; if(s.HUBADD) for(const a of s.HUBADD) if(!HUBADD.some(b=>b.node.id===a.node.id)) HUBADD.push(a); if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
 
 function buildItems(){
-  items=D.items.filter(it=>it.kind!=='kor'&&it.kind!=='adb'&&it.kind!=='hub').map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html,sum:it.sum,links:it.links,adbdup:it.adbdup}));
+  items=D.items.filter(it=>it.kind!=='kor'&&it.kind!=='adb'&&it.kind!=='hub'&&!String(it.id).startsWith('kor-')).map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html,kohtml:it.ko_html||null,sum:it.sum,links:it.links,adbdup:it.adbdup}));
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
@@ -280,6 +281,7 @@ function buildItems(){
   // 귀속: 생성기가 남긴 자동값(orig)과 이 브라우저에서 고친 값(KO[id].ocards/olinks/oplaces)
   const DI=new Map(D.items.map(x=>[x.id,x]));
   for(const i of items){const it=DI.get(i.id); const o=it&&it.orig, via=new Set(((it&&it.via)||[]).map(v=>v[0]));
+    if(i.kind==='adb') i.off=!it;
     i.cards0=o?o.cards:i.cards; i.places0=o?[...o.camps,...o.scen]:[...i.camps,...i.scen.filter(x=>!via.has(x))]; i.rel=(it&&it.rel)||[];
     const k=KO[i.id]; if(k&&Array.isArray(k.ocards)){i.cards=k.ocards; i.rel=k.olinks||[]} else if(o) i.cards=o.cards;
     if(k&&Array.isArray(k.oplaces)){i.camps=k.oplaces.filter(x=>!D.scen[x]); i.scen=k.oplaces.filter(x=>D.scen[x])} delete i._ch}
@@ -289,7 +291,7 @@ const trs=it=>it.hubko?'reviewed':(KO[it.id]?.tr||'none');
 
 function side(){
   const cc={}; items.forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
-  const P0=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub);
+  const P0=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub&&!i.off);
   const cnt=(fn)=>{const m={};P.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
   const cs={}; P0.forEach(i=>cs[i.kind]=(cs[i.kind]||0)+1); const cv=cnt(ver), ct=cnt(trs), cf=cnt(i=>flags[i.id]||'');
   const box=(grp,key,label,n)=>`<label><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
@@ -299,21 +301,25 @@ function side(){
     `<h4>출처</h4>`+Object.keys(KIND).filter(k=>cs[k]).map(k=>box('src',k,KIND[k],cs[k])).join('')+
     `<h4>판정</h4>`+Object.keys(VER).map(k=>box('ver',k,VER[k][0],cv[k])).join('')+
     `<h4>번역</h4>`+Object.keys(TR).map(k=>box('tr',k,TR[k],ct[k])).join('')+
-    `<h4>ArkhamDB 정리</h4>`+box('dup','cand','FAQ 인용 후보(허브와 겹칠 수 있음)',P.filter(i=>dupKey(i)==='cand').length)+box('dup','done','허브 항목과 이음',P.filter(i=>dupKey(i)==='done').length)+
+    `<h4>ArkhamDB 정리</h4>`+box('dup','cand','FAQ 인용 후보(허브와 겹칠 수 있음)',P.filter(i=>dupKey(i)==='cand').length)+box('dup','done','허브 항목과 이음',P.filter(i=>dupKey(i)==='done').length)+box('dup','off','허브에 안 실림(문단이 모두 빠짐)',P0.filter(i=>i.off).length)+
     `<h4>받기 결과</h4>`+box('flag','new','새 항목',cf.new)+box('flag','chg','문구 변경',cf.chg)+
     `<h4>진척${F.ch.size?' ('+[...F.ch].map(k=>CH[k]).join(', ')+')':''}</h4><div class="ed-prog">판정 ${done} / ${P.length}<div class="ed-meter"><i style="width:${P.length?done/P.length*100:0}%"></i></div>번역 ${trd} / ${need} (기각, 해당 없음 제외)<div class="ed-meter"><i style="width:${need?trd/need*100:0}%"></i></div>${ADB._fetched?'ArkhamDB 받은 날 '+esc(ADB._fetched.slice(0,10)):'ArkhamDB 룰링 아직 안 받음'}</div>`;
 }
 function match(i){
   if(F.ch.size&&![...chs(i)].some(k=>F.ch.has(k))) return false;
-  if(F.src.size&&!F.src.has(i.kind)) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
-  if(F.dup.size&&!F.dup.has(dupKey(i))) return false;
+  if(F.src.size&&!F.src.has(i.kind)) return false; if((F.ver.size||F.tr.size||F.dup.size)&&i.hub) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
+  if(F.dup.size&&!F.dup.has(dupKey(i))) return false; if(i.off&&!F.dup.has('off')&&!F.q) return false;
   if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.flag.size&&!F.flag.has(flags[i.id]||'')) return false;
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
   return true}
+let LIM=300;  // 목록에 한 번에 보이는 줄 수(‘더 보기’로 늘림)
+const rowTxt=t=>esc(String(t||'').replace(/\[([^\]\[]+)\]\((?:\/card\/[0-9a-z]+|\/rules[^)]*|#[^)]*)\)/g,'$1').replace(/\[card:([0-9a-z]+)\|([^\]]+)\]/g,'$2').replace(/\[card:([0-9a-z]+)\]/g,(m,c)=>cname(c)).replace(/\[sym:[a-z0-9_]+\]/g,'').replace(/\*\*/g,'').replace(/<[^>]+>|\[\[|\]\]/g,'')).replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m);
+const rowWhere=i=>i.cards.length?i.cards.slice(0,2).map(cname).join(', ')+(i.cards.length>2?' 외 '+(i.cards.length-2):''):i.hub?(i.path||[]).map(strip).slice(-1).join(''):[...i.scen.map(x=>D.scen[x]?.ko||x),...i.camps.map(c=>(GEN.find(g=>g[0]===c)||[])[1]||((D.camps.find(x=>x.code===c)||{}).ko||c)+' 공통')].slice(0,2).join(', ')||'실릴 곳 없음';
 function list(){
   const L=items.filter(match);
-  $('#list').innerHTML=L.length?L.slice(0,400).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span>${KIND[i.kind]}</span><span>${esc(i.cards.slice(0,2).map(cname).join(', '))}</span>${i.hub?'':`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${esc((KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'').replace(/\[([^\]\[]+)\]\(\/card\/[0-9a-z]+\)/g,'$1').replace(/<[^>]+>|\[\[|\]\]/g,''))}</div></button>`}).join('')+(L.length>400?`<p class="ed-empty">앞의 400건만 보입니다. 거르기를 좁혀 주세요.</p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
+  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span>${KIND[i.kind]}</span><span>${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.hub?(HUBREF[i.id]?'<span class="st on" title="룰링 모음에도 실립니다(카드나 시나리오 페이지)">룰링 모음에 실림</span>':''):`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
 }
+document.addEventListener('click',e=>{if(e.target.id==='more'){LIM+=300; list()}});
 // 직접 추가한 항목의 종류(sub): 허브 룰링 모음에서 보이는 출처
 const CSUB=[['공식FAQ','공식 FAQ'],['보충해설','규칙 보충 해설'],['정오','한국어판 정오(인쇄 오류 바로잡기)'],['룰링','한국어판 룰링(번역 표현 해설 등)'],['이메일','FFG 규칙팀 이메일 답변(직접 추가, 한 답변을 나눠 싣기 등)']];
 const csubName=x=>(CSUB.find(y=>y[0]===x)||[,x||'한국어판 정오'])[1].replace(/\(.*$/,'');
@@ -328,9 +334,10 @@ function pane(){
   // 원문: DB에서 받은 항목은 읽기만, 공식 FAQ와 직접 추가한 항목은 고칠 수 있음(편집기 보관용, 허브에는 안 보임)
   const oq=c?(c.qe||''):(k.qe||''), oa=c?(c.ae||''):(k.ae||'');
   const orig=(c||cafe)?`<div class="ed-box"><h3>원문(영문, 있으면)</h3><span class="lbl">질문</span><textarea class="q" id="oq" lang="en">${esc(oq)}</textarea><span class="lbl">답변</span><textarea class="a" id="oa" lang="en">${esc(oa)}</textarea><p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div>`
+    :i.kohtml?`<div class="ed-box"><h3>영문 원문</h3><div lang="en">${i.q?fmt(i.q,'question'):''}${fmt(i.a||'','answer')}</div><p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div>`
     :`<div class="ed-box"><h3>${i.hubko?'허브 한국어':'영문 원문'}</h3>${i.q?fmt(i.q,'question'):''}${fmt(i.a||'','answer')}<p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div>`;
   const kq=c?(c.q||''):cafe?(has(k,'a')&&k.a.trim()?(k.q||''):i.q||''):(k.q||''), ka=c?(c.a||''):cafe?(has(k,'a')&&k.a.trim()?k.a:i.a||''):(k.a||'');
-  const kor=roKo?`<div class="ed-box"><h3>한국어</h3><p class="ed-meta">허브에 이미 한국어로 실린 항목입니다. 한국어는 허브 쪽에서 고칩니다.</p></div>`
+  const kor=roKo?`<div class="ed-box"><h3>한국어(허브에 실린 문구)</h3>${i.kohtml?`<p class="ed-meta" style="margin:0 0 .4rem">허브 챕터 2 ‘FAQ’ 탭 <a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${i.kohtml.title}</a>의 문구입니다. 이 탭은 마도서 번역대조표에서 만들어지므로 여기서는 고치지 않습니다.</p><div class="ed-kohtml">${i.kohtml.body}</div>`:'<p class="ed-meta">허브에 이미 한국어로 실린 항목입니다. 한국어는 허브 쪽에서 고칩니다.</p>'}</div>`
     :`<div class="ed-box"><h3>${c||cafe?'한국어':'한국어 번역'}</h3><span class="lbl">질문(없으면 비워 둠)</span><textarea class="q" id="${c?'cQ':'tq'}">${esc(kq)}</textarea><span class="lbl">답변</span><textarea class="a" id="${c?'cA':'ta'}">${esc(ka)}</textarea>`+
       (c||cafe?(cafe&&has(k,'a')&&k.a.trim()?`<p class="ed-meta" style="margin:.4rem 0 0">허브 수록 문구를 고친 상태입니다. <button type="button" id="koReset">원래 문구로 되돌리기</button></p>`:''):`<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${(k.tr||'none')===x?' checked':''}> ${TR[x]}</label>`).join('')}</div>`)+
       `<p class="ed-meta" style="margin:.4rem 0 0">서식: &lt;b&gt;굵게&lt;/b&gt;, &lt;i&gt;기울임&lt;/i&gt;, [[특성]], [action] 같은 기호. 자세한 것은 룰링 관리 바로가기의 서식 안내.</p>${LKBOX}</div>`;
@@ -340,7 +347,8 @@ function pane(){
       `<p style="margin:.6rem 0 0"><button type="button" id="cDel">이 항목 지우기</button></p></div>`:'';
   $('#pane').innerHTML=`<h2>${esc(i.cards.slice(0,3).map(cname).join(', ')||(c?'새 항목':'시나리오 전반'))}</h2>`+
     `<p class="ed-meta">${c?'직접 추가한 항목, '+esc(csubName(c.sub)):KIND[i.kind]}${!c&&i.cite?' ('+esc(i.cite)+')':''}, 항목 ${esc(i.id)}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
-    (Object.entries(HUBMAP).filter(([h,l])=>l.includes(i.id)).map(([h])=>`<p class="ed-meta">허브 FAQ 탭 대응 항목: <a href="#" data-goto="${esc(h)}">${esc(h)}</a></p>`).join(''))+
+    (Object.entries(HUBMAP).filter(([h,l])=>l.includes(i.id)).map(([h])=>`<p class="ed-meta">허브 FAQ 탭 대응 항목: <a href="#" data-goto="${esc(h)}">${esc(hubTitle(h)||h)}</a></p>`).join(''))+
+    ((D.items.find(x=>x.id===i.id)||{}).same?`<p class="ed-meta" style="background:#eef3e8;padding:.35rem .6rem;border-radius:var(--rounded)">같은 판정이라 이 항목으로 합친 것: ${(D.items.find(x=>x.id===i.id).same).map(esc).join(', ')} (따로 싣지 않고 목록에서도 뺐습니다. 한국어가 없을 때는 합친 항목의 번역을 씁니다.)</p>`:'')+
     (cafe?`<p class="ed-meta">허브에 실린 공식 FAQ입니다. 한국어를 고치면 룰링 모음에 고친 문구가 실립니다.</p>`:'')+srcBox+
     `<div class="ed-verdict" role="group" aria-label="판정">${['adopt','caution','reject','na'].map(x=>`<button type="button" class="v-${x}" data-v="${x}" aria-pressed="${v===x}">${VER[x][0]}</button>`).join('')}<button type="button" data-v="none" aria-pressed="${v==='none'}">판정 취소</button></div>`+
     `<input class="ed-why" id="why" placeholder="사유(예: 2026년 규칙 문의 답변으로 뒤집힘 / 한국어판 인쇄본에 이미 반영)" value="${esc(k.why||'')}">`+mailBox(i,k)+
@@ -423,7 +431,11 @@ function lkSearch(q){q=q.trim().toLowerCase(); if(!q) return []; const r=[];
   for(const [c,nm] of Object.entries(SYMNAME)) if(nm.toLowerCase().includes(q)||c.includes(q)) r.push({t:'sym',v:c.replace(/^sym(bol|2)-/,''),l:nm+' 기호',s:'확장 기호'});
   if(HA) for(const [id,[t,ch,sub]] of Object.entries(HA)){ if(t.toLowerCase().includes(q)||id.toLowerCase().includes(q)){r.push({t:'hub',v:id,l:cleanT(t),s:CHL[ch+sub]||'',ch:ch==='c2'?'챕터 2':'챕터 1'}); if(r.length>=20) break}}
   const src=IDX||Object.fromEntries(Object.entries(D.cards).map(([k,v])=>[k,[v.n||'',v.ne||'',v.t||'',v.f||'',v.p||'',v.e||'',v.sub||'',v.xp]])); let n=0;
-  for(const [k,v] of Object.entries(src)){ if(k.startsWith(q)||(v[0]||'').toLowerCase().includes(q)||(v[1]||'').toLowerCase().includes(q)){r.push({t:'card',v:k,sr:symRef(k),l:(v[0]||v[1]||k)+(v[6]?': '+v[6]:''),s:`${v[7]!=null&&v[7]!==''&&!v[5]?'레벨 '+v[7]+' ':''}${v[0]&&v[1]?v[1]+' ':''}${k}`}); if(++n>=12) break}}
+  // 카드: 이름이 똑같은 것, 처음 나온 판(번호 앞자리 작은 것), 평행(90번대)은 뒤로. 확장 이름을 함께 보여 사본을 가림
+  const C=[]; for(const [k,v] of Object.entries(src)){ if(k.startsWith(q)||(v[0]||'').toLowerCase().includes(q)||(v[1]||'').toLowerCase().includes(q)){C.push([k,v]); if(C.length>=300) break}}
+  const rank=([k,v])=>[(v[0]||'').toLowerCase()===q||(v[1]||'').toLowerCase()===q?0:1,k.startsWith('9')?1:0,k];
+  C.sort((a,b)=>{const x=rank(a),y=rank(b); for(let j=0;j<3;j++){ if(x[j]<y[j]) return -1; if(x[j]>y[j]) return 1} return 0});
+  for(const [k,v] of C.slice(0,12)) r.push({t:'card',v:k,sr:symRef(k),l:(v[0]||v[1]||k)+(v[6]?': '+v[6]:''),s:`${(SYM[k.slice(0,2)]||[,''])[1]} ${v[7]!=null&&v[7]!==''&&!v[5]?'레벨 '+v[7]+' ':''}${v[0]&&v[1]?v[1]+' ':''}${k}`});
   return r}
 function lkInsert(x){const ta=lastTA&&document.body.contains(lastTA)?lastTA:($('#ta')||$('#cA')); if(!ta) return;
   const a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a, sel=ta.value.slice(a,b).trim();
@@ -449,7 +461,7 @@ function mailBox(i,k){ if(i.kind!=='mail') return '';
 // 조우 카드 문구 한국어(허브 전용): KO['card:<코드>']={x,at}에 저장 → scenario_faq_ko.json에 함께 들어감
 // ArkhamDB 룰링: 같은 카드의 공식 FAQ(허브 한국어)와 나란히 보고, 겹치는 문단을 체크하면 허브에서 뺌(KO[id].hide: 문단 앞 60자)
 // FAQ 인용 후보: 허브 FAQ 탭, 규칙 보충 해설에서 옮긴 듯한 ArkhamDB 룰링(Clarification, FAQ 언급). 허브 항목과 이은 문단(KO[id].hubp)이 있으면 ‘이음’
-const dupKey=i=>i.kind!=='adb'?'':(KO[i.id]?.hubp&&Object.keys(KO[i.id].hubp).length)?'done':/Clarification:|\bFAQ\b|Rules Reference/i.test(i.a||'')?'cand':'';
+const dupKey=i=>i.kind!=='adb'?'':i.off?'off':(KO[i.id]?.hubp&&Object.keys(KO[i.id].hubp).length)?'done':/Clarification:|\bFAQ\b|Rules Reference/i.test(i.a||'')?'cand':'';
 let HUBDL=null; function hubDL(){ if(HUBDL!==null) return HUBDL; const o=[]; for(const t in HUB) hubWalk(HUB[t].parts,[],n=>{ if(!n.parts) o.push(`<option value="${esc(n.id)}">${t==='notes'?'규칙 보충 해설':'FAQ 탭'}: ${esc(strip(n.title||''))}</option>`)}); return HUBDL=`<datalist id="hubDL">${o.join('')}</datalist>`}
 const hubTitle=id=>{const n=hubNode(id); if(!n) return ''; const t=Object.keys(HUB).find(t=>{let f=false; hubWalk(HUB[t].parts,[],x=>{if(x.id===id) f=true}); return f}); return (t==='notes'?'규칙 보충 해설':'FAQ 탭')+': '+strip(n.title||'')};
 const hkey=p=>p.replace(/\[([^\]]+)\]\(\/card\/[^)]+\)/g,'$1').replace(/<[^>]+>/g,'').replace(/\*\*/g,'').replace(/^\s*-\s+/,'').replace(/\s+/g,' ').trim().slice(0,60);
@@ -467,13 +479,20 @@ function editC(fn){const c=CUST.find(x=>x.id===cur); fn(c); c.at=new Date().toIS
 // 미리보기 아래 ‘연관된 카드’ 줄(허브와 같이 맨 앞 카드 말고 나머지와 ‘연관된 카드로만’ 둔 카드)
 function prev(){prev0(); const i=items.find(x=>x.id===cur), b=document.querySelector('#prev .block-body'); if(!i||!b) return;
   const others=[...new Set([...i.cards.slice(1),...(i.rel||[])])]; if(others.length) b.insertAdjacentHTML('beforeend',`<p class="ed-cards">연관된 카드: ${others.map(c=>esc(cname(c))).join(', ')}</p>`)}
+// 룰링 모음 카드 블록의 출처 줄과 같은 표기(rulings.html srcLabel)
+function srcL(i){const cv=String(i.cite||''), d=cv.replace(/-/g,'/');
+  if(i.kind==='cafe') return '공식 FAQ'; if(i.kind==='adb') return 'ArkhamDB 룰링'+(cv?'('+esc(d)+')':''); if(i.kind==='rules') return 'FFG 규칙 문의 답변('+esc(d)+')';
+  if(/^grimoire-/.test(cv)) return '『아컴 마도서』 '+esc(cv.slice(9))+'판'; return 'FFG '+KIND[i.kind].replace(/^FFG /,'')+' '+esc(cv.replace(/^faq-/,''))}
 function prev0(){const i=items.find(x=>x.id===cur); if(!i) return; const k=KO[i.id]||{}, v=ver(i);
   if(v==='reject'||v==='na'){$('#prev').innerHTML=`<p class="ed-meta">${v==='na'?'한국어판 해당 없음(한국어판에 이미 반영되었거나 영문판에만 있는 내용)':'기각'}: 허브에 올리지 않습니다.</p>`;return}
   const c=i.custom?(CUST.find(x=>x.id===i.id)||{}):null, ed=i.kind==='cafe'&&typeof k.a==='string'&&k.a.trim();
   const q=c?(c.q||''):ed?(k.q||''):i.hubko?i.q:(k.q||''), a=c?(c.a||''):ed?k.a:i.hubko?i.a:(k.a||'');
   const head=c?(c.sub==='이메일'?'<span style="font-weight:400;margin-right:.3em">✉</span>FFG 규칙팀 이메일 답변'+(c.date?'('+esc(c.date)+')':''):c.sub==='공식FAQ'?'공식 FAQ'+(c.src?'('+esc(c.src)+')':''):esc(c.src||(c.sub==='보충해설'?'규칙 보충 해설':'한국어판 '+(c.sub||'정오')))):null;
-  const body=(a?((q?fmt(q,'question'):'')+fmt(a,'answer')):`<div lang="en">${i.q?fmt(i.q,'question'):''}${fmt(i.a||'','answer')}</div>`);
-  $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${head?head:i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>FFG 규칙팀 이메일 답변(${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:KIND[i.kind]}${!head&&!i.hubko&&!a?' (번역 대기)':''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
+  const DA=i.kind==='adb'?D.items.find(x=>x.id===i.id):null;
+  if(i.kind==='adb'&&!DA&&!a){$('#prev').innerHTML='<p class="ed-meta">이 ArkhamDB 룰링은 문단이 모두 다른 판정과 겹쳐 빠지므로 허브에 실리지 않습니다.</p>';return}
+  const en=DA?{q:'',a:String(DA.a_en||'').split('\n').filter(p=>{const h=hkey(p); return !(k.hide||[]).includes(h)&&!(k.hubp&&k.hubp[h])}).join('\n')}:{q:i.q,a:i.a};
+  const body=i.kohtml?i.kohtml.body+`<p class="sf-cards" style="font-size:.8rem"><a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">허브 챕터 2 FAQ에서 보기</a></p>`:(a?((q?fmt(q,'question'):'')+fmt(a,'answer')):`<div lang="en">${en.q?fmt(en.q,'question'):''}${fmt(en.a||'','answer')}</div>`);
+  $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${head?head:i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>FFG 규칙팀 이메일 답변(${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:srcL(i)}${!head&&!i.hubko?(!a?' <span style="font-weight:400">(번역 대기)</span>':(k.tr||'none')!=='reviewed'?' <span style="font-weight:400">(번역 초안)</span>':''):''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
 // 입력칸 높이를 글 길이에 맞춤(칸 안 스크롤 없이)
 function grow(el){el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'}
 function growAll(){document.querySelectorAll('#pane textarea').forEach(grow)}
@@ -482,7 +501,7 @@ function refresh(keepPane){side(); list(); if(!keepPane) pane()}
 
 document.addEventListener('input',e=>{
   if(e.target.tagName==='TEXTAREA') grow(e.target);
-  if(e.target.id==='q'){F.q=e.target.value; list(); return}
+  if(e.target.id==='q'){F.q=e.target.value; LIM=300; list(); return}
   if(e.target.dataset&&e.target.dataset.ctx){const id='card:'+e.target.dataset.ctx; KO[id]={...(KO[id]||{}),x:e.target.value,at:new Date().toISOString()}; setDirty(true); stash(); return}
   if(e.target.id==='tq') {edit(k=>k.q=e.target.value); prev()}
   if(e.target.id==='oq'||e.target.id==='oa'){const f=e.target.id==='oq'?'qe':'ae'; if(CUST.some(x=>x.id===cur)) editC(c=>c[f]=e.target.value); else edit(k=>k[f]=e.target.value); return}
@@ -534,25 +553,30 @@ function qaSplit(body){const P=[...String(body).matchAll(/<p class="(question|an
   const g=k=>P.filter(m=>m[1]===k).map(m=>toEd(m[2])); return {q:g('question').join('\n'),a:g('answer').join('\n'),c:g('cite').join('\n')}}
 const qaJoin=(q,a,c)=>'\n'+[...q.split('\n').filter(x=>x.trim()).map(x=>`<p class="question">${fromEd(x)}</p>`),...a.split('\n').filter(x=>x.trim()).map(x=>`<p class="answer">${fromEd(x)}</p>`),...c.split('\n').filter(x=>x.trim()).map(x=>`<p class="cite">${fromEd(x)}</p>`)].join('\n')+'\n';
 const hubNode=id=>{for(const a of HUBADD) if(a.node.id===id) return a.node; let r=null; for(const t in HUB) hubWalk(HUB[t].parts,[],p=>{if(p.id===id) r=p}); return r};
-const hubVal=(n,f)=>(HUBX[n.id]&&f in HUBX[n.id])?HUBX[n.id][f]:n[f];
+const hubLead0=n=>n.parts?n.parts.filter(x=>typeof x==='string').join(''):'';  // 묶음 머리글(하위 항목 앞뒤의 글)
+const hubVal=(n,f)=>(HUBX[n.id]&&f in HUBX[n.id])?HUBX[n.id][f]:f==='lead'?hubLead0(n):n[f];
+const hasLead=n=>!!n.parts&&/\S/.test(strip(hubVal(n,'lead')));
 let HUBMAP={}; // 허브 FAQ 탭 항목 → 그 문구를 번역 초안으로 가져다 쓴 룰링 모음 일반 FAQ 항목(KO 사유 메모의 faq-… 표시로 앎)
 function hubMap(){HUBMAP={}; for(const [id,k] of Object.entries(KO)) for(const h of String(k.why||'').match(/faq-[A-Za-z0-9_]+/g)||[]) (HUBMAP[h]=HUBMAP[h]||[]).push(id)}
-function hubItems(){const out=[]; hubMap();
-  for(const t in HUB){ const add=(n,path)=>{const title=hubVal(n,'title')||''; const body=n.parts?'':hubVal(n,'body')||'';
-      out.push({id:n.id,kind:HUBTAB[t][0],tab:t,hub:true,grp:!!n.parts,path,q:strip(title),a:strip(body),cite:'',cards:[],scen:[],camps:['general_c1'],hubko:true});
+let HUBREF={};  // 허브 탭 항목 id → 룰링 모음에 실리는 hub 항목(카드, 캠페인)
+function hubItems(){const out=[]; hubMap(); HUBREF={}; for(const x of D.items) if(x.kind==='hub'){const r=HUBREF[x.anchor]=HUBREF[x.anchor]||{cards:[],camps:[],scenarios:[],en:[],parts:[]}; for(const f of ['cards','camps','scenarios','en']) r[f]=[...new Set([...r[f],...(x[f]||[])])]; r.parts.push(x)}
+  for(const t in HUB){ const add=(n,path)=>{const title=hubVal(n,'title')||''; const body=n.parts?hubVal(n,'lead')||'':hubVal(n,'body')||'';
+      const r=HUBREF[n.id];
+      out.push({id:n.id,kind:HUBTAB[t][0],tab:t,hub:true,grp:!!n.parts,path,q:strip(title),a:strip(body),cite:'',cards:r?[...r.cards]:[],scen:r?r.scenarios:[],camps:r&&(r.camps.length||r.scenarios.length)?r.camps:['general_c1'],hubko:true});
       for(const x of HUBADD.filter(x=>x.after===n.id)) add(x.node,path)};
     hubWalk(HUB[t].parts,[],add)}
   return out}
 function hubOut(t){const D=JSON.parse(JSON.stringify(HUB[t]));
   const fix=parts=>{const out=[]; for(const p of parts){ if(!p||typeof p!=='object'||p.h2){out.push(p); continue} if(p.parts) p.parts=fix(p.parts);
       const x=HUBX[p.id]; if(x) for(const f of ['title','body','cls','div','tcls','en_q','en_a']) if(f in x){ if(x[f]===''&&['tcls','en_q','en_a'].includes(f)) delete p[f]; else p[f]=x[f]}
+      if(x&&'lead' in x&&p.parts){const i0=p.parts.findIndex(y=>typeof y==='string'&&/\S/.test(y)); p.parts=p.parts.filter((y,j)=>!(typeof y==='string'&&/\S/.test(y)&&j!==i0)); if(i0>=0) p.parts[p.parts.findIndex(y=>typeof y==='string'&&/\S/.test(y))]=x.lead; else p.parts.unshift(x.lead)}
       if(x&&x.del){ if(out[out.length-1]==='\n') out.pop() } else out.push(p);
       const adds=id=>{for(const a of HUBADD.filter(a=>a.after===id&&a.tab===t)){const n=JSON.parse(JSON.stringify(a.node)), y=HUBX[n.id]; if(y) for(const f of ['title','body','cls','div','tcls','en_q','en_a']) if(f in y) n[f]=y[f]; if(!(y&&y.del)) out.push('\n',n); adds(n.id)}}; adds(p.id)}
     return out};
   D.parts=fix(D.parts); return D}
-function hubEdit(fn){const id=cur; HUBX[id]=HUBX[id]||{}; fn(HUBX[id]); HUBX[id].at=new Date().toISOString(); setDirty(true); stash(); const it=items.find(x=>x.id===id), n=hubNode(id); if(it&&n){it.q=strip(hubVal(n,'title')); it.a=n.parts?'':strip(hubVal(n,'body'))}}
+function hubEdit(fn){const id=cur; HUBX[id]=HUBX[id]||{}; fn(HUBX[id]); HUBX[id].at=new Date().toISOString(); setDirty(true); stash(); const it=items.find(x=>x.id===id), n=hubNode(id); if(it&&n){it.q=strip(hubVal(n,'title')); it.a=strip(n.parts?hubVal(n,'lead'):hubVal(n,'body'))}}
 function hubArticle(n){const cls=(hubVal(n,'cls')||'').split(' ').filter(x=>x&&x!=='subcard').join(' ');
-  return n.h4?`<div class="${esc(cls)}"><h4>${hubVal(n,'title')||''}</h4>${hubVal(n,'body')||''}</div>`:`<article class="rules-block subcard ${esc(cls)}">${'title' in n||HUBX[n.id]?.title?`<h3 class="block-title">${hubVal(n,'title')||''}</h3>`:''}<div class="block-body">${n.parts?'<p class="ed-meta">(하위 항목을 품은 묶음입니다. 하위 항목은 왼쪽 목록에서 따로 고칩니다.)</p>':hubVal(n,'body')||''}</div></article>`}
+  return n.h4?`<div class="${esc(cls)}"><h4>${hubVal(n,'title')||''}</h4>${hubVal(n,'body')||''}</div>`:`<article class="rules-block subcard ${esc(cls)}">${'title' in n||HUBX[n.id]?.title?`<h3 class="block-title">${hubVal(n,'title')||''}</h3>`:''}<div class="block-body">${n.parts?(hasLead(n)?hubVal(n,'lead'):'')+'<p class="ed-meta">(하위 항목을 품은 묶음입니다. 하위 항목은 왼쪽 목록에서 따로 고칩니다.)</p>':hubVal(n,'body')||''}</div></article>`}
 function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class="ed-empty">항목을 찾지 못했습니다.</p>';return}
   const x=HUBX[i.id]||{}, body=hubVal(n,'body')||'', qa=n.parts?null:qaSplit(body), del=!!x.del, isNew=HUBADD.some(a=>a.node.id===i.id);
   const vcls=(hubVal(n,'cls')||'').split(' ').filter(c=>c&&c!=='subcard').join(' ');
@@ -562,22 +586,22 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
    `<div class="ed-box"><span class="lbl">제목</span><input class="ed-why" id="hT" value="${esc(toEd(hubVal(n,'title')||''))}">`+
    `<div class="ed-cols" style="margin-top:.4rem"><div><span class="lbl">판, 확장 표시(본문: 처음 실린 판, 예: V1_1 tdl)</span><input class="ed-why" id="hC" value="${esc(vcls)}"></div><div><span class="lbl">목차의 판 표시(마지막으로 고친 판, 본문과 같으면 비움)</span><input class="ed-why" id="hTC" value="${esc(hubVal(n,'tcls')||'')}"></div></div>`+
    `<p style="margin:.6rem 0 0;display:flex;gap:.4rem;flex-wrap:wrap"><button type="button" id="hAdd">이 항목 뒤에 새 항목 넣기</button><button type="button" id="hDel">${del?'빼기 취소':isNew?'새 항목 지우기':'허브에서 빼기'}</button>${Object.keys(x).some(k=>k!=='at')&&!isNew?'<button type="button" id="hReset">고친 것 되돌리기</button>':''}</p></div>`+
-   (n.parts?'':`<div class="ed-cols" style="margin-top:1rem"><div class="ed-box"><h3>원문(영문, 있으면)</h3><span class="lbl">질문</span><textarea class="q" id="hEq" lang="en">${esc(hubVal(n,'en_q')||'')}</textarea><span class="lbl">답변</span><textarea class="a" id="hEa" lang="en">${esc(hubVal(n,'en_a')||'')}</textarea></div>`+
+   (n.parts?`<div class="ed-box" style="margin-top:1rem"><h3>묶음 머리글${hasLead(n)?'':'(지금은 비어 있음)'}</h3><p class="ed-meta" style="margin:0 0 .3rem">묶음 제목 바로 아래, 하위 항목보다 먼저 보이는 글입니다. 여기에 든 문답도 허브에 그대로 보이므로 여기서 고칩니다.</p><textarea class="a" id="hL" style="font-family:ui-monospace,monospace;font-size:.8rem">${esc(toEd(hubVal(n,'lead')||''))}</textarea>${LKBOX}</div>`:`<div class="ed-cols" style="margin-top:1rem"><div class="ed-box"><h3>원문(영문, 있으면)</h3><span class="lbl">질문</span><textarea class="q" id="hEq" lang="en">${esc(hubVal(n,'en_q')||'')}</textarea><span class="lbl">답변</span><textarea class="a" id="hEa" lang="en">${esc(hubVal(n,'en_a')||'')}</textarea></div>`+
    `<div class="ed-box"><h3>한국어</h3>${qa?`<span class="lbl">질문(줄마다 문단 하나)</span><textarea class="q" id="hQ">${esc(qa.q)}</textarea><span class="lbl">답변(줄마다 문단 하나)</span><textarea class="a" id="hA">${esc(qa.a)}</textarea><span class="lbl">출처(예: 출처 - 공식 FAQ)</span><input class="ed-why" id="hS" value="${esc(qa.c)}">`
      :`<span class="lbl">본문(HTML, &lt;p&gt; 문단 그대로)</span><textarea class="a" id="hB" style="font-family:ui-monospace,monospace;font-size:.8rem">${esc(toEd(body))}</textarea>`}${LKBOX}</div></div>`)+
    hubLinks(i)+
    `<div class="ed-prev" style="margin-top:1rem"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;
   hubPrev(); growAll(); loadIdx()}
-function hubLinks(i){const r=D.items.find(x=>x.kind==='hub'&&x.anchor===i.id); if(!r) return '';
+function hubLinks(i){const r=HUBREF[i.id]; if(!r) return '';
   const en=(r.en||[]).filter(x=>!x.ko), ko=(r.en||[]).filter(x=>x.ko);
-  return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음에 실리는 곳</h3><p class="ed-meta" style="margin:0">카드: ${r.cards.length?r.cards.map(c=>esc(cname(c))+' '+c).join(', '):'없음'}${r.camps.length?', 캠페인: '+r.camps.map(esc).join(', '):''}</p>`+
-   (en.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 FFG 일반 FAQ 원문(이 항목으로 합쳐 따로 싣지 않음)</p>${en.map(x=>`<div lang="en" style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.cite||'')} ${esc(x.id)}</p></div>`).join('')}`:'')+
+  return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음에 실리는 곳</h3><p class="ed-meta" style="margin:0">카드: ${r.cards.length?r.cards.map(c=>esc(cname(c))+' '+c).join(', '):'없음'}${r.camps.length?', 캠페인: '+r.camps.map(c=>esc(plName(c))).join(', '):''}${r.scenarios.length?', 시나리오: '+r.scenarios.map(x=>esc(D.scen[x]?.ko||x)).join(', '):''}</p>${r.parts.some(x=>/#/.test(x.id))?`<p class="ed-meta" style="margin:.3rem 0 0">문답이 여럿인 항목이라, 합친 문답마다 그 문답만 따로 실립니다(${r.parts.map(x=>x.id.split('#')[1]?x.id.split('#')[1]+'번째':'전체').join(', ')}).</p>`:''}${r.parts.some(x=>x.ko&&x.ko.v==='caution')?'<p class="ed-meta" style="margin:.3rem 0 0;color:#a46500">⚠ 합친 항목의 ‘주의’ 판정을 이어받아 주의 표시와 함께 실립니다.</p>':''}`+
+   (en.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 영문 원문(FFG FAQ, 이메일 답변 등. 이 항목으로 합쳐 따로 싣지 않음)</p>${en.map(x=>`<div lang="en" style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.cite||'')} ${esc(x.id)}</p></div>`).join('')}`:'')+
    (ko.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 공식 FAQ 한국어판 항목(같은 판정이라 따로 싣지 않음)</p>${ko.map(x=>`<div style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.id)}</p></div>`).join('')}`:'')+
    `<p class="ed-meta" style="margin:.4rem 0 0">한국어는 이 항목 하나에서만 고칩니다.</p></div>`}
 document.addEventListener('click',e=>{const hx=e.target.closest('[data-hubx]'); if(hx){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+hx.dataset.hubx]); edit(k=>{ if(k.hubp){delete k.hubp[h]; if(!Object.keys(k.hubp).length) delete k.hubp}}); side(); list(); pane(); return}
   const g=e.target.closest('[data-goto]'); if(!g) return; e.preventDefault(); cur=g.dataset.goto; F.q=''; refresh()});
 function hubPrev(){const n=hubNode(cur); if(!n||!$('#prev')) return; $('#prev').innerHTML=HUBX[cur]?.del?'<p class="ed-meta">허브에서 뺍니다.</p>':hubArticle(n)}
-document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|C|TC|Eq|Ea|Q|A|S|B)$/.test(id)||!items.find(x=>x.id===cur)?.hub) return;
+document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|C|TC|Eq|Ea|Q|A|S|B|L)$/.test(id)||!items.find(x=>x.id===cur)?.hub) return;
   const v=e.target.value;
   if(id==='hT') hubEdit(x=>x.title=fromEd(v));
   if(id==='hC'){const n=hubNode(cur); const sc=(n.cls||'').split(' ').includes('subcard')&&!n.h4; hubEdit(x=>{ if(n.h4) x.div=v.trim(); x.cls=((sc?'subcard ':'')+v.trim()).trim()})}
@@ -585,6 +609,7 @@ document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|C|TC|Eq|Ea
   if(id==='hEq') hubEdit(x=>x.en_q=v); if(id==='hEa') hubEdit(x=>x.en_a=v);
   if(id==='hQ'||id==='hA'||id==='hS') hubEdit(x=>x.body=qaJoin($('#hQ').value,$('#hA').value,$('#hS').value));
   if(id==='hB') hubEdit(x=>x.body=fromEd(v));
+  if(id==='hL') hubEdit(x=>x.lead=fromEd(v));
   hubPrev(); list()});
 document.addEventListener('click',e=>{const id=e.target.id; if(!['hAdd','hDel','hReset'].includes(id)) return; const it=items.find(x=>x.id===cur); if(!it||!it.hub) return; const n=hubNode(cur);
   if(id==='hAdd'){const nid=(it.tab==='faq'?'faq-N':'notes-N')+Date.now().toString(36); const node=n.h4?{h4:true,id:nid,title:'새 항목',body:'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n'}:{id:nid,cls:(n.cls||'').split(' ').includes('subcard')?'subcard':'',title:'새 항목',body:it.tab==='faq'?'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n':'\n<p></p>\n'};
