@@ -112,7 +112,7 @@ body{margin:0}
 .ed-places .dd[hidden],.lk .dd[hidden]{display:none}
 .ed-places .dd button,.lk .dd button{display:flex;width:100%;gap:.5rem;align-items:baseline;text-align:left;border:0;border-radius:0;background:none;padding:.4rem .6rem}
 .ed-places .dd button.act,.ed-places .dd button:hover,.lk .dd button.act,.lk .dd button:hover{background:#f6e7e5}
-.ed-places .dd .k,.lk .dd .k{font-size:.7rem;color:var(--muted);flex:0 0 3.4rem}.ed-places .dd small,.lk .dd small{color:var(--muted);margin-left:auto;text-align:right}
+.ed-places .dd .k,.lk .dd .k{font-size:.7rem;color:var(--muted);flex:0 0 3.4rem}.lk .dd .k.c1,.lk .dd .k.c2{flex:0 0 3.4rem;text-align:center;font-weight:700;border-radius:.2rem;padding:0 .3rem;color:#fff;background:#6a5a4a}.lk .dd .k.c2{background:var(--crim)}.ed-places .dd small,.lk .dd small{color:var(--muted);margin-left:auto;text-align:right}
 .ed-badge{font-size:.7rem;border-radius:.2rem;padding:0 .3rem;background:var(--hl);color:#4a3800;font-weight:700;margin-left:.3rem}.ed-badge.auto{background:var(--surface2);color:var(--muted)}
 .ed-prev .rules-block{margin:0}
 .ed-cards{font-size:.82rem;color:var(--muted);margin:.4rem 0 0}
@@ -332,7 +332,7 @@ document.addEventListener('click',e=>{const t=e.target, st=$('#places')&&$('#pla
   if(t.id==='plReset'){edit(k=>{for(const f of ['ocards','olinks','oplaces','ooff','ocamp','oscen']) delete k[f]}); buildItems(); side(); list(); places(); prev()}});
 // 링크 넣기: 허브 항목(json/hub_anchors.json)이나 카드를 골라 마지막으로 쓰던 입력칸 커서 자리에 [글](#항목) / [이름](/card/번호)를 넣음
 let HA=null, lastTA=null;
-const CHL={c1rules:'참조 안내서',c2rules:'아컴 마도서',c1notes:'규칙 보충 해설',c1faq:'챕터 1 FAQ',c2faq:'챕터 2 FAQ',c1taboo:'금기 목록',c1ultimatums:'최후통첩',c2ultimatums:'선택 규칙',c1starter:'초심자용 덱',c2starter:'초심자용 덱(챕터 2)',c1errata:'정오표',c2errata:'정오표(챕터 2)',c2changes:'챕터 1과 달라진 규칙',c2modreprints:'개정 재수록'};
+const CHL={c1rules:'참조 안내서',c2rules:'아컴 마도서',c1notes:'규칙 보충 해설',c1faq:'FAQ',c2faq:'FAQ',c1taboo:'금기 목록',c1ultimatums:'최후통첩',c2ultimatums:'선택 규칙',c1starter:'초심자용 덱',c2starter:'초심자용 덱',c1errata:'정오표',c2errata:'정오표',c2changes:'챕터 1과 달라진 규칙',c2modreprints:'개정 재수록'};
 async function loadHA(){ if(HA||loadHA.busy) return; loadHA.busy=true;
   try{ if(DIR){const r=await readIn(DIR,'hub_anchors.json'); if(r){HA=r.json; return}}
     for(const u of ['json/hub_anchors.json','https://arkhamfiles.github.io/json/hub_anchors.json']){ if(location.protocol==='file:'&&!u.startsWith('http')) continue; try{const r=await fetch(u); if(r.ok){HA=await r.json(); return}}catch(e){}}
@@ -340,7 +340,7 @@ async function loadHA(){ if(HA||loadHA.busy) return; loadHA.busy=true;
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('#pane textarea')) lastTA=e.target; if(e.target.id==='lkIn'){loadHA(); loadIdx()}});
 const cleanT=t=>t.replace(/\(\s*\d*\s*\)/g,'').replace(/\s{2,}/g,' ').trim();
 function lkSearch(q){q=q.trim().toLowerCase(); if(!q) return []; const r=[];
-  if(HA) for(const [id,[t,ch,sub]] of Object.entries(HA)){ if(t.toLowerCase().includes(q)||id.toLowerCase().includes(q)){r.push({t:'hub',v:id,l:cleanT(t),s:CHL[ch+sub]||''}); if(r.length>=20) break}}
+  if(HA) for(const [id,[t,ch,sub]] of Object.entries(HA)){ if(t.toLowerCase().includes(q)||id.toLowerCase().includes(q)){r.push({t:'hub',v:id,l:cleanT(t),s:CHL[ch+sub]||'',ch:ch==='c2'?'챕터 2':'챕터 1'}); if(r.length>=20) break}}
   const src=IDX||Object.fromEntries(Object.entries(D.cards).map(([k,v])=>[k,[v.n||'',v.ne||'',v.t||'',v.f||'',v.p||'',v.e||'']])); let n=0;
   for(const [k,v] of Object.entries(src)){ if(k.startsWith(q)||(v[0]||'').toLowerCase().includes(q)||(v[1]||'').toLowerCase().includes(q)){r.push({t:'card',v:k,l:v[0]||v[1]||k,s:`${v[0]&&v[1]?v[1]+' ':''}${k}`}); if(++n>=12) break}}
   return r}
@@ -350,7 +350,7 @@ function lkInsert(x){const ta=lastTA&&document.body.contains(lastTA)?lastTA:($('
   ta.focus(); ta.setRangeText(txt,a,b,'end'); ta.dispatchEvent(new Event('input',{bubbles:true}))}
 document.addEventListener('input',e=>{if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'); inp._act=0; lkDraw(inp,dd)});
 function lkDraw(inp,dd){const R=inp._R=lkSearch(inp.value), act=inp._act||0; dd.hidden=!inp.value;
-  dd.innerHTML=R.length?R.map((x,n)=>`<button type="button" data-li="${n}" class="${n===act?'act':''}"><span class="k">${x.t==='card'?'카드':'허브'}</span>${esc(x.l)}<small>${esc(x.s)}</small></button>`).join(''):(inp.value?`<p class="ed-meta" style="padding:.5rem .6rem;margin:0">${HA?'찾는 것이 없습니다.':'허브 항목 목록을 읽는 중입니다.'}</p>`:'')}
+  dd.innerHTML=R.length?R.map((x,n)=>`<button type="button" data-li="${n}" class="${n===act?'act':''}"><span class="k${x.ch==='챕터 2'?' c2':x.ch?' c1':''}">${x.t==='card'?'카드':x.ch}</span>${esc(x.l)}<small>${esc(x.s)}</small></button>`).join(''):(inp.value?`<p class="ed-meta" style="padding:.5rem .6rem;margin:0">${HA?'찾는 것이 없습니다.':'허브 항목 목록을 읽는 중입니다.'}</p>`:'')}
 document.addEventListener('keydown',e=>{if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'), R=inp._R||[];
   if(e.key==='ArrowDown'){inp._act=Math.min((inp._act||0)+1,R.length-1); lkDraw(inp,dd); e.preventDefault()}
   else if(e.key==='ArrowUp'){inp._act=Math.max((inp._act||0)-1,0); lkDraw(inp,dd); e.preventDefault()}
