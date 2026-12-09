@@ -184,9 +184,17 @@ _kor = f'{SITE}/json/korean_rulings.json'
 if os.path.exists(_kor):
     for c in J(_kor):
         if not (c.get('a') or '').strip(): continue
-        it = {'id': c['id'], 'kind': 'kor', 'cite': c.get('src') or ('한국어판 ' + c.get('sub', '정오')),
-              'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
-              'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': [], 'via': []}
+        # camp: 캠페인 코드(그 캠페인 공통) 또는 general_all/general_c1/general_c2(목차 맨 위 ‘범용 규칙’)
+        _camps = [c['camp']] if c.get('camp') in {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'} else []
+        if c.get('sub') == '이메일':
+            # 편집기에서 직접 추가한 FFG 이메일 답변: 수집본 이메일 답변(kind 'mail')과 똑같이 보임
+            it = {'id': c['id'], 'kind': 'mail', 'q_en': '', 'a_en': '', 'cite': c.get('date', ''), 'cards': c.get('cards', []),
+                  'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': [],
+                  'ko': {'q': c.get('q', ''), 'a': c.get('a', ''), 'tr': 'reviewed', 'at': c.get('at', '')}}
+        else:
+            it = {'id': c['id'], 'kind': 'kor', 'cite': c.get('src') or ('한국어판 ' + c.get('sub', '정오')),
+                  'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
+                  'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': []}
         add(it)
 
 # ArkhamDB 룰링 중 같은 카드의 FFG 판정(공식 FAQ, 정오, 규칙 문의 답변, 일반 FAQ)을 그대로 옮겨 적은 문단은 뺌

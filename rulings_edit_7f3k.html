@@ -169,7 +169,7 @@ function chapOf(i){
   const camps=new Set(i.camps||[]);
   for(const s of (i.scen||[])) if(D.scen[s]) camps.add(D.scen[s].camp);
   for(const c of [...(i.pcards||[]),...(i.cards||[])]){ if(card2camp[c]) camps.add(card2camp[c]); const e=D.cards[c]?.e; if(e&&set2camps[e]) set2camps[e].forEach(x=>camps.add(x)); }
-  const r=new Set(); camps.forEach(c=>r.add(CHAP2.includes(c)?'c2':'c1')); if(!r.size) r.add('none'); return r}
+  const r=new Set(); camps.forEach(c=>{ if(c==='general_all'){r.add('c1');r.add('c2')} else if(c==='general_c1') r.add('c1'); else r.add(CHAP2.includes(c)||c==='general_c2'?'c2':'c1')}); if(!r.size) r.add('none'); return r}
 const chs=i=>i._ch||(i._ch=chapOf(i));
 
 function icon(k){const m={action:'action',reaction:'reaction',free:'free',fast:'free',elder_sign:'elder_sign',skull:'skull',cultist:'cultist',tablet:'tablet',elder_thing:'elder_thing',auto_fail:'auto_fail',willpower:'willpower',intellect:'intellect',combat:'combat',agility:'agility',wild:'wild',guardian:'guardian',seeker:'seeker',rogue:'rogue',mystic:'mystic',survivor:'survivor',bless:'bless',curse:'curse',per_investigator:'per_investigator',unique:'unique'};return m[k]?`<span class="icon-${m[k]}"></span>`:null}
@@ -192,7 +192,7 @@ function buildItems(){
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
-  for(const c of CUST) items.unshift({id:c.id,kind:'kor',q:c.q||'',a:c.a||'',cite:c.src||'',cards:c.cards||[],scen:c.scen?[c.scen]:[],camps:[],hubko:true,custom:true});
+  for(const c of CUST) items.unshift({id:c.id,kind:'kor',q:c.q||'',a:c.a||'',cite:c.src||'',cards:c.cards||[],scen:c.scen?[c.scen]:[],camps:c.camp?[c.camp]:[],hubko:true,custom:true});
 }
 const ver=it=>(KO[it.id]?.v)||(it.hubko?'adopt':'none');
 const trs=it=>it.hubko?'reviewed':(KO[it.id]?.tr||'none');
@@ -253,10 +253,12 @@ function ctxBox(i){const cs=[...new Set(i.cards)].filter(c=>D.cards[c]&&D.cards[
    cs.map(c=>`<div style="border-top:1px dashed var(--line);padding-top:.5rem;margin-top:.5rem"><b>${esc(cname(c))}</b> <span class="ed-meta">${esc(c)}${D.cards[c].ne?', '+esc(D.cards[c].ne):''}</span><div class="ed-cols" style="margin-top:.3rem"><div lang="en" style="font-size:.85rem">${fmt(D.cards[c].xe,'')}</div><textarea class="a" data-ctx="${esc(c)}" style="min-height:6rem" placeholder="한국어 카드 문구(인쇄본 표기 기준)">${esc((KO['card:'+c]||{}).x||'')}</textarea></div></div>`).join('')+`</div>`}
 function paneCustom(i){const c=CUST.find(x=>x.id===i.id); const scOpts=Object.entries(D.scen).map(([k,s])=>`<option value="${esc(k)}"${c.scen===k?' selected':''}>${esc(s.ko||s.en)}</option>`).join('');
   $('#pane').innerHTML=`<h2>한국어판 전용 항목</h2><p class="ed-meta">영문 출처 없이 한국어판에만 싣는 정오나 룰링입니다. 항목 ${esc(i.id)}</p>`+
-   `<div class="ed-box"><span class="lbl">종류</span><select id="cSub" style="font:inherit;padding:.3rem"><option value="정오"${c.sub!=='룰링'?' selected':''}>한국어판 정오(인쇄 오류 바로잡기)</option><option value="룰링"${c.sub==='룰링'?' selected':''}>한국어판 룰링(번역 표현 해설 등)</option></select>`+
-   `<span class="lbl">출처 표기(허브에 그대로 보임, 예: 코리아보드게임즈 정오표 2026/12)</span><input class="ed-why" id="cSrc" value="${esc(c.src||'')}">`+
+   `<div class="ed-box"><span class="lbl">종류</span><select id="cSub" style="font:inherit;padding:.3rem"><option value="정오"${c.sub!=='룰링'?' selected':''}>한국어판 정오(인쇄 오류 바로잡기)</option><option value="룰링"${c.sub==='룰링'?' selected':''}>한국어판 룰링(번역 표현 해설 등)</option><option value="이메일"${c.sub==='이메일'?' selected':''}>FFG 규칙팀 이메일 답변(직접 추가, 한 답변을 나눠 싣기 등)</option></select>`+
+   (c.sub==='이메일'?`<span class="lbl">답변 날짜(허브 출처 줄에 ‘✉ FFG 규칙팀 이메일 답변(날짜)’로 보임, 예: 2026/12/08)</span><input class="ed-why" id="cDate" value="${esc(c.date||'')}">`
+     :`<span class="lbl">출처 표기(허브에 그대로 보임, 예: 코리아보드게임즈 정오표 2026/12)</span><input class="ed-why" id="cSrc" value="${esc(c.src||'')}">`)+
    `<span class="lbl">카드 번호(쉼표로 구분, 예: 01020, 12020)</span><input class="ed-why" id="cCards" value="${esc((c.cards||[]).join(', '))}"><p class="ed-cards" id="cCardNames">${(c.cards||[]).map(x=>esc(cname(x))+' '+esc(x)).join(', ')}</p>`+
    `<span class="lbl">시나리오(카드로 자동 연결되면 비워 둠)</span><select id="cScen" style="font:inherit;padding:.3rem;max-width:100%"><option value="">없음</option>${scOpts}</select>`+
+   `<span class="lbl">범용 규칙, 캠페인 공통(카드나 시나리오 없이 싣는 규칙이면 고름. 범용 규칙은 목차 맨 위 ‘범용 규칙’에, 캠페인은 그 캠페인의 시나리오마다 ‘캠페인 공통’으로 보임)</span><select id="cCamp" style="font:inherit;padding:.3rem;max-width:100%"><option value="">없음</option>${[['general_all','범용 규칙(챕터 1, 2 모두)'],['general_c2','범용 규칙(챕터 2만)'],['general_c1','범용 규칙(챕터 1만)']].map(([k,l])=>`<option value="${k}"${c.camp===k?' selected':''}>${l}</option>`).join('')}${D.camps.map(k=>`<option value="${esc(k.code)}"${c.camp===k.code?' selected':''}>${esc(k.ko||k.en)}</option>`).join('')}</select>`+
    `<span class="lbl">질문(없으면 비워 둠)</span><textarea class="q" id="cQ">${esc(c.q||'')}</textarea><span class="lbl">내용</span><textarea class="a" id="cA">${esc(c.a||'')}</textarea>`+
    `<p style="margin:.8rem 0 0"><button type="button" id="cDel">이 항목 지우기</button></p></div>`+
    `<div class="ed-prev"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;
@@ -264,7 +266,7 @@ function paneCustom(i){const c=CUST.find(x=>x.id===i.id); const scOpts=Object.en
 function editC(fn){const c=CUST.find(x=>x.id===cur); fn(c); c.at=new Date().toISOString(); setDirty(true); stash(); buildItems()}
 function prev(){const i=items.find(x=>x.id===cur); if(!i) return; const k=KO[i.id]||{}, v=ver(i);
   if(v==='reject'||v==='na'){$('#prev').innerHTML=`<p class="ed-meta">${v==='na'?'한국어판 해당 없음(한국어판에 이미 반영되었거나 영문판에만 있는 내용)':'기각'}: 허브에 올리지 않습니다.</p>`;return}
-  if(i.custom){const c=CUST.find(x=>x.id===i.id)||{}; $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body"><p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${esc(c.src||('한국어판 '+(c.sub||'정오')))}</p>${c.q?fmt(c.q,'question'):''}${fmt(c.a||'','answer')}</div></article>`; return}
+  if(i.custom){const c=CUST.find(x=>x.id===i.id)||{}; $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body"><p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${c.sub==='이메일'?'<span class="sf-mail">✉</span> FFG 규칙팀 이메일 답변'+(c.date?'('+esc(c.date)+')':''):esc(c.src||('한국어판 '+(c.sub||'정오')))}</p>${c.q?fmt(c.q,'question'):''}${fmt(c.a||'','answer')}</div></article>`; return}
   const q=i.hubko?i.q:(k.q||''), a=i.hubko?i.a:(k.a||'');
   const body=(a?((q?fmt(q,'question'):'')+fmt(a,'answer')):`<div lang="en">${i.q?fmt(i.q,'question'):''}${fmt(i.a||'','answer')}</div>`);
   $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>FFG 규칙팀 이메일 답변(${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:KIND[i.kind]}${!i.hubko&&!a?' (번역 대기)':''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
@@ -284,6 +286,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='cm') {edit(k=>{k.cm=e.target.value; if(!k.cm) delete k.cm}); prev()}
   if(e.target.id==='fix') {edit(k=>{k.fix=e.target.value; if(!k.fix) delete k.fix}); prev()}
   if(e.target.id==='cSrc'){editC(c=>c.src=e.target.value); prev()}
+  if(e.target.id==='cDate'){editC(c=>c.date=e.target.value); prev()}
   if(e.target.id==='cQ'){editC(c=>c.q=e.target.value); prev()}
   if(e.target.id==='cA'){editC(c=>c.a=e.target.value); prev()}
   if(e.target.id==='cCards'){editC(c=>c.cards=e.target.value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean)); $('#cCardNames').textContent=CUST.find(x=>x.id===cur).cards.map(x=>cname(x)+' '+x).join(', ')}
@@ -291,7 +294,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.dataset.g){const g=e.target.dataset.g, s=F[g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); if(g==='ch'){try{localStorage.setItem('rulingEditor.ch',[...s].join(','))}catch(_){} side(); } list(); return}
   if(e.target.name==='tr'){edit(k=>k.tr=e.target.value); refresh(true)}
-  if(e.target.id==='cSub'){editC(c=>c.sub=e.target.value); prev()}
+  if(e.target.id==='cSub'){editC(c=>c.sub=e.target.value); refresh(); return}
+  if(e.target.id==='cCamp'){editC(c=>c.camp=e.target.value||undefined)}
   if(e.target.id==='cScen'){editC(c=>c.scen=e.target.value||undefined)}
 });
 document.addEventListener('click',e=>{
