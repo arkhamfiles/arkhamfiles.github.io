@@ -253,6 +253,15 @@ if os.environ.get('DUP_REPORT'):
         for c, why, para in DUP_REPORT: fh.write(f"{c} {(cards.get(c) or {}).get('name','')} | {why} | {para[:300].replace('|','/')}\n")
 print('ArkhamDB 중복/안내 문단 제외', len(DUP_REPORT))
 
+# 귀속 바꾸기(룰링 편집기에서 항목마다 KO[id].ocards/ocamp/oscen): 자동 연결 대신 사람이 정한 카드, 캠페인(또는 범용 규칙), 시나리오에 붙임
+# ocards: 카드 번호 목록([]이면 카드 페이지에서 뺌), ocamp: 캠페인 코드나 general_all/general_c1/general_c2, oscen: 시나리오 코드
+_campset = {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'}
+for it in items:
+    o = ko_tr.get(it['id']) or {}
+    if isinstance(o.get('ocards'), list): it['cards'] = [c for c in o['ocards'] if c]
+    if o.get('ocamp') in _campset and o['ocamp'] not in it['camps']: it['camps'] = [o['ocamp']]
+    if o.get('oscen') in scen: it['scenarios'] = [o['oscen']]
+
 # 카드 → 조우 세트 → 시나리오 연결
 for it in items:
     for code in it['cards']:

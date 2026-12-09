@@ -192,6 +192,8 @@ function buildItems(){
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
+  for(const i of items){const o=KO[i.id]; if(!o) continue; i.cards0=i.cards;
+    if(Array.isArray(o.ocards)) i.cards=o.ocards; if(o.ocamp) i.camps=[o.ocamp]; if(o.oscen) i.scen=[o.oscen]; delete i._ch}
   for(const c of CUST) items.unshift({id:c.id,kind:'kor',q:c.q||'',a:c.a||'',cite:c.src||'',cards:c.cards||[],scen:c.scen?[c.scen]:[],camps:c.camp?[c.camp]:[],hubko:true,custom:true});
 }
 const ver=it=>(KO[it.id]?.v)||(it.hubko?'adopt':'none');
@@ -231,7 +233,7 @@ function pane(){
     `<p class="ed-meta">${KIND[i.kind]}${i.cite?' ('+esc(i.cite)+')':''}, 항목 ${esc(i.id)}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
     (i.hubko?`<p class="ed-meta">허브에 이미 한국어로 실린 공식 FAQ입니다. 판정만 바꿀 수 있습니다.</p>`:'')+
     `<div class="ed-verdict" role="group" aria-label="판정">${['adopt','caution','reject','na'].map(x=>`<button type="button" class="v-${x}" data-v="${x}" aria-pressed="${v===x}">${VER[x][0]}</button>`).join('')}<button type="button" data-v="none" aria-pressed="${v==='none'}">판정 취소</button></div>`+
-    `<input class="ed-why" id="why" placeholder="사유(예: 2026년 규칙 문의 답변으로 뒤집힘 / 한국어판 인쇄본에 이미 반영)" value="${esc(k.why||'')}">`+mailBox(i,k)+
+    `<input class="ed-why" id="why" placeholder="사유(예: 2026년 규칙 문의 답변으로 뒤집힘 / 한국어판 인쇄본에 이미 반영)" value="${esc(k.why||'')}">`+mailBox(i,k)+attachBox(i,k)+
     `<div class="ed-box" style="margin-top:.8rem"><h3>아컴파일즈 코멘트(허브에 상자로 보임, 비워 두면 안 보임)</h3><textarea class="q" id="cm" placeholder="주의할 점, 배경 설명 등">${esc(k.cm||'')}</textarea></div>`+
     `<div class="ed-cols" style="margin-top:1rem"><div class="ed-box"><h3>${i.hubko?'허브 한국어':'영문 원문'}</h3>${i.q?fmt(i.q,'question'):''}${fmt(i.a||'','answer')}<p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div>`+
     `<div class="ed-box"><h3>한국어 번역</h3>${i.hubko?'<p class="ed-meta">번역 필요 없음</p>':`<span class="lbl">질문(없으면 비워 둠)</span><textarea class="q" id="tq">${esc(k.q||'')}</textarea><span class="lbl">답변</span><textarea class="a" id="ta">${esc(k.a||'')}</textarea>`+
@@ -240,6 +242,16 @@ function pane(){
     `<div class="ed-prev"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;
   prev(); growAll();
 }
+// 귀속 바꾸기: 자동 연결 대신 이 항목을 붙일 카드, 캠페인(또는 범용 규칙), 시나리오를 사람이 정함 → KO[id].ocards/ocamp/oscen
+function attachBox(i,k){
+  const camp=k.ocamp||'', sc=k.oscen||'', has=Array.isArray(k.ocards);
+  const campOpts=[['general_all','범용 규칙(챕터 1, 2 모두)'],['general_c2','범용 규칙(챕터 2만)'],['general_c1','범용 규칙(챕터 1만)'],...D.camps.map(c=>[c.code,(c.ko||c.en)+' 캠페인 공통'])].map(([v,l])=>`<option value="${esc(v)}"${camp===v?' selected':''}>${esc(l)}</option>`).join('');
+  const scOpts=Object.entries(D.scen).map(([v,x])=>`<option value="${esc(v)}"${sc===v?' selected':''}>${esc(x.ko||x.en)}</option>`).join('');
+  return `<details class="ed-box" style="margin-top:.8rem"${camp||sc||has?' open':''}><summary style="cursor:pointer;font-weight:700;font-size:.85rem">귀속 바꾸기${camp||sc||has?' (바꿈)':' (자동)'}</summary>`+
+   `<p class="ed-meta" style="margin:.4rem 0">자동으로 붙은 곳 대신, 또는 그에 더해 이 항목을 실을 곳을 정합니다. 저장 후 허브를 다시 만들면 반영됩니다.</p>`+
+   `<span class="lbl">귀속 카드(쉼표로 구분, 비우면 자동: ${esc((i.cards0||i.cards).join(', ')||'없음')}, ‘없음’이라고 쓰면 카드 페이지에서 뺌)</span><input class="ed-why" id="oCards" value="${esc(has?(k.ocards.length?k.ocards.join(', '):'없음'):'')}"><p class="ed-cards" id="oCardNames">${has?k.ocards.map(x=>esc(cname(x))+' '+esc(x)).join(', '):''}</p>`+
+   `<span class="lbl">귀속 캠페인, 범용 규칙(고르면 그 캠페인 시나리오마다 ‘캠페인 공통’으로, 범용 규칙은 목차 맨 위에 실림. 카드 페이지에도 그대로 남음)</span><select id="oCamp" style="font:inherit;padding:.3rem;max-width:100%"><option value="">자동</option>${campOpts}</select>`+
+   `<span class="lbl">귀속 시나리오(고르면 자동으로 붙은 시나리오 대신 이 시나리오에만)</span><select id="oScen" style="font:inherit;padding:.3rem;max-width:100%"><option value="">자동</option>${scOpts}</select></details>`}
 // FFG 규칙팀 이메일 답변: 수집 요약(참고), 디스코드 원문 링크, ArkhamDB 중복, 정정 표시(KO[id].fix → 허브 출처 줄에 회색 글자)
 function mailBox(i,k){ if(i.kind!=='mail') return '';
   return `<div class="ed-box" style="margin-top:.8rem"><h3>이메일 답변</h3>`+
@@ -285,6 +297,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='why') {edit(k=>k.why=e.target.value); prev()}
   if(e.target.id==='cm') {edit(k=>{k.cm=e.target.value; if(!k.cm) delete k.cm}); prev()}
   if(e.target.id==='fix') {edit(k=>{k.fix=e.target.value; if(!k.fix) delete k.fix}); prev()}
+  if(e.target.id==='oCards'){const t=e.target.value.trim(); edit(k=>{if(!t) delete k.ocards; else k.ocards=t==='없음'?[]:t.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean)}); const k=KO[cur]; $('#oCardNames').textContent=(k.ocards||[]).map(x=>cname(x)+' '+x).join(', '); buildItems(); refresh(true)}
   if(e.target.id==='cSrc'){editC(c=>c.src=e.target.value); prev()}
   if(e.target.id==='cDate'){editC(c=>c.date=e.target.value); prev()}
   if(e.target.id==='cQ'){editC(c=>c.q=e.target.value); prev()}
@@ -295,6 +308,7 @@ document.addEventListener('change',e=>{
   if(e.target.dataset.g){const g=e.target.dataset.g, s=F[g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); if(g==='ch'){try{localStorage.setItem('rulingEditor.ch',[...s].join(','))}catch(_){} side(); } list(); return}
   if(e.target.name==='tr'){edit(k=>k.tr=e.target.value); refresh(true)}
   if(e.target.id==='cSub'){editC(c=>c.sub=e.target.value); refresh(); return}
+  if(e.target.id==='oCamp'||e.target.id==='oScen'){const f=e.target.id==='oCamp'?'ocamp':'oscen', v=e.target.value; edit(k=>{if(v) k[f]=v; else delete k[f]}); buildItems(); refresh(true)}
   if(e.target.id==='cCamp'){editC(c=>c.camp=e.target.value||undefined)}
   if(e.target.id==='cScen'){editC(c=>c.scen=e.target.value||undefined)}
 });
