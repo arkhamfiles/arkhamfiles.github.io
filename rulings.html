@@ -191,13 +191,13 @@ function symRef(code){
   if(!s||!/^\d{5}$/.test(base)) return '';
   return `<span title="${s[1]}" class="${s[0]}"></span> ${parseInt(base.slice(2),10)}`;
 }
-function cardRef(code,label){  // ‘이름(기호 번호)’ — 허브 본문 표기
+function cardRef(code,label,sub){  // ‘이름(기호 번호)’ — 허브 본문 표기, sub: 별칭(기울임 괄호)
   const d=D.cards[code]; const name=label||(d?d.n:code); const sr=symRef(code);
-  return `<a class="card-link" data-code="${esc(code)}" href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">${esc(name)}${sr?'('+sr+')':''}</a>`;
+  return `<a class="card-link" data-code="${esc(code)}" href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">${esc(name)}${sub?'<i>('+esc(sub)+')</i>':''}${sr?'('+sr+')':''}</a>`;
 }
 const LEGACY=(u,base)=>{u=u.replace(/^https?:\/\/arkhamfiles\.github\.io\//,''); const m=u.match(/^(notes|rule_reference|errata)\.html#(.+)$/); if(!m) return u; const [_,pg,id]=m; return pg==='notes'?`${base}?tab=chapter_1&sub=notes#notes-${id}`:pg==='errata'?`${base}?tab=chapter_1&sub=errata#errata-${id}`:`${base}?tab=chapter_1#rules-${id}`};
 const hubA=(h,t)=>{const m=h.match(/chapters\.html[^#"]*#([A-Za-z0-9_\-]+)$/); return m?`<a class="rule-link" data-id="${m[1]}" href="${h}">${t}</a>`:`<a class="ext-link" href="${h}">${t}</a>`};
-// 본문 기호: [sym:tfa] 확장 기호(허브 icons.css의 symbol-*/sym2-* 이름, ArkhamDB 팩 코드도 받음), [card:60567] 또는 [card:60567|표시 이름] ‘이름(기호 번호)’ 카드 링크, [card:03130+] 는 별칭까지 ‘아컴 사학회: 역사 전시실(기호 번호)’
+// 본문 기호: [sym:tfa] 확장 기호(허브 icons.css의 symbol-*/sym2-* 이름, ArkhamDB 팩 코드도 받음), [card:60567] 또는 [card:60567|표시 이름] ‘이름(기호 번호)’ 카드 링크, [card:03130+] 는 별칭까지 ‘아컴 사학회<i>(역사 전시실)</i>(기호 번호)’
 const SYMALIAS={dwl:'tdl',ptc:'tpc',eoe:'eoep',tsk:'tskp',fhv:'fhvp',tdc:'tdcp',core_2026:'core26',core2026:'core26',rtnotz:'rcore',mig:'miguel',tom:'tommy',car:'carolyn',and:'andre',mar:'marie',nat:'nc',har:'hw',win:'wh',jac:'jf',ste:'sc'};
 const SYMNAME=Object.fromEntries([...Object.values(SYM),...Object.values(PACKSYM),...Object.values(CAMPX)].map(x=>[x[0],x[1]]));
 const SYMCLS=new Set(['symbol-core','symbol-tdl','symbol-tpc','symbol-tfa','symbol-tcu','symbol-tde','symbol-tic','symbol-eoep','symbol-eoec','symbol-tskp','symbol-tskc','symbol-fhvp','symbol-fhvc','symbol-tdcp','symbol-tdcc','symbol-rcore','symbol-rtdl','symbol-rtpc','symbol-rtfa','symbol-rtcu','symbol-par','symbol-nc','symbol-hw','symbol-wh','symbol-jf','symbol-sc','symbol-tbaee','sym2-core26','sym2-tommy','sym2-carolyn','sym2-andre','sym2-marie','sym2-miguel','sym2-codex','sym2-weakness']);
@@ -209,7 +209,7 @@ const hubHref=(id,base)=>{const m=HUBSUB.find(r=>r[0].test(id)); return m?`${bas
 function fmt(t,cls){
   const h=esc(t).replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,SITE),t))
     .replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,SITE)}">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,(m,n,c)=>`<a class="card-link" data-code="${c}" href="https://ko.arkhamdb.com/card/${c}" target="_blank" rel="noopener">${n}</a>`)
-    .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):p&&D.cards[c]&&D.cards[c].sub?D.cards[c].n+': '+D.cards[c].sub:undefined))
+    .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):undefined,!l&&p&&D.cards[c]?D.cards[c].sub:''))
     .replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m)
     .replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>')
     .replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m)

@@ -251,8 +251,8 @@ function symRef(code){
   if(!s||!/^\d{5}$/.test(base)) return '';
   return `<span title="${s[1]}" class="${s[0]}"></span> ${parseInt(base.slice(2),10)}`;
 }
-function cardRef(code,label){const d=D.cards[code]; const name=label||cname(code); const sr=symRef(code); return `<a class="card-link" data-code="${esc(code)}" href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">${esc(name)}${sr?'('+sr+')':''}</a>`}
-// 본문 기호: [sym:tfa] 확장 기호(허브 icons.css의 symbol-*/sym2-* 이름, ArkhamDB 팩 코드도 받음), [card:60567] 또는 [card:60567|표시 이름] ‘이름(기호 번호)’ 카드 링크, [card:03130+] 는 별칭까지 ‘아컴 사학회: 역사 전시실(기호 번호)’
+function cardRef(code,label,sub){const d=D.cards[code]; const name=label||cname(code); const sr=symRef(code); return `<a class="card-link" data-code="${esc(code)}" href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">${esc(name)}${sub?'<i>('+esc(sub)+')</i>':''}${sr?'('+sr+')':''}</a>`}
+// 본문 기호: [sym:tfa] 확장 기호(허브 icons.css의 symbol-*/sym2-* 이름, ArkhamDB 팩 코드도 받음), [card:60567] 또는 [card:60567|표시 이름] ‘이름(기호 번호)’ 카드 링크, [card:03130+] 는 별칭까지 ‘아컴 사학회<i>(역사 전시실)</i>(기호 번호)’
 const SYMALIAS={dwl:'tdl',ptc:'tpc',eoe:'eoep',tsk:'tskp',fhv:'fhvp',tdc:'tdcp',core_2026:'core26',core2026:'core26',rtnotz:'rcore',mig:'miguel',tom:'tommy',car:'carolyn',and:'andre',mar:'marie',nat:'nc',har:'hw',win:'wh',jac:'jf',ste:'sc'};
 const SYMNAME=Object.fromEntries([...Object.values(SYM),...Object.values(PACKSYM),...Object.values(CAMPX)].map(x=>[x[0],x[1]]));
 const SYMCLS=new Set(['symbol-core','symbol-tdl','symbol-tpc','symbol-tfa','symbol-tcu','symbol-tde','symbol-tic','symbol-eoep','symbol-eoec','symbol-tskp','symbol-tskc','symbol-fhvp','symbol-fhvc','symbol-tdcp','symbol-tdcc','symbol-rcore','symbol-rtdl','symbol-rtpc','symbol-rtfa','symbol-rtcu','symbol-par','symbol-nc','symbol-hw','symbol-wh','symbol-jf','symbol-sc','symbol-tbaee','sym2-core26','sym2-tommy','sym2-carolyn','sym2-andre','sym2-marie','sym2-miguel','sym2-codex','sym2-weakness']);
@@ -262,11 +262,11 @@ const unesc=t=>String(t||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replac
 const HUBSUB=[[/^rules-/,'chapter_1','rules'],[/^notes-/,'chapter_1','notes'],[/^faq-/,'chapter_1','faq'],[/^taboo-/,'chapter_1','taboo'],[/^ultimatums-/,'chapter_1','ultimatums'],[/^starter-/,'chapter_1','starter'],[/^errata-/,'chapter_1','errata'],[/^c2starter-/,'chapter_2','starter'],[/^chg-|^c2sec-changes/,'chapter_2','changes'],[/^c2-faq|^c2sec-frequently/,'chapter_2','faq'],[/^c2-erra|^c2sec-notes/,'chapter_2','errata'],[/^c2sec-modified/,'chapter_2','modreprints'],[/^c2-opti|^c2-encv|^c2-ulti|^c2-boon|^c2-refr|^c2sec-(optional|ultimatums|boons|refractions|encounter)/,'chapter_2','ultimatums'],[/^c2/,'chapter_2','rules']];
 const hubHref=(id,base)=>{const m=HUBSUB.find(r=>r[0].test(id)); return m?`${base}?tab=${m[1]}&sub=${m[2]}#${id}`:`${base}#${id}`};
 function fmt(t,cls){return esc(t).replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]\[]+)\]\(\/rules[^)]*\)/g,'$1').replace(/^&gt;\s?/gm,'').replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,'https://arkhamfiles.github.io/chapters.html'),t)).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,'<a class="card-link" data-code="$2" href="https://ko.arkhamdb.com/card/$2" target="_blank" rel="noopener">$1</a>')
-  .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):p?cnameP(c,p):undefined)).replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m).replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>').replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m).split(/\n+/).filter(p=>p.trim()).map(p=>`<p class="${cls}">${p}</p>`).join('')}
+  .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):undefined,!l&&p?csub(c):'')).replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m).replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>').replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m).split(/\n+/).filter(p=>p.trim()).map(p=>`<p class="${cls}">${p}</p>`).join('')}
 const cname=c=>D.cards[c]?.n||(IDX&&IDX[c]&&(IDX[c][0]||IDX[c][1]))||c;
 const csub=c=>D.cards[c]?.sub||(IDX&&IDX[c]&&IDX[c][6])||'';
-// [card:코드+] 처럼 + 를 붙이면 별칭(부제)도 함께 보임: ‘아컴 사학회: 역사 전시실’
-const cnameP=(c,p)=>p&&csub(c)?cname(c)+': '+csub(c):cname(c);
+// [card:코드+] 처럼 + 를 붙이면 별칭(부제)도 함께 보임: ‘아컴 사학회(역사 전시실)’, 본문에서는 괄호 부분을 기울임
+const cnameP=(c,p)=>p&&csub(c)?cname(c)+'('+csub(c)+')':cname(c);
 let IDX=null; // 전체 카드 검색 목록(json/card_index.json, 처음 쓸 때 읽음)
 async function sha(...p){const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(p.join('|')));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,10)}
 function toast(t){const e=$('#sf-toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2000)}
@@ -444,7 +444,7 @@ function lkSearch(q){q=q.trim().toLowerCase(); if(!q) return []; const r=[];
   const C=[]; for(const [k,v] of Object.entries(src)){ if(k.startsWith(q)||(v[0]||'').toLowerCase().includes(q)||(v[1]||'').toLowerCase().includes(q)){C.push([k,v]); if(C.length>=300) break}}
   const rank=([k,v])=>[(v[0]||'').toLowerCase()===q||(v[1]||'').toLowerCase()===q?0:1,k.startsWith('9')?1:0,k];
   C.sort((a,b)=>{const x=rank(a),y=rank(b); for(let j=0;j<3;j++){ if(x[j]<y[j]) return -1; if(x[j]>y[j]) return 1} return 0});
-  for(const [k,v] of C.slice(0,12)) for(const al of (v[6]?[0,1]:[0])) r.push({t:'card',v:k,al,sr:symRef(k),l:(v[0]||v[1]||k)+(al?': '+v[6]:''),s:(al?'별칭도 함께 보임, ':v[6]?'이름만, ':'')+`${(SYM[k.slice(0,2)]||[,''])[1]} ${v[7]!=null&&v[7]!==''&&!v[5]?'레벨 '+v[7]+' ':''}${v[0]&&v[1]?v[1]+' ':''}${k}`});
+  for(const [k,v] of C.slice(0,12)) for(const al of (v[6]?[0,1]:[0])) r.push({t:'card',v:k,al,sr:symRef(k),l:(v[0]||v[1]||k)+(al?'('+v[6]+')':''),s:(al?'별칭도 함께 보임, ':v[6]?'이름만, ':'')+`${(SYM[k.slice(0,2)]||[,''])[1]} ${v[7]!=null&&v[7]!==''&&!v[5]?'레벨 '+v[7]+' ':''}${v[0]&&v[1]?v[1]+' ':''}${k}`});
   return r}
 function lkInsert(x){const ta=lastTA&&document.body.contains(lastTA)?lastTA:($('#ta')||$('#cA')); if(!ta) return;
   const a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a, sel=ta.value.slice(a,b).trim();
@@ -555,7 +555,7 @@ const SPANT={};  // 아이콘, 확장 기호 클래스 → title(허브 표기 �
 function hubWalk(parts,path,fn){for(const p of parts){ if(!p||typeof p!=='object'||p.h2) continue; if(p.id) fn(p,path); if(p.parts) hubWalk(p.parts,p.title?[...path,p.title]:path,fn)}}
 function hubScan(){for(const t in HUB) JSON.stringify(HUB[t]).replace(/<span title=\\"([^"\\]*)\\" class=\\"((?:icon|symbol)-[a-z0-9_]+)\\"><\/span>/g,(m,ti,c)=>{SPANT[c]=SPANT[c]||ti})}
 const toEd=h=>String(h||'').replace(/<span title="[^"]*" class="icon-([a-z0-9_]+)"><\/span>/g,'[$1]').replace(/<span title="[^"]*" class="symbol-([a-z0-9_]+)"><\/span>/g,'[sym:$1]');
-const fromEd=t=>String(t||'').replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>`${esc(l||cnameP(c,p))}(${symRef(c)})`).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
+const fromEd=t=>String(t||'').replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>`${esc(l||cname(c))}${!l&&p&&csub(c)?'<i>('+esc(csub(c))+')</i>':''}(${symRef(c)})`).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 // 질문/답변/출처만으로 된 본문은 칸을 나눠 고침
 function qaSplit(body){const P=[...String(body).matchAll(/<p class="(question|answer|cite)">([\s\S]*?)<\/p>/g)]; const rest=String(body).replace(/<p class="(question|answer|cite)">[\s\S]*?<\/p>/g,'').trim(); if(!P.length||rest) return null;
