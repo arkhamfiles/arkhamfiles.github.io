@@ -101,7 +101,9 @@ body{margin:0}
 .ed-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:.6rem .85rem;cursor:pointer;font:inherit}
 .ed-item:hover{background:var(--surface2)}
 .ed-item.on{background:#e7e3d6;box-shadow:inset 3px 0 0 var(--crim)}
-.ed-item .top{display:flex;gap:.4rem;align-items:center;font-size:.72rem;color:var(--muted)}
+.ed-item .top{display:flex;gap:.4rem;align-items:center;font-size:.72rem;color:var(--muted);white-space:nowrap;min-width:0}
+.ed-item .top>span{flex:none}
+.ed-item .top>.wh{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ed-item .top .st{margin-left:auto;font-weight:700}
 .ed-item .q{font-size:.84rem;margin-top:.2rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .st.off{color:#9a2a2a;font-weight:600}.st.on{color:#2f6b2f;font-weight:600}
@@ -314,14 +316,14 @@ function match(i){
   if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.flag.size&&!F.flag.has(flags[i.id]||'')) return false;
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
   return true}
-const sid=id=>String(id).replace(/^(mail|faq|cafe|rules|errata|general)-/,'').replace(/^adb-/,'');
+const sid=id=>String(id).replace(/^(mail|faq|cafe|rules|errata|general|kor)-/,'').replace(/^adb-/,'');
 const idTag=id=>`<span class="ed-id" title="항목 번호. 검색창에 넣으면 이 항목이 나옵니다">${esc(sid(id))}</span>`;
 let LIM=300;  // 목록에 한 번에 보이는 줄 수(‘더 보기’로 늘림)
 const rowTxt=t=>esc(String(t||'').replace(/\[([^\]\[]+)\]\((?:\/card\/[0-9a-z]+|\/rules[^)]*|#[^)]*)\)/g,'$1').replace(/\[card:([0-9a-z]+)\|([^\]]+)\]/g,'$2').replace(/\[card:([0-9a-z]+)\]/g,(m,c)=>cname(c)).replace(/\[sym:[a-z0-9_]+\]/g,'').replace(/\*\*/g,'').replace(/<[^>]+>|\[\[|\]\]/g,'')).replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m);
 const rowWhere=i=>i.cards.length?i.cards.slice(0,2).map(cname).join(', ')+(i.cards.length>2?' 외 '+(i.cards.length-2):''):i.hub?(i.path||[]).map(strip).slice(-1).join(''):[...i.scen.map(x=>D.scen[x]?.ko||x),...i.camps.map(c=>(GEN.find(g=>g[0]===c)||[])[1]||((D.camps.find(x=>x.code===c)||{}).ko||c)+' 공통')].slice(0,2).join(', ')||'실릴 곳 없음';
 function list(){
   const L=items.filter(match);
-  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span class="rid">${esc(sid(i.id))}</span><span>${KIND[i.kind]}</span><span>${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.hub?(HUBREF[i.id]?'<span class="st on" title="룰링 모음에도 실립니다(카드나 시나리오 페이지)">룰링 모음에 실림</span>':''):`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
+  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}<span class="rid">${esc(sid(i.id))}</span><span>${KIND[i.kind]}</span><span class="wh" title="${esc(rowWhere(i))}">${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.hub?(HUBREF[i.id]?'<span class="st on" title="룰링 모음에도 실립니다(카드나 시나리오 페이지)">룰링 모음에 실림</span>':''):`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
 }
 document.addEventListener('click',e=>{if(e.target.id==='more'){LIM+=300; list()}});
 // 직접 추가한 항목의 종류(sub): 허브 룰링 모음에서 보이는 출처
