@@ -271,7 +271,7 @@ function stash(){try{localStorage.setItem(LS,JSON.stringify({KO,ADB,flags,CUST,H
 function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.HUBX) for(const [id,x] of Object.entries(s.HUBX)) if(!HUBX[id]||(x.at||'')>=(HUBX[id].at||'')) HUBX[id]=x; if(s.HUBADD) for(const a of s.HUBADD) if(!HUBADD.some(b=>b.node.id===a.node.id)) HUBADD.push(a); if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
 
 function buildItems(){
-  items=D.items.filter(it=>it.kind!=='kor'&&it.kind!=='adb').map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html,sum:it.sum,links:it.links,adbdup:it.adbdup}));
+  items=D.items.filter(it=>it.kind!=='kor'&&it.kind!=='adb'&&it.kind!=='hub').map(it=>({id:it.id,kind:it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html,sum:it.sum,links:it.links,adbdup:it.adbdup}));
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
@@ -568,8 +568,12 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
    hubLinks(i)+
    `<div class="ed-prev" style="margin-top:1rem"><h3 style="font-size:.82rem;color:var(--muted);margin:0 0 .4rem">허브에 보일 모습</h3><div id="prev"></div></div>`;
   hubPrev(); growAll(); loadIdx()}
-function hubLinks(i){const L=(HUBMAP[i.id]||[]).map(id=>items.find(x=>x.id===id)).filter(Boolean); if(!L.length) return '';
-  return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음의 대응 항목(FFG 일반 FAQ, 이 항목 문구를 번역 초안으로 씀)</h3>${L.map(x=>`<div style="border-top:1px dashed var(--line);padding:.4rem 0"><p class="ed-meta" style="margin:0"><a href="#" data-goto="${esc(x.id)}">${esc(x.id)} 열기</a>, 번역 ${TR[trs(x)]}</p><div lang="en" style="font-size:.86rem">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}</div></div>`).join('')}<p class="ed-meta" style="margin:.3rem 0 0">허브 문구를 고치면 대응 항목의 번역도 함께 손봐 주세요.</p></div>`}
+function hubLinks(i){const r=D.items.find(x=>x.kind==='hub'&&x.anchor===i.id); if(!r) return '';
+  const en=(r.en||[]).filter(x=>!x.ko), ko=(r.en||[]).filter(x=>x.ko);
+  return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음에 실리는 곳</h3><p class="ed-meta" style="margin:0">카드: ${r.cards.length?r.cards.map(c=>esc(cname(c))+' '+c).join(', '):'없음'}${r.camps.length?', 캠페인: '+r.camps.map(esc).join(', '):''}</p>`+
+   (en.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 FFG 일반 FAQ 원문(이 항목으로 합쳐 따로 싣지 않음)</p>${en.map(x=>`<div lang="en" style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.cite||'')} ${esc(x.id)}</p></div>`).join('')}`:'')+
+   (ko.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 공식 FAQ 한국어판 항목(같은 판정이라 따로 싣지 않음)</p>${ko.map(x=>`<div style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.id)}</p></div>`).join('')}`:'')+
+   `<p class="ed-meta" style="margin:.4rem 0 0">한국어는 이 항목 하나에서만 고칩니다.</p></div>`}
 document.addEventListener('click',e=>{const hx=e.target.closest('[data-hubx]'); if(hx){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+hx.dataset.hubx]); edit(k=>{ if(k.hubp){delete k.hubp[h]; if(!Object.keys(k.hubp).length) delete k.hubp}}); side(); list(); pane(); return}
   const g=e.target.closest('[data-goto]'); if(!g) return; e.preventDefault(); cur=g.dataset.goto; F.q=''; refresh()});
 function hubPrev(){const n=hubNode(cur); if(!n||!$('#prev')) return; $('#prev').innerHTML=HUBX[cur]?.del?'<p class="ed-meta">허브에서 뺍니다.</p>':hubArticle(n)}

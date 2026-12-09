@@ -243,10 +243,17 @@ def _hubnodes():
 _hn = _hubnodes()
 DUP_REPORT = []
 _hubsh = []  # (허브 FAQ 탭 id, 그 항목과 이어진 FFG 일반 FAQ 영문 묶음)
+# json/general_hub.json: {FFG 일반 FAQ 항목 id: 같은 문답을 실은 허브 챕터 1 FAQ 탭 항목 id} (2026/12/10 문맥 대조).
+# 이 일반 FAQ 항목은 따로 싣지 않고 허브 항목으로 합침(카드, 캠페인은 허브 항목이 이어받음). 한국어는 허브 FAQ 탭 하나에서만 고침
+_ghub = J(f'{SITE}/json/general_hub.json') if os.path.exists(f'{SITE}/json/general_hub.json') else {}
+# json/cafe_hub.json: {허브 공식 FAQ 한국어판(cafe) 항목 id: 같은 판정을 실은 허브 FAQ 탭 항목 id} (2026/12/10 문맥 대조). cafe 항목도 허브 항목으로 합침
+_chub = J(f'{SITE}/json/cafe_hub.json') if os.path.exists(f'{SITE}/json/cafe_hub.json') else {}
+_gdup0 = J(f'{SITE}/json/general_cafe_dup.json') if os.path.exists(f'{SITE}/json/general_cafe_dup.json') else {}
+for _g, _c in _gdup0.items():
+    if _c in _chub: _ghub.setdefault(_g, _chub[_c])
 for i in items:
-    if i['kind'] == 'general':
-        for h in re.findall(r'faq-[A-Za-z0-9_]+', (ko_tr.get(i['id']) or {}).get('why', '')):
-            if h in _hn: _hubsh.append((h, _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))))
+    if i['kind'] == 'general' and _ghub.get(i['id']) in _hn:
+        _hubsh.append((_ghub[i['id']], _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))))
 for i in items:
     if i['kind'] != 'adb': continue
     keep = []
@@ -290,6 +297,17 @@ for i in items:
 # (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
 _gdup = J(f'{SITE}/json/general_cafe_dup.json') if os.path.exists(f'{SITE}/json/general_cafe_dup.json') else {}
 items[:] = [i for i in items if not (i['kind'] == 'general' and i['id'] in _gdup)]
+_hubcamp, _hubscen, _huben = {}, {}, {}
+def _tohub(i):
+    _h = (_ghub if i['kind'] == 'general' else _chub if i['kind'] == 'cafe' else {}).get(i['id'])
+    return _h if _h in _hn else None
+for i in items:
+    _h = _tohub(i)
+    if not _h: continue
+    _hubref.setdefault(_h, []).extend(i['cards']); _hubcamp.setdefault(_h, []).extend(i.get('camps') or []); _hubscen.setdefault(_h, []).extend(i.get('scenarios') or [])
+    if i['kind'] == 'general': _huben.setdefault(_h, []).append({'id': i['id'], 'q': i.get('q_en') or '', 'a': i.get('a_en') or '', 'cite': i.get('cite')})
+    else: _huben.setdefault(_h, []).append({'id': i['id'], 'ko': True, 'q': i.get('q_ko') or '', 'a': i.get('a_ko') or ''})
+items[:] = [i for i in items if not _tohub(i)]
 items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
 if os.environ.get('DUP_REPORT'):
     with open(os.environ['DUP_REPORT'], 'w', encoding='utf-8') as fh:
@@ -302,7 +320,7 @@ for _h, _cs in _hubref.items():
     if _h not in _hn: continue
     _t, _p, _path = _hn[_h]
     add({'id': 'hub:' + _h, 'kind': 'hub', 'tab': _t, 'anchor': _h, 'title': _p.get('title', ''), 'body': re.sub(r'\s*<p class="cite">.*?</p>', '', _p['body'], flags=re.S),
-         'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': [], 'camps': [], 'via': []})
+         'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': sorted(set(_hubscen.get(_h, []))), 'camps': sorted(set(_hubcamp.get(_h, []))), 'via': [], 'en': _huben.get(_h, [])})
 
 
 # 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임
