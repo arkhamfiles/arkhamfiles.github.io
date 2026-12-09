@@ -57,6 +57,8 @@ a.card-link:hover,a.rule-link:hover,a.ext-link:hover{color:var(--crim);text-deco
 .ed-dup .dp{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem .2rem;border-bottom:1px dashed var(--line);font-size:.86rem;line-height:1.5;cursor:pointer}
 .ed-dup .dp.off span{color:var(--muted);text-decoration:line-through}
 .ed-dup .dp small{color:var(--crim);text-decoration:none}
+.ed-dup .dpw{border-bottom:1px dashed var(--line);padding-bottom:.3rem}.ed-dup .dpw .dp{border-bottom:0}
+.ed-dup .hubsel{margin:.1rem 0 0 1.6rem;font-size:.8rem}.ed-dup .hubsel input{font:inherit;width:100%;padding:.25rem .4rem;border:1px solid var(--line);border-radius:4px}
 .ed-dup .dc{padding:.35rem 0;border-bottom:1px dashed var(--line);font-size:.86rem}
 .ed-dup .dc>small{color:var(--muted)}
 #card-pop{position:fixed;z-index:200;width:24rem;max-width:calc(100vw - 1.5rem);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--rounded);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:.8rem .95rem;font-size:.86rem;line-height:1.55;pointer-events:none;display:none;}
@@ -209,7 +211,7 @@ const VER={none:['미판정','st-none'],adopt:['채택','st-adopt'],caution:['�
 const TR={none:'번역 없음',draft:'번역 초안',reviewed:'검토 완료'};
 const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUST=[], D, KO={}, ADB={_fetched:''}, items=[], cur=null, dirty=false, flags={};
-const F={ch:new Set(),src:new Set(),ver:new Set(),tr:new Set(),flag:new Set(),q:''};
+const F={ch:new Set(),src:new Set(),ver:new Set(),tr:new Set(),flag:new Set(),dup:new Set(),q:''};
 // 챕터: 허브 룰링 모음과 같은 기준(이 캠페인들은 챕터 2 탭, 나머지는 챕터 1 탭)
 const CHAP2=['core_ch2','cob','scenario_packs_ch2','investigator_decks_ch2'];
 const CH={c2:'챕터 2',c1:'챕터 1',none:'어느 시나리오에도 안 붙음'};
@@ -297,12 +299,14 @@ function side(){
     `<h4>출처</h4>`+Object.keys(KIND).filter(k=>cs[k]).map(k=>box('src',k,KIND[k],cs[k])).join('')+
     `<h4>판정</h4>`+Object.keys(VER).map(k=>box('ver',k,VER[k][0],cv[k])).join('')+
     `<h4>번역</h4>`+Object.keys(TR).map(k=>box('tr',k,TR[k],ct[k])).join('')+
+    `<h4>ArkhamDB 정리</h4>`+box('dup','cand','FAQ 인용 후보(허브와 겹칠 수 있음)',P.filter(i=>dupKey(i)==='cand').length)+box('dup','done','허브 항목과 이음',P.filter(i=>dupKey(i)==='done').length)+
     `<h4>받기 결과</h4>`+box('flag','new','새 항목',cf.new)+box('flag','chg','문구 변경',cf.chg)+
     `<h4>진척${F.ch.size?' ('+[...F.ch].map(k=>CH[k]).join(', ')+')':''}</h4><div class="ed-prog">판정 ${done} / ${P.length}<div class="ed-meter"><i style="width:${P.length?done/P.length*100:0}%"></i></div>번역 ${trd} / ${need} (기각, 해당 없음 제외)<div class="ed-meter"><i style="width:${need?trd/need*100:0}%"></i></div>${ADB._fetched?'ArkhamDB 받은 날 '+esc(ADB._fetched.slice(0,10)):'ArkhamDB 룰링 아직 안 받음'}</div>`;
 }
 function match(i){
   if(F.ch.size&&![...chs(i)].some(k=>F.ch.has(k))) return false;
   if(F.src.size&&!F.src.has(i.kind)) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
+  if(F.dup.size&&!F.dup.has(dupKey(i))) return false;
   if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.flag.size&&!F.flag.has(flags[i.id]||'')) return false;
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
   return true}
@@ -444,13 +448,18 @@ function mailBox(i,k){ if(i.kind!=='mail') return '';
    `<p class="ed-meta" style="margin:.3rem 0 0">허브에는 한국어 답변을 넣은 것만 실리고, 영문 원문은 싣지 않습니다.</p></div>`}
 // 조우 카드 문구 한국어(허브 전용): KO['card:<코드>']={x,at}에 저장 → scenario_faq_ko.json에 함께 들어감
 // ArkhamDB 룰링: 같은 카드의 공식 FAQ(허브 한국어)와 나란히 보고, 겹치는 문단을 체크하면 허브에서 뺌(KO[id].hide: 문단 앞 60자)
+// FAQ 인용 후보: 허브 FAQ 탭, 규칙 보충 해설에서 옮긴 듯한 ArkhamDB 룰링(Clarification, FAQ 언급). 허브 항목과 이은 문단(KO[id].hubp)이 있으면 ‘이음’
+const dupKey=i=>i.kind!=='adb'?'':(KO[i.id]?.hubp&&Object.keys(KO[i.id].hubp).length)?'done':/Clarification:|\bFAQ\b|Rules Reference/i.test(i.a||'')?'cand':'';
+let HUBDL=null; function hubDL(){ if(HUBDL!==null) return HUBDL; const o=[]; for(const t in HUB) hubWalk(HUB[t].parts,[],n=>{ if(!n.parts) o.push(`<option value="${esc(n.id)}">${t==='notes'?'규칙 보충 해설':'FAQ 탭'}: ${esc(strip(n.title||''))}</option>`)}); return HUBDL=`<datalist id="hubDL">${o.join('')}</datalist>`}
+const hubTitle=id=>{const n=hubNode(id); if(!n) return ''; const t=Object.keys(HUB).find(t=>{let f=false; hubWalk(HUB[t].parts,[],x=>{if(x.id===id) f=true}); return f}); return (t==='notes'?'규칙 보충 해설':'FAQ 탭')+': '+strip(n.title||'')};
 const hkey=p=>p.replace(/\[([^\]]+)\]\(\/card\/[^)]+\)/g,'$1').replace(/<[^>]+>/g,'').replace(/\*\*/g,'').replace(/^\s*-\s+/,'').replace(/\s+/g,' ').trim().slice(0,60);
 function dupBox(i){ if(i.kind!=='adb') return ''; const k=KO[i.id]||{}, hide=new Set(k.hide||[]);
   const cafe=D.items.filter(x=>x.kind==='cafe'&&x.cards.some(c=>i.cards.includes(c)));
   const g=D.items.find(x=>x.id===i.id), kept=g?new Set(String(g.a_en||'').split('\n').map(hkey)):null;
   const paras=String(i.a||'').split('\n').filter(x=>x.trim());
-  const L=paras.map((p,n)=>{const h=hkey(p), auto=kept&&!kept.has(h)&&!hide.has(h); return `<label class="dp${hide.has(h)||auto?' off':''}"><input type="checkbox" data-hide="${n}"${hide.has(h)?' checked':''}${auto?' disabled':''}> <span>${fmt(p.replace(/^\s*-\s+/,'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),'').replace(/<\/?p[^>]*>/g,'')}${auto?'<small> (자동으로 빠짐: 이미 FFG 판정이나 공식 FAQ와 겹침)</small>':''}</span></label>`}).join('');
-  return `<div class="ed-box ed-dup" style="margin-top:1rem"><h3>같은 카드의 공식 FAQ와 대조${cafe.length?' ('+cafe.length+'건)':''}</h3><div class="ed-cols"><div><span class="lbl">ArkhamDB 문단(공식 FAQ와 겹치면 체크, 허브에서 빠짐)</span>${L}</div><div><span class="lbl">공식 FAQ(허브 한국어)</span>${cafe.length?cafe.map(x=>`<div class="dc"><small>${esc(x.id)}</small>${x.q_ko?fmt(x.q_ko,'question'):''}${fmt(x.a_ko||'','answer')}</div>`).join(''):'<p class="ed-meta">같은 카드의 공식 FAQ가 없습니다.</p>'}</div></div>${g?'':'<p class="ed-meta">지금 데이터로는 문단이 모두 빠져 허브에 실리지 않습니다.</p>'}</div>`}
+  const hp=k.hubp||{};
+  const L=paras.map((p,n)=>{const h=hkey(p), auto=kept&&!kept.has(h)&&!hide.has(h)&&!hp[h]; return `<div class="dpw"><label class="dp${hide.has(h)||auto||hp[h]?' off':''}"><input type="checkbox" data-hide="${n}"${hide.has(h)?' checked':''}${auto||hp[h]?' disabled':''} title="같은 카드의 공식 FAQ와 중복이면 체크"> <span>${fmt(p.replace(/^\s*-\s+/,'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),'').replace(/<\/?p[^>]*>/g,'')}${auto?'<small> (자동으로 빠짐: 이미 FFG 판정이나 공식 FAQ와 겹침)</small>':''}</span></label><div class="hubsel">${hp[h]?`<span>허브 항목으로 병합: <a href="#" data-goto="${esc(hp[h])}">${esc(hubTitle(hp[h])||hp[h])}</a></span> <button type="button" data-hubx="${n}">풀기</button>`:`<input list="hubDL" data-hubp="${n}" placeholder="허브 FAQ 탭, 규칙 보충 해설과 같으면 항목 고르기">`}</div></div>`}).join('');
+  return `<div class="ed-box ed-dup" style="margin-top:1rem"><h3>같은 카드의 공식 FAQ와 대조${cafe.length?' ('+cafe.length+'건)':''}</h3><div class="ed-cols"><div><span class="lbl">ArkhamDB 문단(같은 카드의 공식 FAQ와 겹치면 체크. 허브 FAQ 탭이나 규칙 보충 해설과 같으면 그 항목을 고르면, 문단 대신 그 항목이 이 카드에 실림)</span>${L}${hubDL()}${(D.items.filter(x=>x.kind==='hub'&&x.cards.some(c=>i.cards.includes(c)))).map(x=>`<p class="ed-meta">이 카드에 실린 허브 항목: <a href="#" data-goto="${esc(x.anchor)}">${esc(hubTitle(x.anchor)||x.anchor)}</a></p>`).join('')}</div><div><span class="lbl">공식 FAQ(허브 한국어)</span>${cafe.length?cafe.map(x=>`<div class="dc"><small>${esc(x.id)}</small>${x.q_ko?fmt(x.q_ko,'question'):''}${fmt(x.a_ko||'','answer')}</div>`).join(''):'<p class="ed-meta">같은 카드의 공식 FAQ가 없습니다.</p>'}</div></div>${g?'':'<p class="ed-meta">지금 데이터로는 문단이 모두 빠져 허브에 실리지 않습니다.</p>'}</div>`}
 function ctxBox(i){const cs=[...new Set(i.cards)].filter(c=>D.cards[c]&&D.cards[c].xe); if(!cs.length) return '';
   return `<div class="ed-box" style="margin-top:1rem"><h3>조우 카드 문구 한국어(허브 룰링 모음에만 실림)</h3><p class="ed-meta" style="margin:0 0 .4rem">비워 두면 허브에 영문 원문이 나옵니다. 같은 카드의 다른 판정에도 함께 적용됩니다.</p>`+
    cs.map(c=>`<div style="border-top:1px dashed var(--line);padding-top:.5rem;margin-top:.5rem"><b>${esc(cname(c))}</b> <span class="ed-meta">${esc(c)}${D.cards[c].ne?', '+esc(D.cards[c].ne):''}</span><div class="ed-cols" style="margin-top:.3rem"><div lang="en" style="font-size:.85rem">${fmt(D.cards[c].xe,'')}</div><textarea class="a" data-ctx="${esc(c)}" style="min-height:6rem" placeholder="한국어 카드 문구(인쇄본 표기 기준)">${esc((KO['card:'+c]||{}).x||'')}</textarea></div></div>`).join('')+`</div>`}
@@ -492,6 +501,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.dataset.g){const g=e.target.dataset.g, s=F[g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); if(g==='ch'){try{localStorage.setItem('rulingEditor.ch',[...s].join(','))}catch(_){} side(); } list(); return}
   if(e.target.name==='tr'){edit(k=>k.tr=e.target.value); refresh(true)}
+  if(e.target.dataset.hubp!=null){const v=e.target.value.trim(); if(!hubNode(v)) return; const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+e.target.dataset.hubp]); edit(k=>{k.hubp={...(k.hubp||{}),[h]:v}}); side(); list(); pane(); return}
   if(e.target.dataset.hide!=null){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+e.target.dataset.hide]); edit(k=>{const S=new Set(k.hide||[]); e.target.checked?S.add(h):S.delete(h); k.hide=[...S]; if(!k.hide.length) delete k.hide}); e.target.closest('.dp').classList.toggle('off',e.target.checked); return}
   if(e.target.id==='cSub'){editC(c=>c.sub=e.target.value); refresh(); return}
   if(e.target.id==='cCamp'){editC(c=>c.camp=e.target.value||undefined)}
@@ -560,7 +570,8 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
   hubPrev(); growAll(); loadIdx()}
 function hubLinks(i){const L=(HUBMAP[i.id]||[]).map(id=>items.find(x=>x.id===id)).filter(Boolean); if(!L.length) return '';
   return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음의 대응 항목(FFG 일반 FAQ, 이 항목 문구를 번역 초안으로 씀)</h3>${L.map(x=>`<div style="border-top:1px dashed var(--line);padding:.4rem 0"><p class="ed-meta" style="margin:0"><a href="#" data-goto="${esc(x.id)}">${esc(x.id)} 열기</a>, 번역 ${TR[trs(x)]}</p><div lang="en" style="font-size:.86rem">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}</div></div>`).join('')}<p class="ed-meta" style="margin:.3rem 0 0">허브 문구를 고치면 대응 항목의 번역도 함께 손봐 주세요.</p></div>`}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]'); if(!g) return; e.preventDefault(); cur=g.dataset.goto; F.q=''; refresh()});
+document.addEventListener('click',e=>{const hx=e.target.closest('[data-hubx]'); if(hx){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+hx.dataset.hubx]); edit(k=>{ if(k.hubp){delete k.hubp[h]; if(!Object.keys(k.hubp).length) delete k.hubp}}); side(); list(); pane(); return}
+  const g=e.target.closest('[data-goto]'); if(!g) return; e.preventDefault(); cur=g.dataset.goto; F.q=''; refresh()});
 function hubPrev(){const n=hubNode(cur); if(!n||!$('#prev')) return; $('#prev').innerHTML=HUBX[cur]?.del?'<p class="ed-meta">허브에서 뺍니다.</p>':hubArticle(n)}
 document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|C|TC|Eq|Ea|Q|A|S|B)$/.test(id)||!items.find(x=>x.id===cur)?.hub) return;
   const v=e.target.value;

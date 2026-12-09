@@ -164,6 +164,7 @@ def adb_text(r):
 def _hkey(p):
     p = re.sub(r'\[([^\]]+)\]\(/card/[^)]+\)', r'\1', p); p = re.sub(r'<[^>]+>', '', p).replace('**', '')
     return re.sub(r'\s+', ' ', re.sub(r'^\s*-\s+', '', p)).strip()[:60]
+_hubref = {}  # 허브 항목 id → 그 항목을 실을 카드들
 # ArkhamDB 카드별 룰링(룰링 편집기가 json/arkhamdb_faq.json에 저장). 판정·번역은 scenario_faq_ko.json
 _adb = f'{SITE}/json/arkhamdb_faq.json'
 if os.path.exists(_adb):
@@ -173,10 +174,13 @@ if os.path.exists(_adb):
             it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r), 'cite': (r.get('updated') or '')[:10],
                   'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
             if r['id'] in ko_tr:
-                it['ko'] = {k: v for k, v in ko_tr[r['id']].items() if k != 'hide'}
-                # 룰링 편집기에서 ‘공식 FAQ와 중복’으로 체크한 문단은 뺌(KO[id].hide: 문단 앞 60자, 편집기와 같은 방식으로 다듬은 글자)
-                _hide = set(ko_tr[r['id']].get('hide') or [])
+                it['ko'] = {k: v for k, v in ko_tr[r['id']].items() if k not in ('hide', 'hubp')}
+                # 룰링 편집기에서 ‘공식 FAQ와 중복’으로 체크한 문단(KO[id].hide), 허브 FAQ 탭이나 규칙 보충 해설과 같다고 이은 문단(KO[id].hubp: {문단 앞 60자: 허브 항목 id})은 뺌
+                _hubp = ko_tr[r['id']].get('hubp') or {}
+                _hide = set(ko_tr[r['id']].get('hide') or []) | set(_hubp)
                 if _hide: it['a_en'] = '\n'.join(p for p in it['a_en'].split('\n') if _hkey(p) not in _hide)
+                # 뺀 문단 대신 그 허브 항목을 이 카드 페이지에 실음(아래 ‘허브 항목’)
+                for _h in _hubp.values(): _hubref.setdefault(_h, []).append(code)
             add(it)
 
 # FFG 규칙팀 이메일 답변(email_rulings_import.py가 json/email_rulings.json으로 만듦). 번역·판정·정정 표시는 scenario_faq_ko.json
@@ -224,7 +228,25 @@ for i in items:
     if i['kind'] in ('faq', 'errata', 'rules', 'general'):
         S = _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))
         for c in set(i['cards']): _offsh.setdefault(c, []).append((i['id'], S))
+def _hubnodes():
+    out = {}
+    for t in ('faq', 'notes'):
+        f = f'{SITE}/json/hub_c1_{t}.json'
+        if not os.path.exists(f): continue
+        def w(ps, path):
+            for p in ps:
+                if not isinstance(p, dict) or 'h2' in p: continue
+                if p.get('id') and 'body' in p: out[p['id']] = (t, p, path)
+                if 'parts' in p: w(p['parts'], path + ([p['title']] if p.get('title') else []))
+        w(J(f)['parts'], [])
+    return out
+_hn = _hubnodes()
 DUP_REPORT = []
+_hubsh = []  # (허브 FAQ 탭 id, 그 항목과 이어진 FFG 일반 FAQ 영문 묶음)
+for i in items:
+    if i['kind'] == 'general':
+        for h in re.findall(r'faq-[A-Za-z0-9_]+', (ko_tr.get(i['id']) or {}).get('why', '')):
+            if h in _hn: _hubsh.append((h, _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))))
 for i in items:
     if i['kind'] != 'adb': continue
     keep = []
@@ -237,6 +259,11 @@ for i in items:
                     r = len(s & S) / len(s)
                     if r > best[0]: best = (r, oid)
         if best[0] >= 0.4: DUP_REPORT.append((i['cards'][0], f'중복({best[1]}, {best[0]:.0%})', para)); continue
+        # 다른 카드의 FFG 일반 FAQ와 같고, 그 FAQ가 허브 FAQ 탭 항목(번역 초안 출처 메모 faq-…)과 이어져 있으면 그 허브 항목으로 병합
+        if len(s) >= 3:
+            hb = max(((len(s & S) / len(s), h) for h, S in _hubsh), default=(0, ''))
+            if hb[0] >= 0.4:
+                DUP_REPORT.append((i['cards'][0], f'허브 {hb[1]}({hb[0]:.0%})', para)); _hubref.setdefault(hb[1], []).extend(i['cards']); continue
         keep.append(para)
     i['a_en'] = '\n'.join(keep)
 # ArkhamDB 룰링 중 같은 카드의 허브 FAQ 한국어판(cafe)이 이미 번역해 실은 문단도 뺌.
@@ -269,6 +296,14 @@ if os.environ.get('DUP_REPORT'):
         fh.write('# ArkhamDB 룰링에서 뺀 문단\n\n카드 | 이유 | 문단\n---|---|---\n')
         for c, why, para in DUP_REPORT: fh.write(f"{c} {(cards.get(c) or {}).get('name','')} | {why} | {para[:300].replace('|','/')}\n")
 print('ArkhamDB 중복/안내 문단 제외', len(DUP_REPORT))
+
+# 허브 챕터 1 FAQ 탭, 규칙 보충 해설 탭 항목을 카드 페이지에 싣기(ArkhamDB 문단이 그 항목과 같아 병합한 경우). 원본은 json/hub_c1_*.json
+for _h, _cs in _hubref.items():
+    if _h not in _hn: continue
+    _t, _p, _path = _hn[_h]
+    add({'id': 'hub:' + _h, 'kind': 'hub', 'tab': _t, 'anchor': _h, 'title': _p.get('title', ''), 'body': re.sub(r'\s*<p class="cite">.*?</p>', '', _p['body'], flags=re.S),
+         'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': [], 'camps': [], 'via': []})
+
 
 # 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임
 #   ocards: 페이지에 싣는 카드(순서대로, 맨 앞이 대표 카드), olinks: ‘연관된 카드’로만 보일 카드,
