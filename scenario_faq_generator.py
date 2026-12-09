@@ -368,6 +368,20 @@ for code, c in sorted(cards.items()):
     if c.get('hidden') and not c.get('encounter_code'): continue
     _idx[code] = [c.get('name', '') if c.get('_ko') else '', c.get('_name_en', ''), c.get('type_code', ''), c.get('faction_code', ''), c.get('pack_code', ''), c.get('encounter_code', '')]
 json.dump(_idx, open(os.path.join(os.path.dirname(OUT) or '.', 'card_index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# 룰링 편집기의 ‘링크 넣기’ 검색용 허브 항목 목록: {앵커 id: [제목, 챕터, 하위 탭]} (chapters.html의 본문 칸에서)
+_anc = {}
+_ch = os.path.join(SITE, 'chapters.html')
+if os.path.exists(_ch):
+    _cur = None
+    for _ln in open(_ch, encoding='utf-8'):
+        _m = re.search(r'class="content-panel[^"]*" data-sub="([a-z]+)" data-ch="(c[12])"', _ln)
+        if _m: _cur = (_m.group(2), _m.group(1))
+        elif 'class="content-panel' in _ln: _cur = None
+        if not _cur: continue
+        for _m in re.finditer(r' id="([A-Za-z0-9_\-]+)"[^>]*>(?:\s*<[^>]+>)*?\s*<h[23] class="(?:block-title|subsec-title)">(.*?)</h[23]>', _ln):
+            _t = html.unescape(re.sub(r'<[^>]+>', '', _m.group(2))).strip()
+            if _t: _anc[_m.group(1)] = [_t, _cur[0], _cur[1]]
+json.dump(_anc, open(os.path.join(os.path.dirname(OUT) or '.', 'hub_anchors.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
            'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items,
            'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
