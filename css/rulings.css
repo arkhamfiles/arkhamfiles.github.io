@@ -310,8 +310,8 @@ h4.decklist{text-align:center;font-weight:700;color:var(--crim);background:var(-
 .quicknav a small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;margin-top:.15rem;line-height:1.4;}
 .quicknav a:hover{background:var(--surface2);transform:translateY(-1px);}
 /* ---- 카드 이름 링크 + ArkhamDB 카드 팝업(PC 마우스 오버) ---- */
-a.card-link{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#9a8a70;text-underline-offset:2px;}
-a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
+a.card-link,a.rule-link,a.ext-link{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#9a8a70;text-underline-offset:2px;}
+a.card-link:hover,a.rule-link:hover,a.ext-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
 #card-pop{position:fixed;z-index:90;width:24rem;max-width:calc(100vw - 1.5rem);background:var(--surface);color:var(--ink);
   border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);padding:.8rem .95rem;
   font-size:.86rem;line-height:1.55;pointer-events:none;display:none;}
@@ -328,6 +328,12 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
 #card-pop .cp-flavor{margin-top:.45rem;font-style:italic;color:var(--muted);font-size:.8rem;}
 #card-pop .cp-foot{margin-top:.5rem;font-size:.74rem;color:#9a8a70;}
 #card-pop .cp-msg{color:var(--muted);}
+#card-pop .cp-rule{margin-top:.45rem;padding-left:.6rem;border-left:3px solid var(--line);}
+#card-pop a{color:inherit;text-decoration:underline dotted #9a8a70;}
+#card-pop .cp-rule p,#card-pop .cp-rule ul,#card-pop .cp-rule ol{margin:.25rem 0;}
+#card-pop .cp-rule ul,#card-pop .cp-rule ol{padding-left:1.1rem;}
+#card-pop .cp-rule h4,#card-pop .cp-rule h5{font-size:.86rem;margin:.35rem 0 .1rem;}
+#card-pop .cp-more{margin-top:.4rem;font-size:.76rem;color:var(--crim);}
 /* ---- 넓은 화면(1600px 이상): 글자·간격 12% 확대로 좌우 여백 채움, 머리글 메뉴를 본문 폭에 맞춰 정렬 ---- */
 @media(min-width:1600px){
   html,body{font-size:18px;}

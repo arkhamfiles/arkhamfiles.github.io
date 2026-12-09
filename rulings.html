@@ -196,6 +196,7 @@ function cardRef(code,label){  // ‘이름(기호 번호)’ — 허브 본문 
   return `<a class="card-link" data-code="${esc(code)}" href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">${esc(name)}${sr?'('+sr+')':''}</a>`;
 }
 const LEGACY=(u,base)=>{u=u.replace(/^https?:\/\/arkhamfiles\.github\.io\//,''); const m=u.match(/^(notes|rule_reference|errata)\.html#(.+)$/); if(!m) return u; const [_,pg,id]=m; return pg==='notes'?`${base}?tab=chapter_1&sub=notes#notes-${id}`:pg==='errata'?`${base}?tab=chapter_1&sub=errata#errata-${id}`:`${base}?tab=chapter_1#rules-${id}`};
+const hubA=(h,t)=>{const m=h.match(/chapters\.html[^#"]*#([A-Za-z0-9_\-]+)$/); return m?`<a class="rule-link" data-id="${m[1]}" href="${h}">${t}</a>`:`<a class="ext-link" href="${h}">${t}</a>`};
 // 본문 기호: [sym:tfa] 확장 기호(허브 icons.css의 symbol-*/sym2-* 이름, ArkhamDB 팩 코드도 받음), [card:60567] 또는 [card:60567|표시 이름] ‘이름(기호 번호)’ 카드 링크
 const SYMALIAS={dwl:'tdl',ptc:'tpc',eoe:'eoep',tsk:'tskp',fhv:'fhvp',tdc:'tdcp',core_2026:'core26',core2026:'core26',rtnotz:'rcore',mig:'miguel',tom:'tommy',car:'carolyn',and:'andre',mar:'marie',nat:'nc',har:'hw',win:'wh',jac:'jf',ste:'sc'};
 const SYMNAME=Object.fromEntries([...Object.values(SYM),...Object.values(PACKSYM),...Object.values(CAMPX)].map(x=>[x[0],x[1]]));
@@ -206,8 +207,8 @@ const unesc=t=>String(t||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replac
 const HUBSUB=[[/^rules-/,'chapter_1','rules'],[/^notes-/,'chapter_1','notes'],[/^faq-/,'chapter_1','faq'],[/^taboo-/,'chapter_1','taboo'],[/^ultimatums-/,'chapter_1','ultimatums'],[/^starter-/,'chapter_1','starter'],[/^errata-/,'chapter_1','errata'],[/^c2starter-/,'chapter_2','starter'],[/^chg-|^c2sec-changes/,'chapter_2','changes'],[/^c2-faq|^c2sec-frequently/,'chapter_2','faq'],[/^c2-erra|^c2sec-notes/,'chapter_2','errata'],[/^c2sec-modified/,'chapter_2','modreprints'],[/^c2-opti|^c2-encv|^c2-ulti|^c2-boon|^c2-refr|^c2sec-(optional|ultimatums|boons|refractions|encounter)/,'chapter_2','ultimatums'],[/^c2/,'chapter_2','rules']];
 const hubHref=(id,base)=>{const m=HUBSUB.find(r=>r[0].test(id)); return m?`${base}?tab=${m[1]}&sub=${m[2]}#${id}`:`${base}#${id}`};
 function fmt(t,cls){
-  const h=esc(t).replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>`<a href="${LEGACY(u,SITE)}">${t}</a>`)
-    .replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a href="${hubHref(id,SITE)}">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,(m,n,c)=>`<a class="card-link" data-code="${c}" href="https://ko.arkhamdb.com/card/${c}" target="_blank" rel="noopener">${n}</a>`)
+  const h=esc(t).replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,SITE),t))
+    .replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,SITE)}">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,(m,n,c)=>`<a class="card-link" data-code="${c}" href="https://ko.arkhamdb.com/card/${c}" target="_blank" rel="noopener">${n}</a>`)
     .replace(/\[card:([0-9a-z]+)(?:\|([^\]]+))?\]/g,(m,c,l)=>cardRef(c,l?unesc(l):undefined))
     .replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m)
     .replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>')
@@ -446,12 +447,35 @@ function popHtml(code){const d=D.cards[code]; if(!d) return '';
   return h+`<div class="cp-foot">${d.e?'조우 카드는 이름과 특성만 표시합니다. ':''}ArkhamDB</div>`}
 function place(e){let x=e.clientX+16,y=e.clientY+18,w=pop.offsetWidth,hh=pop.offsetHeight;
   if(x+w>innerWidth-8)x=Math.max(8,e.clientX-w-16); if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8); pop.style.left=x+'px';pop.style.top=y+'px'}
+/* 규칙 링크 팝업: 허브 chapters.html을 처음 쓸 때 한 번 읽어 항목 제목과 앞부분을 보여 줌(길면 줄이고 링크를 눌러 전체 보기) */
+let HUBDOC=null,hubP=null;
+function hubDoc(){if(!hubP) hubP=fetch(SITE).then(r=>r.ok?r.text():Promise.reject()).then(t=>HUBDOC=new DOMParser().parseFromString(t,'text/html')).catch(()=>{HUBDOC=false}); return hubP}
+function rulePopHtml(id){
+  if(HUBDOC===null) return '<div class="cp-msg">허브 항목을 불러오는 중…</div>';
+  if(!HUBDOC) return ''; const el=HUBDOC.getElementById(id); if(!el) return '';
+  const ch=el.closest('[data-ch]')?.dataset.ch, chl=ch==='c1'?'챕터 1':ch==='c2'?'챕터 2':'';
+  const sec=el.closest('.content-panel'), tab=sec&&HUBDOC.querySelector(`button[data-subtab="${sec.dataset.sub}"]`)?.textContent.trim();
+  const sub=[chl,tab].filter(Boolean).join(' ');
+  const prevSec=()=>{let n=el.previousElementSibling; while(n&&!n.matches('section'))n=n.previousElementSibling; return n?.querySelector('h2')?.textContent.trim()};
+  const tn=el.querySelector('.block-title,h2'), t=tn?tn.innerHTML.replace(/\sid="[^"]*"/g,''):esc(prevSec()||id), body=el.querySelector('.block-body');
+  if(!body&&el.matches('section')){
+    const list=[]; let n=el.nextElementSibling; while(n&&!n.matches('section')&&list.length<8){const bt=n.querySelector?.('.block-title'); if(bt) list.push(bt.textContent.trim()); n=n.nextElementSibling}
+    return `<div class="cp-name">${t}</div>${sub?`<div class="cp-sub">${esc(sub)}</div>`:''}${list.length?`<div class="cp-rule"><ul>${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="cp-more">… 링크를 누르면 단원 전체를 봅니다</div>`:''}`}
+  let h='',len=0,cut=false; const LIM=320;
+  if(body){const c=body.cloneNode(true); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); c.querySelectorAll('img,script,button,table').forEach(x=>x.replaceWith(x.tagName==='TABLE'?document.createTextNode('[표]'):''));
+    for(const n of [...c.childNodes]){const tl=(n.textContent||'').trim().length; if(!tl&&n.nodeType!==1) continue;
+      if(len+tl>LIM){ if(len<LIM*.5){const rest=(n.textContent||'').trim().slice(0,LIM-len); h+=`<p>${esc(rest)}…</p>`} cut=true; break }
+      h+=n.nodeType===1?n.outerHTML:`<p>${esc(n.textContent)}</p>`; len+=tl}}
+  return `<div class="cp-name">${t}</div>${sub?`<div class="cp-sub">${esc(sub)}</div>`:''}${h?`<div class="cp-rule">${h}</div>`:''}${cut?'<div class="cp-more">… 이어지는 내용은 링크를 눌러 허브에서 보세요</div>':''}`}
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-  document.addEventListener('mouseover',e=>{const a=e.target.closest?.('a.card-link'); if(!a) return; const h=popHtml(a.dataset.code); if(!h) return;
-    clearTimeout(pt); pt=setTimeout(()=>{pop.innerHTML=h;pop.classList.add('show');place(e)},180)});
+  let cur=null;
+  const show=(a,e)=>{const h=a.classList.contains('rule-link')?rulePopHtml(a.dataset.id):popHtml(a.dataset.code); if(!h){pop.classList.remove('show');return} pop.innerHTML=h; pop.classList.add('show'); if(e) place(e)};
+  document.addEventListener('mouseover',e=>{const a=e.target.closest?.('a.card-link,a.rule-link'); if(!a||a===cur) return; cur=a;
+    if(a.classList.contains('rule-link')&&HUBDOC===null) hubDoc().then(()=>{if(cur===a&&pop.classList.contains('show')) show(a)});
+    clearTimeout(pt); pt=setTimeout(()=>show(a,e),180)});
   document.addEventListener('mousemove',e=>{if(pop.classList.contains('show'))place(e)},{passive:true});
-  document.addEventListener('mouseout',e=>{const a=e.target.closest?.('a.card-link'); if(a&&!a.contains(e.relatedTarget)){clearTimeout(pt);pop.classList.remove('show')}});
-  addEventListener('scroll',()=>pop.classList.remove('show'),{passive:true});
+  document.addEventListener('mouseout',e=>{const a=e.target.closest?.('a.card-link,a.rule-link'); if(a&&!a.contains(e.relatedTarget)){cur=null;clearTimeout(pt);pop.classList.remove('show')}});
+  addEventListener('scroll',()=>{cur=null;pop.classList.remove('show')},{passive:true});
 }
 
 /* 모바일 목차 서랍(허브와 같은 방식) */
