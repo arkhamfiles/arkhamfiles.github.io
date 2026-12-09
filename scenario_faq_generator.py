@@ -296,6 +296,10 @@ items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
 
 # 쓰인 카드만 추려 내보냄. 조우 카드는 이름·특성·유형·세트만(저작권: 시나리오 참조 카드 예외는 본문 미사용)
 used = {c for i in items for c in i['cards'] + i.get('rel', [])}
+# 한국어 본문에 [card:번호]나 [이름](/card/번호)로 적은 카드도 이름, 기호를 보이게 함께 내보냄
+for i in items:
+    _t = json.dumps([i.get('ko') or {}, i.get('q_ko', ''), i.get('a_ko', '')], ensure_ascii=False)
+    used |= set(re.findall(r'\[card:([0-9a-z]+)', _t)) | set(re.findall(r'\]\(/card/([0-9a-z]+)\)', _t))
 out_cards = {}
 for code in used:
     c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
