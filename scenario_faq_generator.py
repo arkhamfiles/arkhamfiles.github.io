@@ -195,18 +195,19 @@ if os.path.exists(_mail):
         if r['id'] in ko_tr: it['ko'] = ko_tr[r['id']]
         add(it)
 
-# 직접 추가한 항목(룰링 편집기가 json/korean_rulings.json에 저장): 한국어판 정오, 룰링, 공식 FAQ, 규칙 보충 해설, 이메일 답변
+# 직접 추가한 항목(룰링 편집기가 json/korean_rulings.json에 저장): 한국어판 정오, 룰링, 공식 FAQ, 규칙 보충 해설, 커뮤니티 룰링(이메일, 디스코드)
 _kor = f'{SITE}/json/korean_rulings.json'
 if os.path.exists(_kor):
     for c in J(_kor):
         if not (c.get('a') or '').strip(): continue
         # camp: 캠페인 코드(그 캠페인 공통) 또는 general_all/general_c1/general_c2(목차 맨 위 ‘범용 규칙’)
         _camps = [c['camp']] if c.get('camp') in {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'} else []
-        if c.get('sub') == '이메일':
-            # 편집기에서 직접 추가한 FFG 이메일 답변: 수집본 이메일 답변(kind 'mail')과 똑같이 보임
+        if c.get('sub') in ('이메일', '디스코드'):
+            # 편집기에서 직접 추가한 커뮤니티 룰링(FFG 이메일 답변, 디스코드 답변): 수집본 이메일 답변(kind 'mail')과 똑같이 보임. ch='discord'면 출처 줄이 ‘디스코드 답변’
             it = {'id': c['id'], 'kind': 'mail', 'q_en': '', 'a_en': '', 'cite': c.get('date', ''), 'cards': c.get('cards', []),
                   'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': [],
                   'ko': {'q': c.get('q', ''), 'a': c.get('a', ''), 'tr': 'reviewed', 'at': c.get('at', '')}}
+            if c.get('sub') == '디스코드': it['ch'] = 'discord'
         else:
             # sub: 정오, 룰링(한국어판 전용), 공식FAQ(공식 FAQ로 보임), 보충해설(규칙 보충 해설로 보임)
             _k = {'공식FAQ': 'cafe', '보충해설': 'notes'}.get(c.get('sub'), 'kor')

@@ -211,7 +211,7 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 {
 const REPO='arkhamfiles/arkhamfiles.github.io', META_RAW='https://raw.githubusercontent.com/arkham-build/arkhamlcg-metadata/main/';
 const ADB_API=c=>`https://arkhamdb.com/api/public/faq/${c}.json`;
-const KIND={hubfaq:'허브 FAQ 탭',hubnotes:'허브 규칙 보충 해설 탭',kor:'직접 추가한 항목',cafe:'공식 FAQ(허브 한국어)',faq:'FFG 공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',mail:'이메일 답변',adb:'ArkhamDB 룰링'};
+const KIND={hubfaq:'허브 FAQ 탭',hubnotes:'허브 규칙 보충 해설 탭',kor:'직접 추가한 항목',cafe:'공식 FAQ(허브 한국어)',faq:'FFG 공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',mail:'커뮤니티 룰링',adb:'ArkhamDB 룰링'};
 const VER={none:['미판정','st-none'],adopt:['채택','st-adopt'],caution:['주의','st-caution'],reject:['기각','st-reject'],na:['한국어판 해당 없음','st-na']};
 const TR={none:'번역 없음',draft:'번역 초안',reviewed:'검토 완료'};
 const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -331,7 +331,7 @@ function list(){
 }
 document.addEventListener('click',e=>{if(e.target.id==='more'){LIM+=300; list()}});
 // 직접 추가한 항목의 종류(sub): 허브 룰링 모음에서 보이는 출처
-const CSUB=[['공식FAQ','공식 FAQ'],['보충해설','규칙 보충 해설'],['정오','한국어판 정오(인쇄 오류 바로잡기)'],['룰링','한국어판 룰링(번역 표현 해설 등)'],['이메일','FFG 규칙팀 이메일 답변(직접 추가, 한 답변을 나눠 싣기 등)']];
+const CSUB=[['공식FAQ','공식 FAQ'],['보충해설','규칙 보충 해설'],['정오','한국어판 정오(인쇄 오류 바로잡기)'],['룰링','한국어판 룰링(번역 표현 해설 등)'],['이메일','커뮤니티 룰링: FFG 규칙팀 이메일 답변(직접 추가, 한 답변을 나눠 싣기 등)'],['디스코드','커뮤니티 룰링: 디스코드 답변(FFG 관계자 등)']];
 const csubName=x=>(CSUB.find(y=>y[0]===x)||[,x||'한국어판 정오'])[1].replace(/\(.*$/,'');
 const LKBOX=`<div class="lk"><span class="lbl">링크 넣기(커서 자리에 들어감, 글자를 골라 두면 그 글자에 링크를 겁니다)</span><div class="srch"><input id="lkIn" placeholder="마도서, 참조 안내서, FAQ 항목 제목이나 카드 이름" autocomplete="off"><div class="dd" id="lkDd" hidden></div></div></div>`;
 function pane(){
@@ -352,7 +352,7 @@ function pane(){
       (c||cafe?(cafe&&has(k,'a')&&k.a.trim()?`<p class="ed-meta" style="margin:.4rem 0 0">허브 수록 문구를 고친 상태입니다. <button type="button" id="koReset">원래 문구로 되돌리기</button></p>`:''):`<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${(k.tr||'none')===x?' checked':''}> ${TR[x]}</label>`).join('')}</div>`)+
       `<p class="ed-meta" style="margin:.4rem 0 0">서식: &lt;b&gt;굵게&lt;/b&gt;, &lt;i&gt;기울임&lt;/i&gt;, [[특성]], [action] 같은 기호. 자세한 것은 룰링 관리 바로가기의 서식 안내.</p>${LKBOX}</div>`;
   const srcBox=c?`<div class="ed-box" style="margin-top:.8rem"><h3>종류와 출처</h3><select id="cSub" style="font:inherit;padding:.3rem;max-width:100%">${CSUB.map(([x,l])=>`<option value="${x}"${(c.sub||'정오')===x?' selected':''}>${l}</option>`).join('')}</select>`+
-      (c.sub==='이메일'?`<span class="lbl">답변 날짜(허브 출처 줄에 ‘✉ FFG 규칙팀 이메일 답변(날짜)’로 보임, 예: 2026/12/08)</span><input class="ed-why" id="cDate" value="${esc(c.date||'')}">`
+      (c.sub==='이메일'||c.sub==='디스코드'?`<span class="lbl">답변 날짜(룰링 모음 출처 줄에 ‘${c.sub==='디스코드'?'💬 커뮤니티 룰링(디스코드 답변, 날짜)':'✉ 커뮤니티 룰링(FFG 규칙팀 이메일 답변, 날짜)'}’로 보임, 예: 2026/12/08)</span><input class="ed-why" id="cDate" value="${esc(c.date||'')}">`
        :`<span class="lbl">${c.sub==='공식FAQ'?'출처 덧붙임(허브에 ‘공식 FAQ(덧붙임)’으로 보임, 비워 두어도 됨)':c.sub==='보충해설'?'출처 표기(비워 두면 ‘규칙 보충 해설’)':'출처 표기(허브에 그대로 보임, 예: 코리아보드게임즈 정오표 2026/12)'}</span><input class="ed-why" id="cSrc" value="${esc(c.src||'')}">`)+
       `<p style="margin:.6rem 0 0"><button type="button" id="cDel">이 항목 지우기</button></p></div>`:'';
   $('#pane').innerHTML=`<h2>${esc(i.cards.slice(0,3).map(cname).join(', ')||(c?'새 항목':'시나리오 전반'))}</h2>`+
@@ -463,7 +463,7 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.clo
 document.addEventListener('focusout',e=>{if(e.target.id==='lkIn') setTimeout(()=>{const d=$('#lkDd'); if(d) d.hidden=true},150)});
 // FFG 규칙팀 이메일 답변: 수집 요약(참고), 디스코드 원문 링크, ArkhamDB 중복, 정정 표시(KO[id].fix → 허브 출처 줄에 회색 글자)
 function mailBox(i,k){ if(i.kind!=='mail') return '';
-  return `<div class="ed-box" style="margin-top:.8rem"><h3>이메일 답변</h3>`+
+  return `<div class="ed-box" style="margin-top:.8rem"><h3>커뮤니티 룰링(FFG 규칙팀 이메일 답변)</h3>`+
    (i.sum?`<p class="ed-meta" style="margin:0 0 .4rem">수집 요약(참고용, 카드 이름은 인쇄본과 다를 수 있음): ${esc(i.sum)}</p>`:'')+
    `<p class="ed-meta" style="margin:0 0 .4rem">${(i.links||[]).map((u,n)=>`<a href="${esc(u)}" target="_blank" rel="noopener">디스코드 원문${i.links.length>1?' '+(n+1):''}</a>`).join(', ')}${i.adbdup?' · ArkhamDB 룰링에도 실린 내용입니다(중복이면 한쪽을 기각).':''}</p>`+
    `<span class="lbl">정정 표시(나중 답변으로 바뀐 경우만, 예: 2023/11/12 답변으로 정정됨)</span><input class="ed-why" id="fix" value="${esc(k.fix||'')}">`+
@@ -497,12 +497,12 @@ function prev0(){const i=items.find(x=>x.id===cur); if(!i) return; const k=KO[i.
   if(v==='reject'||v==='na'){$('#prev').innerHTML=`<p class="ed-meta">${v==='na'?'한국어판 해당 없음(한국어판에 이미 반영되었거나 영문판에만 있는 내용)':'기각'}: 허브에 올리지 않습니다.</p>`;return}
   const c=i.custom?(CUST.find(x=>x.id===i.id)||{}):null, ed=i.kind==='cafe'&&typeof k.a==='string'&&k.a.trim();
   const q=c?(c.q||''):ed?(k.q||''):i.hubko?i.q:(k.q||''), a=c?(c.a||''):ed?k.a:i.hubko?i.a:(k.a||'');
-  const head=c?(c.sub==='이메일'?'<span style="font-weight:400;margin-right:.3em">✉</span>FFG 규칙팀 이메일 답변'+(c.date?'('+esc(c.date)+')':''):c.sub==='공식FAQ'?'공식 FAQ'+(c.src?'('+esc(c.src)+')':''):esc(c.src||(c.sub==='보충해설'?'규칙 보충 해설':'한국어판 '+(c.sub||'정오')))):null;
+  const head=c?(c.sub==='이메일'||c.sub==='디스코드'?`<span style="font-weight:400;margin-right:.3em">${c.sub==='디스코드'?'💬':'✉'}</span>커뮤니티 룰링(${c.sub==='디스코드'?'디스코드 답변':'FFG 규칙팀 이메일 답변'}${c.date?', '+esc(c.date):''})`:c.sub==='공식FAQ'?'공식 FAQ'+(c.src?'('+esc(c.src)+')':''):esc(c.src||(c.sub==='보충해설'?'규칙 보충 해설':'한국어판 '+(c.sub||'정오')))):null;
   const DA=i.kind==='adb'?D.items.find(x=>x.id===i.id):null;
   if(i.kind==='adb'&&!DA&&!a){$('#prev').innerHTML='<p class="ed-meta">이 ArkhamDB 룰링은 문단이 모두 다른 판정과 겹쳐 빠지므로 허브에 실리지 않습니다.</p>';return}
   const en=DA?{q:'',a:String(DA.a_en||'').split('\n').filter(p=>{const h=hkey(p); return !(k.hide||[]).includes(h)&&!(k.hubp&&k.hubp[h])}).join('\n')}:{q:i.q,a:i.a};
   const body=i.kohtml?i.kohtml.body+`<p class="sf-cards" style="font-size:.8rem"><a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">허브 챕터 2 FAQ에서 보기</a></p>`:(a?((q?fmt(q,'question'):'')+fmt(a,'answer')):`<div lang="en">${en.q?fmt(en.q,'question'):''}${fmt(en.a||'','answer')}</div>`);
-  $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${head?head:i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>FFG 규칙팀 이메일 답변(${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:srcL(i)}${!head&&!i.hubko?(!a?' <span style="font-weight:400">(번역 대기)</span>':(k.tr||'none')!=='reviewed'?' <span style="font-weight:400">(번역 초안)</span>':''):''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
+  $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${head?head:i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>커뮤니티 룰링(FFG 규칙팀 이메일 답변, ${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:srcL(i)}${!head&&!i.hubko?(!a?' <span style="font-weight:400">(번역 대기)</span>':(k.tr||'none')!=='reviewed'?' <span style="font-weight:400">(번역 초안)</span>':''):''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
 // 입력칸 높이를 글 길이에 맞춤(칸 안 스크롤 없이)
 function grow(el){el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'}
 function growAll(){document.querySelectorAll('#pane textarea').forEach(grow)}
@@ -605,7 +605,7 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
 function hubLinks(i){const r=HUBREF[i.id]; if(!r) return '';
   const en=(r.en||[]).filter(x=>!x.ko), ko=(r.en||[]).filter(x=>x.ko);
   return `<div class="ed-box" style="margin-top:1rem"><h3>룰링 모음에 실리는 곳</h3><p class="ed-meta" style="margin:0">카드: ${r.cards.length?r.cards.map(c=>esc(cname(c))+' '+c).join(', '):'없음'}${r.camps.length?', 캠페인: '+r.camps.map(c=>esc(plName(c))).join(', '):''}${r.scenarios.length?', 시나리오: '+r.scenarios.map(x=>esc(D.scen[x]?.ko||x)).join(', '):''}</p>${r.parts.some(x=>/#/.test(x.id))?`<p class="ed-meta" style="margin:.3rem 0 0">문답이 여럿인 항목이라, 합친 문답마다 그 문답만 따로 실립니다(${r.parts.map(x=>x.id.split('#')[1]?x.id.split('#')[1]+'번째':'전체').join(', ')}).</p>`:''}${r.parts.some(x=>x.ko&&x.ko.v==='caution')?'<p class="ed-meta" style="margin:.3rem 0 0;color:#a46500">⚠ 합친 항목의 ‘주의’ 판정을 이어받아 주의 표시와 함께 실립니다.</p>':''}`+
-   (en.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 영문 원문(FFG FAQ, 이메일 답변 등. 이 항목으로 합쳐 따로 싣지 않음)</p>${en.map(x=>`<div lang="en" style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.cite||'')} ${esc(x.id)}</p></div>`).join('')}`:'')+
+   (en.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 영문 원문(FFG FAQ, 커뮤니티 룰링 등. 이 항목으로 합쳐 따로 싣지 않음)</p>${en.map(x=>`<div lang="en" style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.cite||'')} ${esc(x.id)}</p></div>`).join('')}`:'')+
    (ko.length?`<p class="ed-meta" style="margin:.6rem 0 .2rem">합친 공식 FAQ 한국어판 항목(같은 판정이라 따로 싣지 않음)</p>${ko.map(x=>`<div style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.id)}</p></div>`).join('')}`:'')+
    `<p class="ed-meta" style="margin:.4rem 0 0">한국어는 이 항목 하나에서만 고칩니다.</p></div>`}
 document.addEventListener('click',e=>{const hx=e.target.closest('[data-hubx]'); if(hx){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+hx.dataset.hubx]); edit(k=>{ if(k.hubp){delete k.hubp[h]; if(!Object.keys(k.hubp).length) delete k.hubp}}); side(); list(); pane(); return}
