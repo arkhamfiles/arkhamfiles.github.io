@@ -281,6 +281,7 @@ function title(it,s){
 const hubSrc=it=>`${it.tab==='notes'?'규칙 보충 해설':'공식 FAQ'}: <a class="rule-link" data-id="${esc(it.anchor)}" href="${hubHref(it.anchor,SITE)}">${it.title||esc(it.anchor)}</a>`;
 function cite(it){
   if(it.kind==='hub') return '출처 - '+hubSrc(it);
+  if(it.kind==='cafe'&&it.ocls==='unk') return '출처 - 구 허브 FAQ(출처 확인 중)';  // 구 허브 FAQ 중 실제 출처를 아직 못 정한 항목(json/cafe_origin.json)
   if(it.kind==='cafe') return '출처 - 공식 FAQ'+(it.src?' ('+esc(it.src)+')':'');
   if(it.kind==='kor'||it.kind==='notes') return '출처 - '+esc(it.cite);
   if(it.kind==='rules') return `출처 - FFG 규칙 문의 답변 (${esc(it.cite)})`;
@@ -387,6 +388,7 @@ function renderPlayer(camp){
 }
 function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출처
   if(it.kind==='hub') return hubSrc(it);
+  if(it.kind==='cafe'&&it.ocls==='unk') return '구 허브 FAQ(출처 확인 중)';
   if(it.kind==='cafe') return '공식 FAQ'+(it.src?'('+esc(it.src)+')':'');
   if(it.kind==='kor'||it.kind==='notes') return esc(it.cite||'한국어판 정오');
   if(it.kind==='mail') return `${it.ch==='discord'?'<span class="sf-mail" aria-hidden="true">💬</span>':'<span class="sf-mail" aria-hidden="true">✉</span>'}커뮤니티 룰링(${it.ch==='discord'?'디스코드 답변':'FFG 규칙팀 이메일 답변'}${it.cite?', '+esc(String(it.cite).replace(/-/g,'/')):''})${it.ko&&it.ko.fix?`<span class="sf-kind sf-wait">${esc(it.ko.fix)}</span>`:''}`;
