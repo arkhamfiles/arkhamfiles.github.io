@@ -171,6 +171,7 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .uf-body>.ed-box+.ed-box,.uf-body>.ed-box+.ed-dup{margin-top:.6rem}
 .uf-body .ed-verdict{margin:0 0 .5rem}.uf-body .ed-prev{margin-top:0}
 .uf-sum{display:none}
+.cls-row{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}.cls-s{flex:0 1 auto;min-width:12rem}.cls-s select{width:100%}.cls-f{flex:1 1 14rem;min-width:0}.cls-row .lbl{margin-top:0}
 .ed-ufv{display:inline-flex;gap:0;align-items:center;font-size:.78rem;color:#f3e9da;margin-right:.4rem}
 .ed-ufv button{border-radius:0!important;padding:.25rem .55rem!important}.ed-ufv button:first-of-type{border-radius:var(--rounded) 0 0 var(--rounded)!important}.ed-ufv button:last-of-type{border-radius:0 var(--rounded) var(--rounded) 0!important}
 .ed-ufv button[aria-pressed=true]{background:var(--hl)!important;color:#2f2a24!important;font-weight:700}
@@ -187,19 +188,6 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 html[data-uf=D] .uf{grid-template-areas:"ver cls" "cm cm" "cols cols" "prev prev" "ref ref"}
 html[data-uf=D] .uf-sec[data-s=ver] .ed-box,html[data-uf=D] .uf-sec[data-s=cls] .ed-box{height:100%;box-sizing:border-box}
 html[data-uf=D] .uf-h{font-size:.8rem;color:var(--muted)}
-/* E 번역 우선형: 영문|한국어를 맨 위, 바로 아래 미리보기, 판정과 분류는 그 뒤 */
-html[data-uf=E] .uf{grid-template-areas:"cols cols" "prev prev" "ver cls" "cm cm" "ref ref"}
-html[data-uf=E] .uf-sec[data-s=cols] .ed-pair{border-width:2px;border-color:#cdbfa8}
-html[data-uf=E] .uf-sec[data-s=ver] .ed-box,html[data-uf=E] .uf-sec[data-s=cls] .ed-box{height:100%;box-sizing:border-box}
-html[data-uf=E] .uf-h{font-size:.8rem;color:var(--muted)}
-/* F 문서형: 상자 테두리 없이 왼쪽에 칸 이름, 오른쪽에 내용(가는 선으로 구분) */
-html[data-uf=F] .uf{grid-template-areas:"ver ver" "cls cls" "cm cm" "cols cols" "prev prev" "ref ref"}
-html[data-uf=F] .uf-sec,html[data-uf=F] #pane>.uf-sec{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.8rem;border-top:1px solid var(--line);padding-top:.8rem;margin-top:.8rem}
-html[data-uf=F] .uf-h{font-size:.8rem;color:var(--crim);display:block;margin:0}
-html[data-uf=F] .uf-h small{display:block;margin:.2rem 0 0}
-html[data-uf=F] .uf-body>.ed-box{border:none;background:none;padding:0}
-html[data-uf=F] .uf-sec[data-s=cols]{grid-template-columns:1fr}html[data-uf=F] .uf-sec[data-s=cols] .uf-h{display:none}
-html[data-uf=F] .ed-pair{border:none;border-radius:0}html[data-uf=F] .ed-pair .pc.en{background:#f7f3ec}
 @media (max-width:70rem){.ed-wrap{grid-template-columns:13rem 20rem 1fr}.ed-prevgrid{grid-template-columns:1fr}.ed-places{margin-top:0}}
 </style>
 </head>
@@ -210,7 +198,6 @@ html[data-uf=F] .ed-pair{border:none;border-radius:0}html[data-uf=F] .ed-pair .p
   <span id="srcInfo" style="color:#e8cfcf;font-size:.78rem;margin-left:.6rem"></span>
   <span class="spacer"></span>
   <span class="dirty" id="dirty"></span>
-  <span class="ed-ufv" role="group" aria-label="양식 시안">양식 시안&nbsp;<button type="button" data-uf="D" title="대조표형">D</button><button type="button" data-uf="E" title="번역 우선형">E</button><button type="button" data-uf="F" title="문서형">F</button></span>
   <button type="button" id="bNew">항목 추가</button>
   <button type="button" id="bLoad">자료 폴더 바꾸기</button>
   <button type="button" id="bFetch">출처에서 새 룰링 받기</button>
@@ -378,9 +365,11 @@ const SUB2C={'이메일':'email','디스코드':'discord','ArkhamDB':'adb','공�
 const KIND0L={rules:'FFG 규칙 문의 답변',general:'일반 FAQ',errata:'캠페인 정오',cafe:'공식 FAQ(허브 한국어)'};
 function clsBox(i,k,c,hubn){
   let sel, field;
+  let hubx='';
   if(hubn){const qa=hubn.parts?null:qaSplit(hubVal(hubn,'body')||''), vcls=(hubVal(hubn,'cls')||'').split(' ').filter(x=>x&&x!=='subcard').join(' ');
-    sel=`<select id="okind" disabled style="font:inherit;padding:.3rem;max-width:100%"><option>${HUBTAB[i.tab][1]}</option></select><p class="ed-meta" style="margin:.3rem 0 0">허브 탭(chapters.html)에 실린 항목이라 분류는 그 탭을 따릅니다.</p>`;
-    field=`<span class="lbl">출처 표기(본문 아래 출처 줄, 예: 출처 - 공식 FAQ)</span><input class="ed-why" id="hS" value="${esc(qa?qa.c:'')}"${qa?'':' disabled title="본문을 HTML로 고치는 항목이라 출처 줄도 본문 안에 있습니다"'}>`+
+    sel=`<select id="okind" disabled style="font:inherit;padding:.3rem;max-width:100%"><option>${HUBTAB[i.tab][1]}</option></select>`;
+    field=`<div class="cls-f"><span class="lbl">출처 표기(본문 아래 출처 줄, 예: 출처 - 공식 FAQ)</span><input class="ed-why" id="hS" value="${esc(qa?qa.c:'')}"${qa?'':' disabled title="본문을 HTML로 고치는 항목이라 출처 줄도 본문 안에 있습니다"'}></div>`;
+    hubx=`<p class="ed-meta" style="margin:.3rem 0 0">허브 탭(chapters.html)에 실린 항목이라 분류는 그 탭을 따릅니다.</p>`+
       `<span class="lbl">허브 제목</span><input class="ed-why" id="hT" value="${esc(toEd(hubVal(hubn,'title')||''))}">`+
       `<div class="ed-cols" style="margin-top:.2rem"><div><span class="lbl">판, 확장 표시(처음 실린 판, 예: V1_1 tdl)</span><input class="ed-why" id="hC" value="${esc(vcls)}"></div><div><span class="lbl">목차의 판 표시(마지막으로 고친 판, 같으면 비움)</span><input class="ed-why" id="hTC" value="${esc(hubVal(hubn,'tcls')||'')}"></div></div>`}
   else{const curC=c?(SUB2C[c.sub||'정오']||'kor'):(k.okind||''), s0=c?null:(i.kind==='cafe'?'faq':stg0(i)), inC=CLS.some(x=>x[0]===s0);
@@ -388,8 +377,8 @@ function clsBox(i,k,c,hubn){
     sel=`<select id="okind" style="font:inherit;padding:.3rem;max-width:100%">${opts.map(([x,l])=>`<option value="${x}"${(x===curC||(!c&&x===''&&!curC))?' selected':''}>${l}</option>`).join('')}</select>`;
     const eff=c?curC:(k.okind||s0), dated=['email','discord','adb'].includes(eff);
     const val=c?(dated?c.date:c.src)||'':(k.odate||''), ph=c?'':k.okind?(odate0(i,{okind:eff})||''):String(i.kind==='cafe'?i.date||'':i.cite||'').replace(/-/g,'/');
-    field=`<span class="lbl">${dated?'답변 날짜(예: 2024/06'+(ph?', 비워 두면 '+esc(ph):'')+')':'출처 표기(룰링 모음 출처 줄에 보임, 예: v2.4, 코리아보드게임즈 정오표 2026/12. 비워 두어도 됨)'}</span><input class="ed-why" id="odate" value="${esc(val)}" placeholder="${esc(ph)}">`}
-  return SEC('cls','분류와 출처',`<div class="ed-box"><p class="ed-meta" style="margin:0 0 .3rem">보통 흐름: 커뮤니티 룰링(이메일, 디스코드) → ArkhamDB 룰링 → 공식 FAQ, 규칙 명확화.</p>${sel}${field}</div>`)}
+    field=`<div class="cls-f"><span class="lbl">${dated?'답변 날짜(예: 2024/06'+(ph?', 비워 두면 '+esc(ph):'')+')':'출처 표기(룰링 모음 출처 줄에 보임, 예: v2.4, 코리아보드게임즈 정오표 2026/12. 비워 두어도 됨)'}</span><input class="ed-why" id="odate" value="${esc(val)}" placeholder="${esc(ph)}"></div>`}
+  return SEC('cls','분류와 출처',`<div class="ed-box"><div class="cls-row"><div class="cls-s"><span class="lbl">분류</span>${sel}</div>${field}</div>${hubn?hubx:''}</div>`)}
 const SEC=(s,t,h)=>`<section class="uf-sec" data-s="${s}"><h3 class="uf-h">${t}</h3><div class="uf-body">${h}</div></section>`;
 function verBox(i,k,note){const v=ver(i);
   return `<div class="uf"><div class="uf-main">`+SEC('ver','판정과 사유',`<div class="ed-box"><div class="ed-verdict" role="group" aria-label="판정">${['adopt','caution','reject','na'].map(x=>`<button type="button" class="v-${x}" data-v="${x}" aria-pressed="${v===x}">${VER[x][0]}</button>`).join('')}<button type="button" data-v="none" aria-pressed="${v==='none'}">판정 취소</button></div>`+
@@ -727,7 +716,7 @@ document.addEventListener('click',e=>{const id={mAdd:'hAdd',mDel:'hDel',mReset:'
   setDirty(true); stash(); buildItems(); refresh()});
 // 양식 시안(A 번호 흐름형, B 작업대형, C 접이식 요약형): 고르면 브라우저에 기억
 let UFOPEN=new Set(['ver','cols','prev','man']);
-function ufSet(v){document.documentElement.dataset.uf=v; document.querySelectorAll('[data-uf]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.uf===v)); try{localStorage.setItem('rulingEditor.uf',v)}catch(e){} ufDecor(); setTimeout(growAll,0)}
+function ufSet(v){document.documentElement.dataset.uf=v; document.querySelectorAll('[data-uf]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.uf===v)); ufDecor(); setTimeout(growAll,0)}
 function ufSum(){document.querySelectorAll('#pane .uf-sec').forEach(sec=>{const h=sec.querySelector('.uf-h'); let sp=h.querySelector('.uf-sum'); if(!sp){sp=document.createElement('span'); sp.className='uf-sum'; h.appendChild(sp)}
   const s=sec.dataset.s, b=sec.querySelector('.uf-body'); let t='';
   if(s==='ver'){const p=b.querySelector('[data-v][aria-pressed=true]'); t=(p?p.textContent:'미판정')+(b.querySelector('#why')?.value?': '+b.querySelector('#why').value:'')}
@@ -735,7 +724,7 @@ function ufSum(){document.querySelectorAll('#pane .uf-sec').forEach(sec=>{const 
   if(s==='cm') t=(b.querySelector('#cm')?.value||'').trim().slice(0,60)||'비어 있음';
   if(s==='ref'){const n=b.querySelectorAll(':scope>.ed-box h3, :scope>.ed-box.ed-dup h3').length; t=b.textContent.includes('따로 볼 자료가 없습니다')?'없음':(n?n+'가지':'있음')}
   sp.textContent=t})}
-function ufDecor(){if(false) document.querySelectorAll('#pane .uf-sec').forEach(sec=>sec.classList.toggle('closed',!UFOPEN.has(sec.dataset.s))); ufSum()}
+function ufDecor(){}
 document.addEventListener('click',e=>{const u=e.target.closest('button[data-uf]'); if(u){ufSet(u.dataset.uf); return}
   const h=e.target.closest('#pane .uf-h'); if(h&&document.documentElement.dataset.uf==='C'){const sec=h.parentNode; sec.classList.toggle('closed'); sec.classList.contains('closed')?UFOPEN.delete(sec.dataset.s):UFOPEN.add(sec.dataset.s); setTimeout(growAll,0)}});
 document.addEventListener('input',()=>{if(document.documentElement.dataset.uf==='C') ufSum()});
@@ -799,7 +788,7 @@ $('#fGo').onclick=async()=>{const log=t=>{$('#flog').textContent=t}; const have=
 // 크롬은 파일로 연 페이지가 옆 파일을 직접 읽지 못하게 막아서, 폴더 연결 권한(File System Access)을 씀
 const getLS=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 {const v0=(new URLSearchParams(location.search).get('uf')||'').toUpperCase(); if(!v0&&!'DEF'.includes(getLS('rulingEditor.uf','D'))) try{localStorage.removeItem('rulingEditor.uf')}catch(e){}}
-ufSet((new URLSearchParams(location.search).get('uf')||getLS('rulingEditor.uf','D')).toUpperCase());
+ufSet('D');
 const IDB={db:()=>new Promise((ok,no)=>{const r=indexedDB.open('rulingEditor',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),
   get:async k=>{const d=await IDB.db();return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})},
   set:async(k,v)=>{const d=await IDB.db();return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}};
