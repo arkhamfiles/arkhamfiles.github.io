@@ -159,9 +159,9 @@ details.sf-shared[open]>summary .block-title::after{content:" ▾"}
 {
 const SITE='chapters.html';
 const SUBS=[['rules','규칙'],['notes','규칙 보충 해설'],['faq','FAQ'],['sfaq','룰링 모음'],['taboo','금기 목록'],['modreprints','개정되어 재수록된 카드','c2'],['changes','챕터 1과 달라진 규칙','c2'],['ultimatums','최후통첩'],['starter','초심자용 덱'],['errata','정오표']];
-const KIND={mail:'이메일 답변',faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오',notes:'규칙 보충 해설',hub:'허브 규칙'};
+const KIND={mail:'커뮤니티 룰링',faq:'공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',cafe:'공식 FAQ',adb:'ArkhamDB 룰링',kor:'한국어판 정오',notes:'규칙 보충 해설',hub:'허브 규칙'};
 const ORDER=['kor','notes','hub','faq','errata','rules','general','mail','adb'];
-const byDate=(x,y)=>x.kind==='mail'&&y.kind==='mail'?String(y.cite).localeCompare(String(x.cite)):0;  // 이메일 답변은 최신순
+const byDate=(x,y)=>x.kind==='mail'&&y.kind==='mail'?String(y.cite).localeCompare(String(x.cite)):0;  // 커뮤니티 룰링은 최신순
 const grp=it=>it.kind==='cafe'?'faq':it.kind;  // 허브 수록 한국어 공식 FAQ는 공식 FAQ로 묶음
 const CHAP2=['core_ch2','cob','scenario_packs_ch2','investigator_decks_ch2'];
 const ICONS={action:'행동 격발',reaction:'반응 격발',free:'자유 격발',fast:'free',elder_sign:'',skull:'',cultist:'',tablet:'',elder_thing:'',auto_fail:'',
@@ -389,7 +389,7 @@ function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출�
   if(it.kind==='hub') return hubSrc(it);
   if(it.kind==='cafe') return '공식 FAQ'+(it.src?'('+esc(it.src)+')':'');
   if(it.kind==='kor'||it.kind==='notes') return esc(it.cite||'한국어판 정오');
-  if(it.kind==='mail') return `<span class="sf-mail" aria-hidden="true">✉</span>FFG 규칙팀 이메일 답변(${esc(String(it.cite).replace(/-/g,'/'))})${it.ko&&it.ko.fix?`<span class="sf-kind sf-wait">${esc(it.ko.fix)}</span>`:''}`;
+  if(it.kind==='mail') return `${it.ch==='discord'?'<span class="sf-mail" aria-hidden="true">💬</span>':'<span class="sf-mail" aria-hidden="true">✉</span>'}커뮤니티 룰링(${it.ch==='discord'?'디스코드 답변':'FFG 규칙팀 이메일 답변'}${it.cite?', '+esc(String(it.cite).replace(/-/g,'/')):''})${it.ko&&it.ko.fix?`<span class="sf-kind sf-wait">${esc(it.ko.fix)}</span>`:''}`;
   if(it.kind==='adb') return `ArkhamDB 룰링${it.cite?'('+esc(String(it.cite).replace(/-/g,'/'))+')':''}`;
   if(it.kind==='rules') return `FFG 규칙 문의 답변(${esc(String(it.cite).replace(/-/g,'/'))})`;
   const cv=String(it.cite); if(/^grimoire-/.test(cv)) return `『아컴 마도서』 ${esc(cv.slice(9))}판`;
