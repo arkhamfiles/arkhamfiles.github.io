@@ -210,9 +210,9 @@ if os.path.exists(_kor):
             if c.get('sub') == '디스코드': it['ch'] = 'discord'
             if c.get('sub') == 'ArkhamDB': it['_toadb'] = True  # ArkhamDB 룰링으로 보임(빈 영문 adb를 지우는 단계 뒤에 바꿈)
         else:
-            # sub: 정오, 룰링(한국어판 전용), 공식FAQ(공식 FAQ로 보임), 보충해설(규칙 보충 해설로 보임)
+            # sub: 정오, 룰링(한국어판 전용), 디자이너(번역 시 디자이너 질의응답), 공식FAQ(공식 FAQ로 보임), 보충해설(규칙 보충 해설로 보임)
             _k = {'공식FAQ': 'cafe', '보충해설': 'notes'}.get(c.get('sub'), 'kor')
-            _cite = c.get('src') or {'cafe': c['id'], 'notes': '규칙 보충 해설'}.get(_k) or ('한국어판 ' + c.get('sub', '정오'))
+            _cite = c.get('src') or {'cafe': c['id'], 'notes': '규칙 보충 해설'}.get(_k) or ('번역 시 디자이너 질의응답' if c.get('sub') == '디자이너' else '한국어판 ' + c.get('sub', '정오'))
             it = {'id': c['id'], 'kind': _k, 'cite': _cite,
                   'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
                   'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': []}
@@ -520,11 +520,19 @@ def _adate(t):
     for m in re.finditer(r'\(([^()]*?)\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\)', t or ''): pass
     return f"{m.group(3)}/{_MON[m.group(2).lower()]:02d}" if m else ''
 _STG0 = {'adb': 'adb', 'mail': 'email', 'faq': 'faq', 'cafe': 'faq'}
+# json/cafe_origin.json: {구 허브 FAQ(json/faq.json) 항목 id: [실제 출처 분류, 근거]} (2026/12/10 문맥 대조, 사용자: 구 허브 FAQ는
+# 공식 FAQ, 번역 때 디자이너 질의응답, ArkhamDB, 공식 규칙 명확화가 섞인 묶음이라 항목마다 실제 출처로 분류). 분류: adb, faq, notes, designer, ''(확인 전)
+# 편집기 분류(KO[id].okind)가 있으면 그것이 우선
+_corig = J(f'{SITE}/json/cafe_origin.json') if os.path.exists(f'{SITE}/json/cafe_origin.json') else {}
 for it in items:
     if it.pop('_toadb', None): it['kind'] = 'adb'; it.pop('ch', None); continue
     o = ko_tr.get(it['id']) or {}
     ok = o.get('okind')
-    if ok not in ('email', 'discord', 'adb', 'faq', 'notes', 'kor', 'korr') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general', 'cafe', 'errata'): continue
+    if it['kind'] == 'cafe':
+        _oc = (_corig.get(it['id']) or ['', ''])[0]
+        it['ocls'] = _oc or 'unk'
+        if not ok and _oc in ('adb', 'notes', 'designer'): ok = _oc
+    if ok not in ('email', 'discord', 'adb', 'faq', 'notes', 'kor', 'korr', 'designer') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general', 'cafe', 'errata'): continue
     if ok == _STG0.get(it['kind']) and not o.get('odate'): continue
     k0 = it['kind']; it['kind0'] = k0
     d = o.get('odate') or ''
@@ -532,12 +540,13 @@ for it in items:
         d = d or _adate(it.get('a_en')) or (str(it.get('cite') or '') if k0 in ('mail', 'rules', 'adb') else str(it.get('date') or '') if k0 == 'cafe' else '')
     if k0 == 'cafe':  # 허브 수록 한국어(json/faq.json, 구 허브 카드 FAQ): 한국어 문구를 다른 종류처럼 ko.q/a로 옮김
         it['ko'] = {**(it.get('ko') or {}), 'q': it.get('q_ko') or '', 'a': it.get('a_ko') or '', 'tr': 'reviewed'}
+        it['ko'].setdefault('v', 'adopt')  # 허브에 이미 실려 있던 한국어라 판정 없으면 채택(다른 종류로 바뀌어도 공개 화면에 남게)
         it.setdefault('q_en', ''); it.setdefault('a_en', '')
-    it['kind'] = 'mail' if ok in ('email', 'discord') else 'kor' if ok == 'korr' else ok
+    it['kind'] = 'mail' if ok in ('email', 'discord') else 'kor' if ok in ('korr', 'designer') else ok
     it.pop('ch', None)
     if ok == 'discord': it['ch'] = 'discord'
-    if ok in ('notes', 'kor', 'korr'):
-        it['cite'] = d or '한국어판 룰링' if ok == 'korr' else (d or '한국어판 정오') if ok == 'kor' else '규칙 보충 해설' + (f' ({d})' if d else '')
+    if ok in ('notes', 'kor', 'korr', 'designer'):
+        it['cite'] = ('번역 시 디자이너 질의응답' + (f' ({d})' if d else '')) if ok == 'designer' else d or '한국어판 룰링' if ok == 'korr' else (d or '한국어판 정오') if ok == 'kor' else '규칙 보충 해설' + (f' ({d})' if d else '')
         it['q_ko'] = o.get('q') or it.get('q_ko') or ''; it['a_ko'] = o.get('a') or it.get('a_ko') or ''
     else:
         it['cite'] = d
