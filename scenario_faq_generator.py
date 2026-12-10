@@ -491,6 +491,20 @@ if os.path.exists(_ch):
             _t = html.unescape(re.sub(r'<[^>]+>', '', _m.group(2))).strip()
             if _t: _anc[_m.group(1)] = [_t, _cur[0], _cur[1]]
 json.dump(_anc, open(os.path.join(os.path.dirname(OUT) or '.', 'hub_anchors.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# 분류 바꾸기(룰링 편집기, KO[id].okind): ArkhamDB 룰링이나 이메일 답변을 커뮤니티 룰링(이메일 답변/디스코드 답변)으로 보이게 함.
+# 날짜는 KO[id].odate, 없으면 영문 끝의 ‘(Rules Forum Answer, June 2024)’ 같은 표기에서 읽음. 원래 종류는 kind0(편집기용)
+_MON = {m: n for n, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], 1)}
+def _adate(t):
+    m = None
+    for m in re.finditer(r'\(([^()]*?)\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\)', t or ''): pass
+    return f"{m.group(3)}/{_MON[m.group(2).lower()]:02d}" if m else ''
+for it in items:
+    o = ko_tr.get(it['id']) or {}
+    if o.get('okind') not in ('email', 'discord') or it['kind'] not in ('adb', 'mail'): continue
+    it['kind0'] = it['kind']; it['kind'] = 'mail'
+    if o['okind'] == 'discord': it['ch'] = 'discord'
+    if it['kind0'] == 'adb': it['cite'] = o.get('odate') or _adate(it.get('a_en')) or ''
+    elif o.get('odate'): it['cite'] = o['odate']
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
            'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items,
            'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
