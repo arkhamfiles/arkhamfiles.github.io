@@ -1214,14 +1214,14 @@
        "id": "faq-FAQ95",
        "cls": "subcard V1_6",
        "title": "수지(<span title=\"(그거 빼고) 모든 것을 집어삼킨 멍울\" class=\"symbol-tbaee\"></span> 1): 영속 카드, 조사자 카드, 조사자 인물 카드는 집어 삼키지 못함",
-       "body": "  <p class=\"question\">‘실험체 5U-21()’(이하 수지)는 ‘영속’, 조사자 카드, 조사자 인물 카드, 약점을 집어삼킬 수 있나요?</p>\n  <p class=\"answer\">수지는 ‘영속’, 조사자 카드, 조사자 인물 카드를 집어삼킬 수 없습니다. 약점의 경우는 가능한 경우도 몇 가지 있습니다. ‘도벽’과 같이 약점 보유자의 조종 하에 플레이 상태이며, 플레이 영역에서 나가는 것에 대한 제한 조건이 없는 경우입니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>"
+       "body": "\n<p class=\"question\">‘실험체 5U-21(<span title=\"(그거 빼고) 모든 것을 집어삼킨 멍울\" class=\"symbol-tbaee\"></span> 1)’(이하 수지)는 ‘영속’, 조사자 카드, 조사자 인물 카드, 약점을 집어삼킬 수 있나요?</p>\n<p class=\"answer\">수지는 ‘영속’, 조사자 카드, 조사자 인물 카드를 집어삼킬 수 없습니다. 약점의 경우는 가능한 경우도 몇 가지 있습니다. ‘도벽’과 같이 약점 보유자의 조종 하에 플레이 상태이며, 플레이 영역에서 나가는 것에 대한 제한 조건이 없는 경우입니다.</p>\n<p class=\"cite\">출처 - 공식 FAQ</p>\n"
       },
       "\n",
       {
        "id": "faq-FAQ96",
        "cls": "subcard V1_6 tskp",
        "title": "수지(<span title=\"(그거 빼고) 모든 것을 집어삼킨 멍울\" class=\"symbol-tbaee\"></span> 1): 시나리오 도중 향상은 중립 카드만 가능",
-       "body": "\n<p class=\"question\">‘실험체 5U-21()’(이하 수지)는 시나리오 도중 ‘개량(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 121)’ 카드를 플레이하여 맞춤형 카드를 향상할 수 있나요?</p>\n<p class=\"answer\">일반적으로는 불가능합니다. 수지의 조사자 카드 뒷면의 기능을 통해서만 역할군 카드를 향상할 수 있기 때문입니다. 다시 말해, 수지는 대부분의 카드에 ‘개량(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 121)’을 사용할 수 없습니다. 다만, ‘초물질 투사기(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 119)’는 중립 역할군 카드이므로 ‘개량(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 121)’을 사용할 수 있습니다.</p>\n<p class=\"cite\">출처 - 공식 FAQ</p>\n",
+       "body": "\n<p class=\"question\">‘실험체 5U-21(<span title=\"(그거 빼고) 모든 것을 집어삼킨 멍울\" class=\"symbol-tbaee\"></span> 1)’(이하 수지)는 시나리오 도중 ‘개량(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 121)’ 카드를 플레이하여 맞춤형 카드를 향상할 수 있나요?</p>\n<p class=\"answer\">일반적으로는 불가능합니다. 수지의 조사자 카드 뒷면의 기능을 통해서만 역할군 카드를 향상할 수 있기 때문입니다. 다시 말해, 수지는 대부분의 카드에 ‘개량(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 121)’을 사용할 수 없습니다. 다만, ‘초물질 투사기(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 119)’는 중립 역할군 카드이므로 ‘개량(<span title=\"진홍색 열쇠\" class=\"symbol-tskp\"></span> 121)’을 사용할 수 있습니다.</p>\n<p class=\"cite\">출처 - 공식 FAQ</p>\n",
        "tcls": "tskp V1_6"
       },
       "\n",
