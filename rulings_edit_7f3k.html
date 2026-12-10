@@ -174,27 +174,33 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .ed-ufv{display:inline-flex;gap:0;align-items:center;font-size:.78rem;color:#f3e9da;margin-right:.4rem}
 .ed-ufv button{border-radius:0!important;padding:.25rem .55rem!important}.ed-ufv button:first-of-type{border-radius:var(--rounded) 0 0 var(--rounded)!important}.ed-ufv button:last-of-type{border-radius:0 var(--rounded) var(--rounded) 0!important}
 .ed-ufv button[aria-pressed=true]{background:var(--hl)!important;color:#2f2a24!important;font-weight:700}
-html[data-uf=A] #pane{counter-reset:s}
-html[data-uf=A] .uf-h::before{counter-increment:s;content:counter(s);display:inline-flex;align-items:center;justify-content:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--crim);color:#fff;font-size:.72rem;margin-right:.35rem;flex:none}
-html[data-uf=A] .uf-sec{border-left:2px solid var(--line);padding-left:1rem;margin-left:.65rem;padding-bottom:.2rem}
-html[data-uf=A] .uf-sec .uf-h{margin-left:-1.7rem}
-html[data-uf=A] .uf-sec[data-s=ver]{position:sticky;top:-1.1rem;z-index:5;background:var(--paper);padding-top:.5rem}
-html[data-uf=B] .uf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:1.3rem;align-items:start}
-html[data-uf=B] .uf-side{position:sticky;top:0;max-height:calc(100vh - 6rem);overflow:auto}
-html[data-uf=B] .uf-side .ed-prevgrid,html[data-uf=B] .uf-main .ed-cols{grid-template-columns:1fr}
-html[data-uf=B] .uf-h{font-size:.72rem;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:.25rem;margin-bottom:.5rem}
-html[data-uf=B] .ed-box{border-color:transparent;box-shadow:0 1px 3px rgba(60,40,20,.12)}
-html[data-uf=C] .uf-sec{border:1px solid var(--line);border-radius:var(--rounded);background:var(--surface);margin-top:.5rem}
-html[data-uf=C] .uf-h{padding:.55rem .8rem;margin:0;cursor:pointer;user-select:none}
-html[data-uf=C] .uf-h::after{content:'▾';color:var(--muted);margin-left:.4rem}
-html[data-uf=C] .uf-sec.closed .uf-h::after{content:'▸'}
-html[data-uf=C] .uf-body{padding:0 .8rem .8rem}
-html[data-uf=C] .uf-sec.closed .uf-body{display:none}
-html[data-uf=C] .uf-body>.ed-box{border:none;padding:0;background:none}
-html[data-uf=C] .uf-body>.ed-cols>.ed-box{background:var(--paper)}
-html[data-uf=C] .uf-sum{display:block;font-weight:400;color:var(--muted);font-size:.78rem;margin-left:auto;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-uf=C] .uf-side{margin-top:.5rem}
-@media (max-width:70rem){.ed-wrap{grid-template-columns:13rem 20rem 1fr}.ed-cols{grid-template-columns:1fr}.ed-prevgrid{grid-template-columns:1fr}.ed-places{margin-top:0}}
+.ed-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--rounded);overflow:hidden;background:var(--surface)}
+.ed-pair .pc{padding:.35rem .9rem;min-width:0}.ed-pair .pc.en{background:#f7f3ec;border-right:1px solid var(--line)}
+.ed-pair .pc.hd{font-size:.82rem;font-weight:700;color:var(--muted);padding-top:.7rem}.ed-pair .pc.ft{padding-bottom:.8rem}
+.ed-pair textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;line-height:1.55;border:1px solid var(--line);border-radius:var(--rounded);padding:.45rem .55rem;resize:vertical;background:#fff;overflow:hidden}
+.ed-pair textarea.q{min-height:4.5rem}.ed-pair textarea.a{min-height:9rem}.ed-pair textarea[readonly]{background:#fbf9f5;color:#4a4238}
+.ed-pair .lbl{font-size:.75rem;color:var(--muted);margin:.4rem 0 .2rem;display:block}
+.uf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1rem}.uf-main,.uf-side{display:contents}
+.uf-sec[data-s=ver]{grid-area:ver}.uf-sec[data-s=cls]{grid-area:cls}.uf-sec[data-s=cm]{grid-area:cm}.uf-sec[data-s=cols]{grid-area:cols}.uf-sec[data-s=ref]{grid-area:ref}.uf-sec[data-s=prev]{grid-area:prev}
+.uf{grid-template-areas:"ver ver" "cls cls" "cm cm" "cols cols" "ref ref" "prev prev"}
+/* D 대조표형: 판정과 분류를 한 줄에, 그 아래 코멘트, 영문|한국어 대조 */
+html[data-uf=D] .uf{grid-template-areas:"ver cls" "cm cm" "cols cols" "prev prev" "ref ref"}
+html[data-uf=D] .uf-sec[data-s=ver] .ed-box,html[data-uf=D] .uf-sec[data-s=cls] .ed-box{height:100%;box-sizing:border-box}
+html[data-uf=D] .uf-h{font-size:.8rem;color:var(--muted)}
+/* E 번역 우선형: 영문|한국어를 맨 위, 바로 아래 미리보기, 판정과 분류는 그 뒤 */
+html[data-uf=E] .uf{grid-template-areas:"cols cols" "prev prev" "ver cls" "cm cm" "ref ref"}
+html[data-uf=E] .uf-sec[data-s=cols] .ed-pair{border-width:2px;border-color:#cdbfa8}
+html[data-uf=E] .uf-sec[data-s=ver] .ed-box,html[data-uf=E] .uf-sec[data-s=cls] .ed-box{height:100%;box-sizing:border-box}
+html[data-uf=E] .uf-h{font-size:.8rem;color:var(--muted)}
+/* F 문서형: 상자 테두리 없이 왼쪽에 칸 이름, 오른쪽에 내용(가는 선으로 구분) */
+html[data-uf=F] .uf{grid-template-areas:"ver ver" "cls cls" "cm cm" "cols cols" "prev prev" "ref ref"}
+html[data-uf=F] .uf-sec,html[data-uf=F] #pane>.uf-sec{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.8rem;border-top:1px solid var(--line);padding-top:.8rem;margin-top:.8rem}
+html[data-uf=F] .uf-h{font-size:.8rem;color:var(--crim);display:block;margin:0}
+html[data-uf=F] .uf-h small{display:block;margin:.2rem 0 0}
+html[data-uf=F] .uf-body>.ed-box{border:none;background:none;padding:0}
+html[data-uf=F] .uf-sec[data-s=cols]{grid-template-columns:1fr}html[data-uf=F] .uf-sec[data-s=cols] .uf-h{display:none}
+html[data-uf=F] .ed-pair{border:none;border-radius:0}html[data-uf=F] .ed-pair .pc.en{background:#f7f3ec}
+@media (max-width:70rem){.ed-wrap{grid-template-columns:13rem 20rem 1fr}.ed-prevgrid{grid-template-columns:1fr}.ed-places{margin-top:0}}
 </style>
 </head>
 <body>
@@ -204,7 +210,7 @@ html[data-uf=C] .uf-side{margin-top:.5rem}
   <span id="srcInfo" style="color:#e8cfcf;font-size:.78rem;margin-left:.6rem"></span>
   <span class="spacer"></span>
   <span class="dirty" id="dirty"></span>
-  <span class="ed-ufv" role="group" aria-label="양식 시안">양식 시안&nbsp;<button type="button" data-uf="A">A</button><button type="button" data-uf="B">B</button><button type="button" data-uf="C">C</button></span>
+  <span class="ed-ufv" role="group" aria-label="양식 시안">양식 시안&nbsp;<button type="button" data-uf="D" title="대조표형">D</button><button type="button" data-uf="E" title="번역 우선형">E</button><button type="button" data-uf="F" title="문서형">F</button></span>
   <button type="button" id="bNew">항목 추가</button>
   <button type="button" id="bLoad">자료 폴더 바꾸기</button>
   <button type="button" id="bFetch">출처에서 새 룰링 받기</button>
@@ -392,10 +398,14 @@ const cmBox=k=>SEC('cm','아컴파일즈 코멘트 <small>룰링 모음에 상�
 const FMTNOTE=`<p class="ed-meta" style="margin:.4rem 0 0">서식: &lt;b&gt;굵게&lt;/b&gt;, &lt;i&gt;기울임&lt;/i&gt;, [[특성]], [action] 같은 기호, [card:01001] 카드 링크. 자세한 것은 룰링 관리 바로가기의 서식 안내.</p>`;
 function colsBox(o,kq,cardsTxt){  // o: {qId,aId,q,a,ro,note}, kq: {qId,aId,q,a,ro,qLabel,aLabel,tr,trRo,note}
   const ta=(id,cls,val,ro,lang)=>`<textarea class="${cls}"${id?` id="${id}"`:''}${ro?' readonly title="출처에서 받은 문구라 여기서 고치지 않습니다"':''}${lang?` lang="${lang}"`:''}>${esc(val||'')}</textarea>`;
-  return SEC('cols','원문과 한국어',`<div class="ed-cols"><div class="ed-box"><h3>원문(영문, 있으면)</h3><span class="lbl">질문</span>${ta(o.qId,'q',o.q,o.ro,'en')}<span class="lbl">답변</span>${ta(o.aId,'a',o.a,o.ro,'en')}${o.note?`<p class="ed-meta" style="margin:.3rem 0 0">${o.note}</p>`:''}<p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div>`+
-   `<div class="ed-box"><h3>한국어</h3><span class="lbl">${kq.qLabel||'질문(없으면 비워 둠)'}</span>${ta(kq.qId,'q',kq.q,kq.ro||kq.qRo)}<span class="lbl">${kq.aLabel||'답변'}</span>${ta(kq.aId,'a',kq.a,kq.ro)}`+
-   `<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${kq.tr===x?' checked':''}${kq.trRo?' disabled':''}> ${TR[x]}</label>`).join('')}${kq.trRo?' <span class="ed-meta">(허브에 실린 한국어 문구라 검토 완료로 봅니다)</span>':''}</div>`+
-   (kq.note?`<p class="ed-meta" style="margin:.4rem 0 0">${kq.note}</p>`:'')+FMTNOTE+LKBOX+`</div></div>`)}
+  const trH=`<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${kq.tr===x?' checked':''}${kq.trRo?' disabled':''}> ${TR[x]}</label>`).join('')}${kq.trRo?' <span class="ed-meta">(허브에 실린 한국어 문구라 검토 완료로 봅니다)</span>':''}</div>`;
+  // 영문과 한국어는 언제나 좌우 나란히(사용자 규칙), 질문끼리, 답변끼리 같은 줄
+  return SEC('cols','원문과 한국어',`<div class="ed-pair">`+
+   `<div class="pc en hd">원문(영문, 있으면)</div><div class="pc ko hd">한국어</div>`+
+   `<div class="pc en"><span class="lbl">질문</span>${ta(o.qId,'q',o.q,o.ro,'en')}</div><div class="pc ko"><span class="lbl">${kq.qLabel||'질문(없으면 비워 둠)'}</span>${ta(kq.qId,'q',kq.q,kq.ro||kq.qRo)}</div>`+
+   `<div class="pc en"><span class="lbl">답변</span>${ta(o.aId,'a',o.a,o.ro,'en')}</div><div class="pc ko"><span class="lbl">${kq.aLabel||'답변'}</span>${ta(kq.aId,'a',kq.a,kq.ro)}</div>`+
+   `<div class="pc en ft">${o.note?`<p class="ed-meta" style="margin:.3rem 0 0">${o.note}</p>`:''}<p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div><div class="pc ko ft">${trH}${kq.note?`<p class="ed-meta" style="margin:.4rem 0 0">${kq.note}</p>`:''}${FMTNOTE}${LKBOX}</div>`+
+   `</div>`)}
 function refBox(parts){const h=parts.filter(Boolean).join('');
   return SEC('ref','참고 자료와 대조',h||`<div class="ed-box"><p class="ed-meta" style="margin:0">이 항목에는 따로 볼 자료가 없습니다.</p></div>`)+`</div><div class="uf-side">`}
 function manBox(a){  // a: {add, del, delLabel, delTitle, reset}
@@ -603,7 +613,7 @@ function prev0(){const i=items.find(x=>x.id===cur); if(!i) return; const k=KO[i.
   const comm=k.okind&&!c?okHead(i,k):null;
   $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${head?head:comm?comm:i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>커뮤니티 룰링(FFG 규칙팀 이메일 답변, ${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:srcL(i)}${!head&&!i.hubko?(!a?' <span style="font-weight:400">(번역 대기)</span>':(k.tr||'none')!=='reviewed'?' <span style="font-weight:400">(번역 초안)</span>':''):''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
 // 입력칸 높이를 글 길이에 맞춤(칸 안 스크롤 없이)
-function grow(el){el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'}
+function grow(el){el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; const c=el.closest('.ed-pair .pc'); if(c&&!grow.in){const cells=[...c.parentNode.children], i=cells.indexOf(c), o=cells[i%2?i-1:i+1]?.querySelector('textarea'); if(o){o.style.height='auto'; const h=Math.max(el.scrollHeight,o.scrollHeight)+2; el.style.height=o.style.height=h+'px'}}}
 function growAll(){document.querySelectorAll('#pane textarea').forEach(grow)}
 function edit(fn){const id=cur; KO[id]=KO[id]||{}; fn(KO[id]); KO[id].at=new Date().toISOString(); setDirty(true); stash()}
 function refresh(keepPane){side(); list(); if(!keepPane) pane()}
@@ -725,7 +735,7 @@ function ufSum(){document.querySelectorAll('#pane .uf-sec').forEach(sec=>{const 
   if(s==='cm') t=(b.querySelector('#cm')?.value||'').trim().slice(0,60)||'비어 있음';
   if(s==='ref'){const n=b.querySelectorAll(':scope>.ed-box h3, :scope>.ed-box.ed-dup h3').length; t=b.textContent.includes('따로 볼 자료가 없습니다')?'없음':(n?n+'가지':'있음')}
   sp.textContent=t})}
-function ufDecor(){if(document.documentElement.dataset.uf==='C') document.querySelectorAll('#pane .uf-sec').forEach(sec=>sec.classList.toggle('closed',!UFOPEN.has(sec.dataset.s))); ufSum()}
+function ufDecor(){if(false) document.querySelectorAll('#pane .uf-sec').forEach(sec=>sec.classList.toggle('closed',!UFOPEN.has(sec.dataset.s))); ufSum()}
 document.addEventListener('click',e=>{const u=e.target.closest('button[data-uf]'); if(u){ufSet(u.dataset.uf); return}
   const h=e.target.closest('#pane .uf-h'); if(h&&document.documentElement.dataset.uf==='C'){const sec=h.parentNode; sec.classList.toggle('closed'); sec.classList.contains('closed')?UFOPEN.delete(sec.dataset.s):UFOPEN.add(sec.dataset.s); setTimeout(growAll,0)}});
 document.addEventListener('input',()=>{if(document.documentElement.dataset.uf==='C') ufSum()});
@@ -788,7 +798,8 @@ $('#fGo').onclick=async()=>{const log=t=>{$('#flog').textContent=t}; const have=
 // 자료 읽기: 처음 한 번 연결한 폴더(같은 폴더)의 json을 읽고, 저장도 그 폴더에 함.
 // 크롬은 파일로 연 페이지가 옆 파일을 직접 읽지 못하게 막아서, 폴더 연결 권한(File System Access)을 씀
 const getLS=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
-ufSet((new URLSearchParams(location.search).get('uf')||getLS('rulingEditor.uf','A')).toUpperCase());
+{const v0=(new URLSearchParams(location.search).get('uf')||'').toUpperCase(); if(!v0&&!'DEF'.includes(getLS('rulingEditor.uf','D'))) try{localStorage.removeItem('rulingEditor.uf')}catch(e){}}
+ufSet((new URLSearchParams(location.search).get('uf')||getLS('rulingEditor.uf','D')).toUpperCase());
 const IDB={db:()=>new Promise((ok,no)=>{const r=indexedDB.open('rulingEditor',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),
   get:async k=>{const d=await IDB.db();return new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})},
   set:async(k,v)=>{const d=await IDB.db();return new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}};
