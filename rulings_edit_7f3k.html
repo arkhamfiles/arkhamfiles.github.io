@@ -280,7 +280,7 @@ function stash(){try{localStorage.setItem(LS,JSON.stringify({KO,ADB,flags,CUST,H
 function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.HUBX) for(const [id,x] of Object.entries(s.HUBX)) if(!HUBX[id]||(x.at||'')>=(HUBX[id].at||'')) HUBX[id]=x; if(s.HUBADD) for(const a of s.HUBADD) if(!HUBADD.some(b=>b.node.id===a.node.id)) HUBADD.push(a); if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
 
 function buildItems(){
-  items=D.items.filter(it=>it.kind!=='kor'&&(it.kind0||it.kind)!=='adb'&&it.kind!=='hub'&&!String(it.id).startsWith('kor-')).map(it=>({id:it.id,kind:it.kind0||it.kind,q:it.kind==='cafe'?it.q_ko:it.q_en,a:it.kind==='cafe'?it.a_ko:it.a_en,cite:it.cite,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:it.kind==='cafe'||!!it.ko_html,kohtml:it.ko_html||null,sum:it.sum,links:it.links,adbdup:it.adbdup}));
+  items=D.items.filter(it=>it.kind!=='kor'&&(it.kind0||it.kind)!=='adb'&&it.kind!=='hub'&&!String(it.id).startsWith('kor-')).map(it=>({id:it.id,kind:it.kind0||it.kind,q:(it.kind0||it.kind)==='cafe'?it.q_ko:it.q_en,a:(it.kind0||it.kind)==='cafe'?it.a_ko:it.a_en,cite:it.cite,date:it.date,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:(it.kind0||it.kind)==='cafe'||!!it.ko_html,kohtml:it.ko_html||null,sum:it.sum,links:it.links,adbdup:it.adbdup}));
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
@@ -467,9 +467,9 @@ document.addEventListener('focusout',e=>{if(e.target.id==='lkIn') setTimeout(()=
 const adate=t=>{let m,r=''; const re=/\(([^()]*?)\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\)/g; while((m=re.exec(t||''))) r=m[3]+'/'+String(['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(m[2].toLowerCase())+1).padStart(2,'0'); return r};
 const STG=[['email','커뮤니티 룰링: FFG 규칙팀 이메일 답변'],['discord','커뮤니티 룰링: 디스코드 답변'],['adb','ArkhamDB 룰링'],['faq','공식 FAQ'],['notes','규칙 명확화(규칙 보충 해설)']];
 const OKL={email:'커뮤니티 룰링',discord:'커뮤니티 룰링',adb:'ArkhamDB 룰링',faq:'공식 FAQ',notes:'규칙 보충 해설'};
-const RECLS=['adb','mail','rules','faq','general'];
-const stg0=i=>({adb:'adb',mail:'email',faq:'faq'})[i.kind]||i.kind;
-const odate0=(i,k)=>k.odate||((k.okind==='faq'||k.okind==='notes')?'':(adate(i.a)||(i.kind==='mail'||i.kind==='rules'?String(i.cite||'').replace(/-/g,'/'):'')));
+const RECLS=['adb','mail','rules','faq','general','cafe'];
+const stg0=i=>({adb:'adb',mail:'email',faq:'faq',cafe:'faq'})[i.kind]||i.kind;
+const odate0=(i,k)=>k.odate||((k.okind==='faq'||k.okind==='notes')?'':(adate(i.a)||(i.kind==='mail'||i.kind==='rules'?String(i.cite||'').replace(/-/g,'/'):i.kind==='cafe'?String(i.date||''):'')));
 function okHead(i,k){const o=k.okind, d=odate0(i,k);
   if(o==='email'||o==='discord') return `<span style="font-weight:400;margin-right:.3em">${o==='discord'?'💬':'✉'}</span>커뮤니티 룰링(${o==='discord'?'디스코드 답변':'FFG 규칙팀 이메일 답변'}${d?', '+esc(d):''})`;
   if(o==='adb') return 'ArkhamDB 룰링'+(d?'('+esc(d)+')':'');
@@ -477,7 +477,7 @@ function okHead(i,k){const o=k.okind, d=odate0(i,k);
   if(o==='notes') return '규칙 보충 해설'+(d?'('+esc(d)+')':'');
   return null}
 function kindBox(i,k){ if(i.custom||!RECLS.includes(i.kind)) return '';
-  const s0=stg0(i), cur0=STG.find(x=>x[0]===s0), opts=[['',(cur0?cur0[1]:i.kind==='rules'?'FFG 규칙 문의 답변':KIND[i.kind])+'(원래 분류)'],...STG.filter(x=>x[0]!==s0)];
+  const s0=stg0(i), cur0=i.kind==='cafe'?null:STG.find(x=>x[0]===s0), opts=[['',(cur0?cur0[1]:i.kind==='rules'?'FFG 규칙 문의 답변':KIND[i.kind])+'(원래 분류)'],...STG.filter(x=>x[0]!==s0)];
   const late=k.okind==='faq'||k.okind==='notes';
   return `<div class="ed-box" style="margin-top:.8rem"><h3>분류</h3><p class="ed-meta" style="margin:0 0 .3rem">보통 흐름: 커뮤니티 룰링(이메일, 디스코드) → ArkhamDB 룰링 → 공식 FAQ, 규칙 명확화. 어느 단계로든 바꿀 수 있습니다.</p><select id="okind" style="font:inherit;padding:.3rem;max-width:100%">${opts.map(([x,l])=>`<option value="${x}"${(k.okind||'')===x?' selected':''}>${l}</option>`).join('')}</select>`+
    (k.okind?(late?`<span class="lbl">출처 표기(예: FAQ v2.4, 비워도 됨)</span><input class="ed-why" id="odate" value="${esc(k.odate||'')}" placeholder="예: v2.4">`

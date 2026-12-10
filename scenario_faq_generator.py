@@ -500,23 +500,26 @@ def _adate(t):
     m = None
     for m in re.finditer(r'\(([^()]*?)\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\)', t or ''): pass
     return f"{m.group(3)}/{_MON[m.group(2).lower()]:02d}" if m else ''
-_STG0 = {'adb': 'adb', 'mail': 'email', 'faq': 'faq'}
+_STG0 = {'adb': 'adb', 'mail': 'email', 'faq': 'faq', 'cafe': 'faq'}
 for it in items:
     if it.pop('_toadb', None): it['kind'] = 'adb'; it.pop('ch', None); continue
     o = ko_tr.get(it['id']) or {}
     ok = o.get('okind')
-    if ok not in ('email', 'discord', 'adb', 'faq', 'notes') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general'): continue
+    if ok not in ('email', 'discord', 'adb', 'faq', 'notes') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general', 'cafe'): continue
     if ok == _STG0.get(it['kind']) and not o.get('odate'): continue
     k0 = it['kind']; it['kind0'] = k0
     d = o.get('odate') or ''
     if ok in ('email', 'discord', 'adb'):
-        d = d or _adate(it.get('a_en')) or (str(it.get('cite') or '') if k0 in ('mail', 'rules', 'adb') else '')
+        d = d or _adate(it.get('a_en')) or (str(it.get('cite') or '') if k0 in ('mail', 'rules', 'adb') else str(it.get('date') or '') if k0 == 'cafe' else '')
+    if k0 == 'cafe':  # 허브 수록 한국어(json/faq.json, 구 허브 카드 FAQ): 한국어 문구를 다른 종류처럼 ko.q/a로 옮김
+        it['ko'] = {**(it.get('ko') or {}), 'q': it.get('q_ko') or '', 'a': it.get('a_ko') or '', 'tr': 'reviewed'}
+        it.setdefault('q_en', ''); it.setdefault('a_en', '')
     it['kind'] = 'mail' if ok in ('email', 'discord') else ok
     it.pop('ch', None)
     if ok == 'discord': it['ch'] = 'discord'
     if ok == 'notes':
         it['cite'] = '규칙 보충 해설' + (f' ({d})' if d else '')
-        it['q_ko'] = o.get('q') or ''; it['a_ko'] = o.get('a') or ''
+        it['q_ko'] = o.get('q') or it.get('q_ko') or ''; it['a_ko'] = o.get('a') or it.get('a_ko') or ''
     else:
         it['cite'] = d
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
