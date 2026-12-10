@@ -202,12 +202,13 @@ if os.path.exists(_kor):
         if not (c.get('a') or '').strip(): continue
         # camp: 캠페인 코드(그 캠페인 공통) 또는 general_all/general_c1/general_c2(목차 맨 위 ‘범용 규칙’)
         _camps = [c['camp']] if c.get('camp') in {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'} else []
-        if c.get('sub') in ('이메일', '디스코드'):
+        if c.get('sub') in ('이메일', '디스코드', 'ArkhamDB'):
             # 편집기에서 직접 추가한 커뮤니티 룰링(FFG 이메일 답변, 디스코드 답변): 수집본 이메일 답변(kind 'mail')과 똑같이 보임. ch='discord'면 출처 줄이 ‘디스코드 답변’
             it = {'id': c['id'], 'kind': 'mail', 'q_en': '', 'a_en': '', 'cite': c.get('date', ''), 'cards': c.get('cards', []),
                   'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': [],
                   'ko': {'q': c.get('q', ''), 'a': c.get('a', ''), 'tr': 'reviewed', 'at': c.get('at', '')}}
             if c.get('sub') == '디스코드': it['ch'] = 'discord'
+            if c.get('sub') == 'ArkhamDB': it['_toadb'] = True  # ArkhamDB 룰링으로 보임(빈 영문 adb를 지우는 단계 뒤에 바꿈)
         else:
             # sub: 정오, 룰링(한국어판 전용), 공식FAQ(공식 FAQ로 보임), 보충해설(규칙 보충 해설로 보임)
             _k = {'공식FAQ': 'cafe', '보충해설': 'notes'}.get(c.get('sub'), 'kor')
@@ -491,20 +492,33 @@ if os.path.exists(_ch):
             _t = html.unescape(re.sub(r'<[^>]+>', '', _m.group(2))).strip()
             if _t: _anc[_m.group(1)] = [_t, _cur[0], _cur[1]]
 json.dump(_anc, open(os.path.join(os.path.dirname(OUT) or '.', 'hub_anchors.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-# 분류 바꾸기(룰링 편집기, KO[id].okind): ArkhamDB 룰링이나 이메일 답변을 커뮤니티 룰링(이메일 답변/디스코드 답변)으로 보이게 함.
-# 날짜는 KO[id].odate, 없으면 영문 끝의 ‘(Rules Forum Answer, June 2024)’ 같은 표기에서 읽음. 원래 종류는 kind0(편집기용)
+# 분류 바꾸기(룰링 편집기, KO[id].okind, 자유 분류): 보통 흐름은 커뮤니티 룰링(이메일, 디스코드) → ArkhamDB 룰링 → 공식 FAQ, 규칙 명확화.
+# okind: email, discord(→ kind mail), adb, faq, notes(규칙 보충 해설). 원래 종류는 kind0(편집기용).
+# odate: 답변 날짜(email/discord/adb, 없으면 영문 끝 ‘(Rules Forum Answer, June 2024)’ 표기나 원래 날짜) 또는 출처 표기(faq/notes, 예: v2.4)
 _MON = {m: n for n, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], 1)}
 def _adate(t):
     m = None
     for m in re.finditer(r'\(([^()]*?)\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\)', t or ''): pass
     return f"{m.group(3)}/{_MON[m.group(2).lower()]:02d}" if m else ''
+_STG0 = {'adb': 'adb', 'mail': 'email', 'faq': 'faq'}
 for it in items:
+    if it.pop('_toadb', None): it['kind'] = 'adb'; it.pop('ch', None); continue
     o = ko_tr.get(it['id']) or {}
-    if o.get('okind') not in ('email', 'discord') or it['kind'] not in ('adb', 'mail'): continue
-    it['kind0'] = it['kind']; it['kind'] = 'mail'
-    if o['okind'] == 'discord': it['ch'] = 'discord'
-    if it['kind0'] == 'adb': it['cite'] = o.get('odate') or _adate(it.get('a_en')) or ''
-    elif o.get('odate'): it['cite'] = o['odate']
+    ok = o.get('okind')
+    if ok not in ('email', 'discord', 'adb', 'faq', 'notes') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general'): continue
+    if ok == _STG0.get(it['kind']) and not o.get('odate'): continue
+    k0 = it['kind']; it['kind0'] = k0
+    d = o.get('odate') or ''
+    if ok in ('email', 'discord', 'adb'):
+        d = d or _adate(it.get('a_en')) or (str(it.get('cite') or '') if k0 in ('mail', 'rules', 'adb') else '')
+    it['kind'] = 'mail' if ok in ('email', 'discord') else ok
+    it.pop('ch', None)
+    if ok == 'discord': it['ch'] = 'discord'
+    if ok == 'notes':
+        it['cite'] = '규칙 보충 해설' + (f' ({d})' if d else '')
+        it['q_ko'] = o.get('q') or ''; it['a_ko'] = o.get('a') or ''
+    else:
+        it['cite'] = d
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
            'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items,
            'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
