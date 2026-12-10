@@ -355,6 +355,8 @@ for _h, _cs in _hubref.items():
     if _n: _body = re.sub(r'\s*</div>\s*$', '', _body)
     add({'id': 'hub:' + _h, 'kind': 'hub', 'tab': _t, 'anchor': _base, 'title': _p.get('title', ''), 'body': re.sub(r'\s*<p class="cite">.*?</p>', '', _body, flags=re.S),
          'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': sorted(set(_hubscen.get(_h, []))), 'camps': sorted(set(_hubcamp.get(_h, []))), 'via': [], 'en': _huben.get(_h, []), **({'ko': _hubko[_h]} if _h in _hubko else {})})
+    _o = ko_tr.get(_base) or {}  # 편집기에서 허브 탭 항목에 단 판정, 사유, 코멘트(룰링 모음에 적용)
+    if _o.get('v') or _o.get('cm'): items[-1]['ko'] = {**(items[-1].get('ko') or {}), **{f: _o[f] for f in ('v', 'why', 'cm') if _o.get(f)}}
 
 
 # 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임
@@ -505,7 +507,7 @@ for it in items:
     if it.pop('_toadb', None): it['kind'] = 'adb'; it.pop('ch', None); continue
     o = ko_tr.get(it['id']) or {}
     ok = o.get('okind')
-    if ok not in ('email', 'discord', 'adb', 'faq', 'notes') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general', 'cafe'): continue
+    if ok not in ('email', 'discord', 'adb', 'faq', 'notes', 'kor', 'korr') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general', 'cafe', 'errata'): continue
     if ok == _STG0.get(it['kind']) and not o.get('odate'): continue
     k0 = it['kind']; it['kind0'] = k0
     d = o.get('odate') or ''
@@ -514,11 +516,11 @@ for it in items:
     if k0 == 'cafe':  # 허브 수록 한국어(json/faq.json, 구 허브 카드 FAQ): 한국어 문구를 다른 종류처럼 ko.q/a로 옮김
         it['ko'] = {**(it.get('ko') or {}), 'q': it.get('q_ko') or '', 'a': it.get('a_ko') or '', 'tr': 'reviewed'}
         it.setdefault('q_en', ''); it.setdefault('a_en', '')
-    it['kind'] = 'mail' if ok in ('email', 'discord') else ok
+    it['kind'] = 'mail' if ok in ('email', 'discord') else 'kor' if ok == 'korr' else ok
     it.pop('ch', None)
     if ok == 'discord': it['ch'] = 'discord'
-    if ok == 'notes':
-        it['cite'] = '규칙 보충 해설' + (f' ({d})' if d else '')
+    if ok in ('notes', 'kor', 'korr'):
+        it['cite'] = d or '한국어판 룰링' if ok == 'korr' else (d or '한국어판 정오') if ok == 'kor' else '규칙 보충 해설' + (f' ({d})' if d else '')
         it['q_ko'] = o.get('q') or it.get('q_ko') or ''; it['a_ko'] = o.get('a') or it.get('a_ko') or ''
     else:
         it['cite'] = d
