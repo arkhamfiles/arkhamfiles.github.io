@@ -266,12 +266,21 @@ for i in items:
     if i['kind'] != 'adb': continue
     keep = []
     for para in i['a_en'].split('\n'):
+        # ArkhamDB가 취소선(<s>, <del>)으로 그은 부분은 뒤집히거나 대체된 룰링이라 뺌(사용자 12/10 ‘정리’)
+        _p0 = para; _st = re.sub(r'<(s|del|strike)>.*?</\1>', '', para, flags=re.S)
+        if _st != para:
+            if not re.sub(r'<[^>]+>|[\s\-]', '', _st): DUP_REPORT.append((i['cards'][0], '취소선', para)); continue
+            _p0 = _st.strip()  # 일부만 그은 문단은 중복 대조를 원문으로 다 마친 뒤 맨 끝에서 그은 부분만 지움
         if re.match(r'(<b>)?NB:(</b>)?\s*ArkhamDB now incorporates errata', para): DUP_REPORT.append((i['cards'][0], 'ArkhamDB 안내', para)); continue
+        # 비공식 룰링 끝에 ‘이 내용은 아래 FAQ에서 더 명확해짐’이라고 적힌 문단은 바로 아래 공식 FAQ 문단(공식 FAQ 항목으로 실림)이 대신함.
+        # ‘Some of this…’(일부만 FAQ로 정리)처럼 FAQ에 없는 내용이 남는 문단은 그대로 둠
+        if re.search(r'This is further clarified in FAQ v[\d.]+ below\.?\s*$', re.sub(r'<[^>]+>', '', _p0).strip()): DUP_REPORT.append((i['cards'][0], '공식 FAQ로 대체', para)); continue
         s = _sh(para); best = (0, '')
-        if len(s) >= 3:
+        for s_ in ([s, _sh(_p0)] if _p0 != para else [s]):  # 취소선을 벗긴 문단으로도 FFG 판정과 대조
+            if len(s_) < 3: continue
             for c in i['cards']:
                 for oid, S in _offsh.get(c, []):
-                    r = len(s & S) / len(s)
+                    r = len(s_ & S) / len(s_)
                     if r > best[0]: best = (r, oid)
         if best[0] >= 0.4: DUP_REPORT.append((i['cards'][0], f'중복({best[1]}, {best[0]:.0%})', para)); continue
         # 다른 카드의 FFG 일반 FAQ와 같고, 그 FAQ가 허브 FAQ 탭 항목(번역 초안 출처 메모 faq-…)과 이어져 있으면 그 허브 항목으로 병합
@@ -300,6 +309,14 @@ for i in items:
         if hit: DUP_REPORT.append((i['cards'][0], '허브 FAQ 한국어판(' + ', '.join(sorted(have & set(hit))) + ')', para)); continue
         keep.append(para)
     i['a_en'] = '\n'.join(keep)
+# 그은 부분을 지우고 ‘NB ruling overturned by erratum, above:’, ‘OVERWRITTEN BY OFFICIAL FAQ BELOW’처럼 뒤집혔다는 안내만 남은 짧은 문단은 뺌
+def _stub(p):
+    t = re.sub(r'<[^>]+>', '', p).strip()
+    return len(t) < 60 and re.search(r'overturned|overwritten', t, re.I)
+# 남은 문단에서 취소선 부분만 지움(편집기 hide 키와 중복 대조는 원문 기준으로 이미 끝남)
+for i in items:
+    if i['kind'] == 'adb' and re.search(r'<(s|del|strike)>', i['a_en']):
+        i['a_en'] = '\n'.join(p for p in (re.sub(r'<(s|del|strike)>.*?</\1>', '', p, flags=re.S).strip() for p in i['a_en'].split('\n')) if p and not _stub(p))
 
 # 일반 FAQ 중 허브 공식 FAQ 한국어판(json/faq.json)에 같은 문답이 이미 있는 것은 뺌(사용자 결정 2026/12/08: 공식 FAQ 쪽만 남김)
 # (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
