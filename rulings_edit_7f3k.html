@@ -242,7 +242,8 @@ const SYM={'01':['symbol-core','기본판'],'02':['symbol-tdl','던위치의 유
   '54':['symbol-rtcu','돌아온 끝맺지 못한 의식'],'90':['symbol-par','평행 조사자'],'12':['sym2-core26','기본판(2026)']};
 const PACKSYM={nat:['symbol-nc','너새니얼 조',60100],har:['symbol-hw','하비 월터스',60200],win:['symbol-wh','위니프레드 해버먹',60300],
   jac:['symbol-jf','재클린 파인',60400],ste:['symbol-sc','스텔라 클라크',60500],tom:['sym2-tommy','토미 멀둔',60150],car:['sym2-carolyn','캐롤린 펀',60250],
-  and:['sym2-andre','앙드레 파텔',60350],mar:['sym2-marie','마리 램부',60450],mig:['sym2-miguel','미겔 데 라 크루스',60550]};
+  and:['sym2-andre','앙드레 파텔',60350],mar:['sym2-marie','마리 램부',60450],mig:['sym2-miguel','미겔 데 라 크루스',60550],
+  blbe:['symbol-tbaee','(그거 빼고) 모든 것을 집어삼킨 멍울',89000]};
 const CAMPX={eoec:['symbol-eoec','지구의 끝자락 캠페인 확장'],tskc:['symbol-tskc','진홍색 열쇠 캠페인 확장'],fhvc:['symbol-fhvc','햄록 베일의 축일 캠페인 확장'],tdcc:['symbol-tdcc','수몰된 도시 캠페인 확장']};
 function symRef(code){
   const d=D.cards[code]; const base=code.replace(/[ab]$/,'');
@@ -555,7 +556,7 @@ const SPANT={};  // 아이콘, 확장 기호 클래스 → title(허브 표기 �
 function hubWalk(parts,path,fn){for(const p of parts){ if(!p||typeof p!=='object'||p.h2) continue; if(p.id) fn(p,path); if(p.parts) hubWalk(p.parts,p.title?[...path,p.title]:path,fn)}}
 function hubScan(){for(const t in HUB) JSON.stringify(HUB[t]).replace(/<span title=\\"([^"\\]*)\\" class=\\"((?:icon|symbol)-[a-z0-9_]+)\\"><\/span>/g,(m,ti,c)=>{SPANT[c]=SPANT[c]||ti})}
 const toEd=h=>String(h||'').replace(/<span title="[^"]*" class="icon-([a-z0-9_]+)"><\/span>/g,'[$1]').replace(/<span title="[^"]*" class="symbol-([a-z0-9_]+)"><\/span>/g,'[sym:$1]');
-const fromEd=t=>String(t||'').replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>`${esc(l||cname(c))}${!l&&p&&csub(c)?'<i>('+esc(csub(c))+')</i>':''}(${symRef(c)})`).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
+const fromEd=t=>String(t||'').replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>{const sr=symRef(c); return `${esc(l||cname(c))}${!l&&p&&csub(c)?'<i>('+esc(csub(c))+')</i>':''}${sr?'('+sr+')':''}`}).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 // 질문/답변/출처만으로 된 본문은 칸을 나눠 고침
 function qaSplit(body){const P=[...String(body).matchAll(/<p class="(question|answer|cite)">([\s\S]*?)<\/p>/g)]; const rest=String(body).replace(/<p class="(question|answer|cite)">[\s\S]*?<\/p>/g,'').trim(); if(!P.length||rest) return null;
