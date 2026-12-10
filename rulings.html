@@ -516,7 +516,7 @@ $('#sfAdmin').addEventListener('click',()=>{const on=!body.classList.contains('s
 try{if(localStorage.getItem('sfaqAdmin')){body.classList.add('sf-admin');$('#sfAdmin').classList.add('on')}}catch(e){}
 $('#toc-search').addEventListener('input',()=>{toc(); tocBar.querySelector('.tb-cur').textContent=$('#search-count').textContent});
 
-fetch('json/scenario_faq.json').then(r=>r.json()).then(d=>{D=d; D.items=D.items.filter(i=>!(i.ko&&(i.ko.v==='reject'||i.ko.v==='na'))&&!(i.kind==='mail'&&!(i.ko&&i.ko.a))&&!(i.kind==='notes'&&!String(i.a_ko||'').trim())&&(ADMIN_URL||['adopt','caution'].includes(verdict(i))));  // 공개 화면은 채택, 주의만(사용자 12/09), ?admin이면 미판정도 보임  // 이메일 답변은 한국어로 옮긴 것만 // 편집기에서 기각한 룰링은 싣지 않음
+fetch('json/scenario_faq.json').then(r=>r.json()).then(d=>{D=d; D.items=D.items.filter(i=>!(i.ko&&(i.ko.v==='reject'||i.ko.v==='na'))&&!(i.kind==='mail'&&!(i.ko&&i.ko.a))&&!((i.kind==='notes'||i.kind==='kor')&&!String(i.a_ko||'').trim())&&(ADMIN_URL||['adopt','caution'].includes(verdict(i))));  // 공개 화면은 채택, 주의만(사용자 12/09), ?admin이면 미판정도 보임  // 이메일 답변은 한국어로 옮긴 것만 // 편집기에서 기각한 룰링은 싣지 않음
  go(); addEventListener('hashchange',go)})
  .catch(()=>{$('#panel').innerHTML='<p>자료를 불러오지 못했습니다.</p>'});
 }
