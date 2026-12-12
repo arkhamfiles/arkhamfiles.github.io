@@ -375,7 +375,7 @@ for _h, _cs in _hubref.items():
     add({'id': 'hub:' + _h, 'kind': 'hub', 'tab': _t, 'anchor': _base, 'title': _p.get('title', ''), 'body': re.sub(r'\s*<p class="cite">.*?</p>', '', _body, flags=re.S),
          'cite': _h, 'cards': sorted(set(_cs), key=_cs.index), 'scenarios': sorted(set(_hubscen.get(_h, []))), 'camps': sorted(set(_hubcamp.get(_h, []))), 'via': [], 'en': _huben.get(_h, []), **({'ko': _hubko[_h]} if _h in _hubko else {})})
     _o = ko_tr.get(_base) or {}  # 편집기에서 허브 탭 항목에 단 판정, 사유, 코멘트(룰링 모음에 적용)
-    if _o.get('v') or _o.get('cm'): items[-1]['ko'] = {**(items[-1].get('ko') or {}), **{f: _o[f] for f in ('v', 'why', 'cm') if _o.get(f)}}
+    if any(_o.get(f) for f in ('v', 'cm', 'okind', 'odate')): items[-1]['ko'] = {**(items[-1].get('ko') or {}), **{f: _o[f] for f in ('v', 'why', 'cm', 'okind', 'odate') if _o.get(f)}}
 
 
 # 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임
@@ -425,6 +425,26 @@ used = {c for i in items for c in i['cards'] + i.get('rel', [])}
 for i in items:
     _t = json.dumps([i.get('ko') or {}, i.get('q_ko', ''), i.get('a_ko', '')], ensure_ascii=False)
     used |= set(re.findall(r'\[card:([0-9a-z]+)', _t)) | set(re.findall(r'\]\(/card/([0-9a-z]+)\)', _t))
+# 허브 본문(HTML) 속 ‘이름(기호 번호)’ 카드 표기도 점선 링크가 되도록 그 카드를 cards에 넣음(rulings.html linkCards)
+_SYMP = {'symbol-core': '01', 'symbol-tdl': '02', 'symbol-tpc': '03', 'symbol-tfa': '04', 'symbol-tcu': '05', 'symbol-tde': '06',
+         'symbol-tic': '07', 'symbol-eoep': '08', 'symbol-tskp': '09', 'symbol-fhvp': '10', 'symbol-tdcp': '11', 'symbol-rcore': '50',
+         'symbol-rtdl': '51', 'symbol-rtpc': '52', 'symbol-rtfa': '53', 'symbol-rtcu': '54', 'symbol-par': '90', 'sym2-core26': '12'}
+_SYMB = {'symbol-nc': 60100, 'symbol-hw': 60200, 'symbol-wh': 60300, 'symbol-jf': 60400, 'symbol-sc': 60500, 'sym2-tommy': 60150,
+         'sym2-carolyn': 60250, 'sym2-andre': 60350, 'sym2-marie': 60450, 'sym2-miguel': 60550, 'symbol-tbaee': 89000}
+_hubtxt = []  # 편집기 미리보기는 허브 탭 항목 전부를 보이므로 그 본문 속 카드도 넣음
+for _f in ('hub_c1_faq.json', 'hub_c1_notes.json'):
+    _pf = os.path.join(SITE, 'json', _f)
+    if os.path.exists(_pf): _hubtxt.append(open(_pf, encoding='utf-8').read())
+for i in list(items) + _hubtxt:
+    for _cls, _num in re.findall(r'class=\\?"([a-z0-9_\-]+)\\?"></span> (\d+)', i if isinstance(i, str) else json.dumps(i, ensure_ascii=False)):
+        _code = (_SYMP[_cls] + _num.zfill(3)) if _cls in _SYMP else (str(_SYMB[_cls] + int(_num)) if _cls in _SYMB else '')
+        if _code in cards: used.add(_code)
+        elif _code + 'a' in cards: used.add(_code + 'a')
+        elif _cls in ('symbol-eoec', 'symbol-tskc', 'symbol-fhvc', 'symbol-tdcc') and _num.isdigit():  # 캠페인 확장: 인쇄 번호 + 500
+            _c = {'symbol-eoec': '08', 'symbol-tskc': '09', 'symbol-fhvc': '10', 'symbol-tdcc': '11'}[_cls] + str(int(_num) + 500)
+            used |= {c for c in (_c, _c + 'a') if c in cards}
+        elif _cls.startswith('symbol-'):  # 그 밖: 팩 코드와 번호로
+            used |= {c for c, v in cards.items() if v.get('pack_code') == _cls[7:] and c[2:].lstrip('0') == _num}
 out_cards = {}
 for code in used:
     c = cards.get(code) or cards.get(re.sub(r'[ab]$', '', code))
