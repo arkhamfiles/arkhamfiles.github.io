@@ -146,8 +146,9 @@ body{margin:0}
 .ed-places .tag{font-size:.66rem;background:var(--crim);color:#fff;border-radius:.2rem;padding:0 .25rem;margin-right:.25rem}
 .ed-places .srch,.lk .srch{position:relative;margin:.4rem 0 .2rem}
 .ed-places .srch input,.lk .srch input{width:100%;box-sizing:border-box;font:inherit;font-size:.84rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:var(--rounded)}
-.ed-places .dd,.lk .dd{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:.2rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);max-height:17rem;overflow:auto}
+.ed-places .dd,.lk .dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:.2rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);max-height:17rem;overflow:auto}
 .ed-places .dd[hidden],.lk .dd[hidden]{display:none}
+.lk .dd{left:auto;min-width:min(34rem,90vw)}  /* 한국어 칸이 좁아도 결과 줄이 접히지 않게 오른쪽 끝에 맞춰 넓게 */
 .ed-places .dd button,.lk .dd button{display:flex;width:100%;gap:.5rem;align-items:baseline;text-align:left;border:0;border-radius:0;background:none;padding:.4rem .6rem}
 .ed-places .dd button.act,.ed-places .dd button:hover,.lk .dd button.act,.lk .dd button:hover{background:#f6e7e5}
 .ed-places .dd .k,.lk .dd .k{font-size:.7rem;color:var(--muted);flex:0 0 3.4rem}.lk .dd .k.c1,.lk .dd .k.c2{flex:0 0 3.4rem;text-align:center;font-weight:700;border-radius:.2rem;padding:0 .3rem;color:#fff;background:#6a5a4a}.lk .dd .k.c2{background:var(--crim)}.ed-places .dd small,.lk .dd small{color:var(--muted);margin-left:auto;text-align:right}
@@ -175,7 +176,9 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .ed-ufv{display:inline-flex;gap:0;align-items:center;font-size:.78rem;color:#f3e9da;margin-right:.4rem}
 .ed-ufv button{border-radius:0!important;padding:.25rem .55rem!important}.ed-ufv button:first-of-type{border-radius:var(--rounded) 0 0 var(--rounded)!important}.ed-ufv button:last-of-type{border-radius:0 var(--rounded) var(--rounded) 0!important}
 .ed-ufv button[aria-pressed=true]{background:var(--hl)!important;color:#2f2a24!important;font-weight:700}
-.ed-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--rounded);overflow:hidden;background:var(--surface)}
+.ed-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--rounded);background:var(--surface)}
+/* overflow:hidden 쓰지 않음: 링크 넣기 검색 목록이 칸 밖으로 펼쳐져야 함(사용자 12/12 가려짐 지적). 모서리는 칸별로 둥글게 */
+.ed-pair .pc.en.hd{border-top-left-radius:var(--rounded)}.ed-pair .pc.en.ft{border-bottom-left-radius:var(--rounded)}
 .ed-pair .pc{padding:.35rem .9rem;min-width:0}.ed-pair .pc.en{background:#f7f3ec;border-right:1px solid var(--line)}
 .ed-pair .pc.hd{font-size:.82rem;font-weight:700;color:var(--muted);padding-top:.7rem}.ed-pair .pc.ft{padding-bottom:.8rem}
 .ed-pair textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;line-height:1.55;border:1px solid var(--line);border-radius:var(--rounded);padding:.45rem .55rem;resize:vertical;background:#fff;overflow:hidden}
