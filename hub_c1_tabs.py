@@ -3,6 +3,7 @@
 
   python3 hub_c1_tabs.py extract   chapters.html의 두 탭 본문을 항목별 json으로 옮김(처음 한 번)
   python3 hub_c1_tabs.py build     json(+ 룰링 편집기 저장분)으로 두 탭 본문과 목차를 다시 만듦
+                                   (챕터 2 FAQ 탭도 편집기에서 고친 본문으로, apply_c2)
 
 json 구조: {"tab": "notes", "parts": [문자열 또는 마디]}
   마디: {"h2": 제목 HTML, "id": …} 단원 제목
@@ -143,6 +144,19 @@ def toc(parts):
     L += ['</ul>', '', '', '']
     return '\n'.join(L)
 
+def apply_c2(doc, ko_path=os.path.join(HERE, 'json', 'scenario_faq_ko.json')):
+    """챕터 2 ‘FAQ’ 탭(『아컴 마도서』 FAQ, c2-faq-qNN): 룰링 편집기에서 고친 본문(KO[id].c2 = {anchor, body})으로 바꿈.
+    사용자(12/12): 공식 FAQ를 포함한 모든 FAQ의 등록, 수정은 룰링 편집기에서 함 → 이 탭도 편집기 저장분이 원본.
+    grimoire_generator.py도 chapters.html을 쓰기 전에 이 함수를 불러 덮어쓰지 않게 함."""
+    if not os.path.exists(ko_path): return doc
+    for k, o in json.load(open(ko_path, encoding='utf-8')).items():
+        c2 = o.get('c2') if isinstance(o, dict) else None
+        if not c2 or not re.fullmatch(r'c2-faq-q\d+', c2.get('anchor', '')) or not c2.get('body'): continue
+        pat = re.compile(r'(<article class="rules-block entry" id="%s"><h3 class="block-title">.*?</h3><div class="block-body">)(.*?)(</div></article>)' % c2['anchor'], re.S)
+        doc = pat.sub(lambda m: m.group(1) + c2['body'] + m.group(3), doc, count=1)
+    return doc
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'build'
     doc = open(HUB, encoding='utf-8').read()
@@ -171,6 +185,7 @@ def main():
         D = json.load(open(os.path.join(HERE, 'json', f'hub_c1_{t}.json'), encoding='utf-8'))
         a, b = span(doc, CONTENT.format(t)); doc = doc[:a] + render(D['parts']) + doc[b:]
         a, b = span(doc, TOC.format(t)); doc = doc[:a] + toc(D['parts']) + doc[b:]
+    doc = apply_c2(doc)
     open(HUB, 'w', encoding='utf-8').write(doc)
 
 def walk(parts):
