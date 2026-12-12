@@ -104,6 +104,8 @@ for it in _gr:  # 영문 질문 속 ‘<small>(<i data-icon=…></i> 1)</small>�
     for f in ('q_en', 'a_en'): it[f] = re.sub(r"\s*<small>\((?:[^()]|<i [^>]*></i>)*\)</small>", '', it.get(f) or '')
 for it, (n, tl, bd) in zip(_gr, _c2):
     it['ko_html'] = {'title': tl, 'body': bd, 'anchor': f'c2-faq-q{n}'}
+    _c2o = (ko_tr.get(it['id']) or {}).get('c2')  # 룰링 편집기에서 고친 본문(hub_c1_tabs.apply_c2와 같음)
+    if _c2o and _c2o.get('anchor') == f'c2-faq-q{n}' and _c2o.get('body'): it['ko_html']['body'] = _c2o['body']
 
 # 허브 수록 공식 FAQ 한국어판(기존 사이트 데이터)
 def _qa_split(v):

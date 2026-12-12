@@ -771,6 +771,9 @@ def main():
       ('faq','<div class="toc-panel toc" data-sub="faq" data-ch="c2">'),
       ('ultimatums','<div class="toc-panel toc" data-sub="ultimatums" data-ch="c2">')]:
         doc = replace_block(doc, tag, ['<div class="toc-panel'], panel_toc_html(panels[key]))
+    try:  # 챕터 2 FAQ 탭은 룰링 편집기에서 고친 본문이 우선(json/scenario_faq_ko.json의 c2, 사용자 12/12)
+        import hub_c1_tabs; doc = hub_c1_tabs.apply_c2(doc, os.path.join(os.path.dirname(os.path.abspath(target)), 'json', 'scenario_faq_ko.json'))
+    except ImportError: pass
     open(target,'w',encoding='utf-8').write(doc)
     n=sum(len(s['entries']) for s in sections.values())
     print('완료: 섹션 %d개, 엔트리 %d개 반영 -> %s' % (len(sections), n, target))

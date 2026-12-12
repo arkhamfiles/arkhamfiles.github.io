@@ -463,12 +463,13 @@ function pane(){
   const i=items.find(x=>x.id===cur); if(!i){$('#pane').innerHTML='<p class="ed-empty">왼쪽 목록에서 항목을 고르세요.</p>';return}
   if(i.hub) return paneHub(i);
   const k=KO[i.id]||{}, where=[...i.scen.map(s=>D.scen[s]?.ko||s),...i.camps.map(c=>(D.camps.find(x=>x.code===c)||{}).ko||c)];
-  const c=i.custom?CUST.find(x=>x.id===i.id):null, cafe=i.kind==='cafe'&&!i.custom, roKo=i.hubko&&!c&&!cafe;  // roKo: 허브 마도서 FAQ처럼 한국어를 여기서 못 고치는 항목
+  const c=i.custom?CUST.find(x=>x.id===i.id):null, cafe=i.kind==='cafe'&&!i.custom, roKo=i.hubko&&!c&&!cafe&&!i.kohtml, c2=!!i.kohtml&&!c;  // c2: 허브 챕터 2 FAQ 탭(마도서 FAQ) 항목, 여기서 고치면 룰링 모음과 그 탭에 함께 반영  // roKo: 허브 마도서 FAQ처럼 한국어를 여기서 못 고치는 항목
   const has=(o,f)=>o&&typeof o[f]==='string';
   const edO=c||cafe;  // 원문을 여기서 적는 항목(직접 추가, 허브 수록 한국어 FAQ). 그 밖은 출처에서 받은 원문(읽기만)
   const o={qId:edO?'oq':'',aId:edO?'oa':'',q:edO?(c?c.qe:k.qe):(i.q||''),a:edO?(c?c.ae:k.ae):(i.a||''),ro:!edO,note:edO?'편집기 보관용(룰링 모음에는 안 보임)':'출처에서 받은 원문이라 읽기만 합니다.'};
   const kq=roKo?{qId:'',aId:'',q:'',a:i.kohtml?strip(i.kohtml.body):(i.a||''),ro:true,aLabel:'답변(허브에 실린 문구)',tr:'reviewed',trRo:true,
       note:i.kohtml?`허브 챕터 2 ‘FAQ’ 탭 <a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${i.kohtml.title}</a>의 문구입니다. 이 탭은 마도서 번역대조표에서 만들어지므로 여기서는 고치지 않습니다.`:'허브에 이미 한국어로 실린 항목입니다. 한국어는 허브 쪽에서 고칩니다.'}
+    :c2?(()=>{const e=has(k,'a')&&k.a.trim()?{q:k.q||'',a:k.a}:c2Ed(i); return {qId:'tq',aId:'ta',q:e.q,a:e.a,tr:'reviewed',trRo:true,note:`허브 챕터 2 ‘FAQ’ 탭 <a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${i.kohtml.title}</a>의 문구입니다. 여기서 고치면 룰링 모음과 허브 챕터 2 FAQ 탭에 함께 반영됩니다(저장분 병합 때).`+(has(k,'a')&&k.a.trim()?' 지금은 고친 상태입니다(되돌리려면 ‘고친 것 되돌리기’).':'')}})()
     :c?{qId:'cQ',aId:'cA',q:c.q,a:c.a,tr:'reviewed',trRo:true}
     :cafe?{qId:'tq',aId:'ta',q:has(k,'a')&&k.a.trim()?(k.q||''):i.q||'',a:has(k,'a')&&k.a.trim()?k.a:i.a||'',tr:'reviewed',trRo:true,note:has(k,'a')&&k.a.trim()?'허브 수록 문구를 고친 상태입니다(되돌리려면 아래 ‘고친 것 되돌리기’).':''}
     :{qId:'tq',aId:'ta',q:k.q||'',a:k.a||'',tr:k.tr||'none'};
@@ -656,7 +657,7 @@ function prev0(){const i=items.find(x=>x.id===cur); if(!i) return; const k=KO[i.
   const DA=i.kind==='adb'?D.items.find(x=>x.id===i.id):null;
   if(i.kind==='adb'&&!DA&&!a){$('#prev').innerHTML='<p class="ed-meta">이 ArkhamDB 룰링은 문단이 모두 다른 판정과 겹쳐 빠지므로 허브에 실리지 않습니다.</p>';return}
   const en=DA?{q:'',a:String(DA.a_en||'').split('\n').filter(p=>{const h=hkey(p); return !(k.hide||[]).includes(h)&&!(k.hubp&&k.hubp[h])}).join('\n')}:{q:i.q,a:i.a};
-  const body=i.kohtml?i.kohtml.body+`<p class="sf-cards" style="font-size:.8rem"><a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">허브 챕터 2 FAQ에서 보기</a></p>`:(a?((q?fmt(q,'question'):'')+fmt(a,'answer')):`<div lang="en">${en.q?fmt(en.q,'question'):''}${fmt(en.a||'','answer')}</div>`);
+  const body=i.kohtml?(k.c2?k.c2.body:i.kohtml.body)+`<p class="sf-cards" style="font-size:.8rem"><a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">허브 챕터 2 FAQ에서 보기</a></p>`:(a?((q?fmt(q,'question'):'')+fmt(a,'answer')):`<div lang="en">${en.q?fmt(en.q,'question'):''}${fmt(en.a||'','answer')}</div>`);
   const oc=i.kind==='cafe'&&!k.okind&&['adb','notes','designer'].includes(i.ocls)?i.ocls:'';  // 구 허브 FAQ 항목의 기본 분류(json/cafe_origin.json)
   const comm=(k.okind||oc)&&!c?okHead(i,oc?{...k,okind:oc}:k):null;
   $('#prev').innerHTML=`<article class="rules-block subcard"><div class="block-body">${v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:''}<p style="font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 .25rem">${head?head:comm?comm:i.kind==='mail'?`<span style="font-weight:400;margin-right:.3em">✉</span>커뮤니티 룰링(FFG 규칙팀 이메일 답변, ${esc(String(i.cite).replace(/-/g,'/'))})${k.fix?`<span style="font-weight:400">(${esc(k.fix)})</span>`:''}`:srcL(i)}${!head&&!i.hubko?(!a?' <span style="font-weight:400">(번역 대기)</span>':(k.tr||'none')!=='reviewed'?' <span style="font-weight:400">(번역 초안)</span>':''):''}</p>${i.kind==='mail'&&!a?'<p class="ed-meta">한국어 답변을 넣기 전에는 허브에 실리지 않습니다.</p>':(i.kind==='mail'&&k.fix?`<div style="color:var(--muted)">${body}</div>`:body)}${k.cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트</b>${fmt(k.cm,'')}</div>`:''}</div></article>`}
@@ -672,6 +673,7 @@ document.addEventListener('input',e=>{
   if(e.target.dataset&&e.target.dataset.ctx){const id='card:'+e.target.dataset.ctx; KO[id]={...(KO[id]||{}),x:e.target.value,at:new Date().toISOString()}; setDirty(true); stash(); return}
   if(e.target.id==='tq') {edit(k=>k.q=e.target.value); prev()}
   if(e.target.id==='oq'||e.target.id==='oa'){const f=e.target.id==='oq'?'qe':'ae'; if(CUST.some(x=>x.id===cur)) editC(c=>c[f]=e.target.value); else edit(k=>k[f]=e.target.value); return}
+  {const it=items.find(x=>x.id===cur); if((e.target.id==='tq'||e.target.id==='ta')&&it?.kohtml&&!it.custom){edit(k=>{k.q=$('#tq').value; k.a=$('#ta').value; k.c2={anchor:it.kohtml.anchor,body:qaJoin(k.q,k.a,'').replace(/\n/g,'')}}); prev(); return}}
   if(e.target.id==='tq'&&items.find(x=>x.id===cur)?.kind==='cafe'){edit(k=>{k.q=e.target.value; if(typeof k.a!=='string') k.a=$('#ta').value}); prev(); return}
   if(e.target.id==='ta'&&items.find(x=>x.id===cur)?.kind==='cafe'){edit(k=>{k.a=e.target.value; if(typeof k.q!=='string') k.q=$('#tq').value}); prev(); return}
   if(e.target.id==='ta') {edit(k=>{k.a=e.target.value; if(k.a&&(!k.tr||k.tr==='none')) k.tr='draft'}); prev(); const r=document.querySelector('input[name=tr][value=draft]'); if(r&&KO[cur].tr==='draft') r.checked=true}
@@ -718,6 +720,10 @@ function hubWalk(parts,path,fn){for(const p of parts){ if(!p||typeof p!=='object
 function hubScan(){for(const t in HUB) JSON.stringify(HUB[t]).replace(/<span title=\\"([^"\\]*)\\" class=\\"((?:icon|symbol)-[a-z0-9_]+)\\"><\/span>/g,(m,ti,c)=>{SPANT[c]=SPANT[c]||ti})}
 const toEd=h=>String(h||'').replace(/<span title="[^"]*" class="icon-([a-z0-9_]+)"><\/span>/g,'[$1]').replace(/<span title="[^"]*" class="symbol-([a-z0-9_]+)"><\/span>/g,'[sym:$1]');
 const fromEd=t=>String(t||'').replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>{const sr=symRef(c); return `${esc(l||cname(c))}${!l&&p&&csub(c)?'<i>('+esc(csub(c))+')</i>':''}${sr?'('+sr+')':''}`}).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
+// 허브 챕터 2 FAQ 탭 본문(HTML) → 편집 칸 서식. ‘이름(확장 기호 번호)’ 카드 표기는 [card:번호]로
+function c2Ed(i){const P=qaSplit(i.kohtml.body)||{q:'',a:toEd(i.kohtml.body)}; const cards=[...new Set([...(i.cards||[]),...(i.pcards||[])])];
+  const cv=t=>String(t).replace(/([^‘’“”()<>\[\]]+?)\((<span title="[^"]*" class="[a-z0-9_\-]+"><\/span> \d+)\)/g,(m,n,sr)=>{const c=cards.find(c=>cname(c)===n.trim()&&symRef(c)===sr); return c?n.slice(0,n.length-n.trimStart().length)+'[card:'+c+']':m});
+  return {q:cv(P.q),a:cv(P.a)}}
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 // 질문/답변/출처만으로 된 본문은 칸을 나눠 고침
 function qaSplit(body){const P=[...String(body).matchAll(/<p class="(question|answer|cite)">([\s\S]*?)<\/p>/g)]; const rest=String(body).replace(/<p class="(question|answer|cite)">[\s\S]*?<\/p>/g,'').replace(/<!--[\s\S]*?-->/g,'').trim();  // 작성용 주석(<!-- last FAQ: 117 --> 등)은 무시 if(!P.length||rest) return null;
