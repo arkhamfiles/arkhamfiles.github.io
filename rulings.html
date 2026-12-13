@@ -190,8 +190,20 @@ function symRef(code){
   const ps=d&&PACKSYM[d.p]; if(ps) return `<span title="${ps[1]}" class="${ps[0]}"></span> ${parseInt(base,10)-ps[2]}`;
   let s=(d&&CAMPX[d.p])||SYM[base.slice(0,2)];
   if(!s||!/^\d{5}$/.test(base)) return '';
-  return `<span title="${s[1]}" class="${s[0]}"></span> ${parseInt(base.slice(2),10)}`;
+  const nb=parseInt(base.slice(2),10); return `<span title="${s[1]}" class="${s[0]}"></span> ${d&&CAMPX[d.p]&&nb>500?nb-500:nb}`;  // 캠페인 확장 카드는 인쇄 번호 = 코드 뒷자리 - 500
 }
+// 허브 본문(HTML)에 글자로만 든 ‘이름(기호 번호)’ 카드 표기를 다른 항목과 같은 점선 카드 링크로(사용자 12/12: 항목 종류마다 표시가 달라지면 안 됨)
+let _CR=null, _CN=null;
+function _nk(s){return String(s).replace(/<[^>]+>/g,'').replace(/[\s:“”"]/g,'')}
+function _near(a,b){ if(a===b) return true; if(Math.abs(a.length-b.length)>1||a.length<3) return false; let d=0; for(let i=0,j=0;i<a.length||j<b.length;){ if(a[i]===b[j]){i++;j++;continue} if(++d>1) return false; if(a.length>b.length) i++; else if(b.length>a.length) j++; else {i++;j++} } return true}
+function linkCards(h){
+  if(!_CR){_CR={};_CN={}; for(const c in D.cards){const d=D.cards[c], m=String(symRef(c)).match(/class="([^"]+)"><\/span> (\d+)$/); if(d&&d.n&&m){const k=m[1]+'|'+m[2]; const nk=_nk(d.n)+'|'+k; if(!_CR[nk]) _CR[nk]=c; (_CN[k]=_CN[k]||[]).push(c)}}}
+  return String(h).replace(/(<a\b[\s\S]*?<\/a>)|((?:“[^”<>]{1,30}”)?[^‘’“”()<>]{0,40}?)((?:\s?(?:\((?:<i>)?[^()<>‘’“”]{1,16}(?:<\/i>)?\)|<i>\([^()<>]{1,16}\)<\/i>))?)(\s?)\((<span title="[^"]*" class="([a-z0-9_\-]+)"><\/span> (\d+)([ab]|\/\d+)?((?:, (?:<span title="[^"]*" class="[a-z0-9_\-]+"><\/span> )?\d+[ab]?)*))\)/g,(m,a,n,lv,sp,sr,cls,num)=>{
+    if(a) return a;
+    for(let i=0;i<n.length;i++){ if(i&&!/[\s>]/.test(n[i-1])) continue; const raw=n.slice(i), nm=raw.trim(); if(!nm) continue; const nk=_nk(nm), k=cls+'|'+parseInt(num,10);
+      let c=_CR[nk+'|'+k]; if(!c){const cs=(_CN[k]||[]).filter(x=>_near(_nk(D.cards[x].n),nk)); if(cs.length) c=cs[0]}
+      if(c) return n.slice(0,i)+raw.match(/^\s*/)[0]+`<a class="card-link" data-code="${esc(c)}" href="https://ko.arkhamdb.com/card/${esc(c)}" target="_blank" rel="noopener">${nm}${lv}${sp}(${sr})</a>`}
+    return m})}
 function cardRef(code,label,sub){  // ‘이름(기호 번호)’ — 허브 본문 표기, sub: 별칭(기울임 괄호)
   const d=D.cards[code]; const name=label||(d?d.n:code); const sr=symRef(code);
   return `<a class="card-link" data-code="${esc(code)}" href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">${esc(name)}${sub?'<i>('+esc(sub)+')</i>':''}${sr?'('+sr+')':''}</a>`;
@@ -278,7 +290,8 @@ function title(it,s){
   return t+status(it);
 }
 // 허브 FAQ 탭, 규칙 보충 해설 항목(ArkhamDB 문단과 같아 병합): 출처 줄이 허브 항목 링크(마우스를 올리면 미리보기)
-const hubSrc=it=>`${it.tab==='notes'?'규칙 보충 해설':'공식 FAQ'}: <a class="rule-link" data-id="${esc(it.anchor)}" href="${hubHref(it.anchor,SITE)}">${it.title||esc(it.anchor)}</a>`;
+const HUBOK={email:'커뮤니티 룰링(FFG 규칙팀 이메일 답변)',discord:'커뮤니티 룰링(디스코드 답변)',adb:'ArkhamDB 룰링',faq:'공식 FAQ',notes:'규칙 보충 해설',kor:'한국어판 정오',korr:'한국어판 룰링',designer:'번역 시 디자이너 질의응답'};
+const hubSrc=it=>`${HUBOK[it.ko&&it.ko.okind]||(it.tab==='notes'?'규칙 보충 해설':'공식 FAQ')}${it.ko&&it.ko.odate?'('+esc(it.ko.odate)+')':''}: <a class="rule-link" data-id="${esc(it.anchor)}" href="${hubHref(it.anchor,SITE)}">${it.title||esc(it.anchor)}</a>`;
 function cite(it){
   if(it.kind==='hub') return '출처 - '+hubSrc(it);
   if(it.kind==='cafe'&&it.ocls==='unk') return '출처 - 구 허브 FAQ(출처 확인 중)';  // 구 허브 FAQ 중 실제 출처를 아직 못 정한 항목(json/cafe_origin.json)
@@ -290,8 +303,8 @@ function cite(it){
 }
 function entry(it,s){
   let b='';
-  if(it.kind==='hub') b=it.body;
-  else if(it.ko_html) b=it.ko_html.body+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
+  if(it.kind==='hub') b=linkCards(it.body);
+  else if(it.ko_html) b=linkCards(it.ko_html.body)+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
   else if(it.kind==='cafe'||it.kind==='kor'||it.kind==='notes') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer')+(it.kind==='mail'||!String(it.a_en||'').trim()?'':
     `<details class="sf-orig"><summary>영문 원문</summary><div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div></details>`);
@@ -399,8 +412,8 @@ function srcLabel(it){  // 카드 블록 판정 머리에 한 번만 쓰는 출�
 }
 function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 + 본문 + 출처
   let b='';
-  if(it.kind==='hub') b=it.body;
-  else if(it.ko_html) b=it.ko_html.body+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
+  if(it.kind==='hub') b=linkCards(it.body);
+  else if(it.ko_html) b=linkCards(it.ko_html.body)+`<p class="sf-cards"><a href="${SITE}?tab=chapter_2&sub=faq#${it.ko_html.anchor}">허브 챕터 2 FAQ에서 보기</a></p>`;
   else if(it.kind==='cafe'||it.kind==='kor'||it.kind==='notes') b=(it.q_ko?fmt(it.q_ko,'question'):'')+fmt(it.a_ko,'answer');
   else if(it.ko&&it.ko.a) b=(it.ko.q?fmt(it.ko.q,'question'):'')+fmt(it.ko.a,'answer'), b=(it.kind==='mail'&&it.ko.fix)?`<div class="sf-old">${b}</div>`:b;
   else b=`<div lang="en">${it.q_en?fmt(it.q_en,'question'):''}${fmt(it.a_en,'answer')}</div>`;
