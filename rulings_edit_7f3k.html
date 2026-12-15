@@ -108,7 +108,7 @@ body{margin:0}
 .ed-item .q{font-size:.84rem;margin-top:.2rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .st.off{color:#9a2a2a;font-weight:600}.st.on{color:#2f6b2f;font-weight:600}
 .st-na{color:#4a5a7a}.st-adopt{color:#2f6b2f}.st-caution{color:#a46500}.st-reject{color:#9a2a2a}.st-none{color:var(--muted)}
-.rvk{color:#2f6b2f;font-weight:800}.rvs{color:#b07a1a;font-weight:800}
+.ed-side label.z{opacity:.45}.rvk{color:#2f6b2f;font-weight:800}.rvs{color:#b07a1a;font-weight:800}
 .ed-rv{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0 0 .6rem;padding:.45rem .6rem;border:1px dashed var(--line);border-radius:var(--rounded);background:#faf8f3}.ed-rv.on{border-style:solid;border-color:#9cc49c;background:#eef6ee}
 .ed-rv button{font:inherit;font-size:.85rem;padding:.3rem .7rem;border:1px solid var(--line);background:#fff;border-radius:var(--rounded);cursor:pointer}.ed-rv button[aria-pressed=true]{background:#2f6b2f;color:#fff;border-color:#2f6b2f}
 .new{color:#fff;background:var(--crim);border-radius:.2rem;padding:0 .3rem;font-weight:700}
@@ -397,19 +397,22 @@ const ver=it=>(KO[it.id]?.v)||(it.hubko||it.hub||it.custom?'adopt':'none');
 const trs=it=>it.hubko?'reviewed':(KO[it.id]?.tr||'none');
 
 function side(){
-  const cc={}; items.forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
+  // 거르기 숫자는 다른 거르기 조건을 모두 반영한 수(사용자 12/15: 숫자는 있는데 목록이 비는 일 없게). 그 묶음 자신의 조건만 빼고 셈
+  const fac=(g,extra)=>{const s0=F[g]; F[g]=extra||new Set(); const L=items.filter(match); F[g]=s0; return L};
+  const tally=(L,fn)=>{const m={};L.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
+  const cc={}; fac('ch').forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
   const P0=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub&&!i.off);
-  const cnt=(fn)=>{const m={};P.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
-  const cs={}; P0.forEach(i=>cs[i.kind]=(cs[i.kind]||0)+1); const cv=cnt(ver), ct=cnt(trs), cf=cnt(i=>flags[i.id]||'');
-  const box=(grp,key,label,n)=>`<label><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
+  const cs=tally(fac('src'),i=>i.kind), cv=tally(fac('ver').filter(i=>!i.hub&&!i.off),ver), ct=tally(fac('tr').filter(i=>!i.hub&&!i.off),trs), cf=tally(fac('flag').filter(i=>!i.hub&&!i.off),i=>flags[i.id]||''), cr=tally(fac('rv').filter(i=>!i.off),rv);
+  const Ld=fac('dup').filter(i=>!i.hub), nOff=fac('dup',new Set(['off'])).filter(i=>i.off).length;
+  const box=(grp,key,label,n)=>`<label${n?'':' class="z"'}><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
   const done=P.filter(i=>ver(i)!=='none').length, hid=i=>ver(i)==='reject'||ver(i)==='na', trd=P.filter(i=>!hid(i)&&trs(i)!=='none').length, need=P.filter(i=>!hid(i)).length;
   $('#side').innerHTML=`<h4>검색</h4><input type="search" id="q" placeholder="카드 이름, 문구, 번호" value="${esc(F.q)}">`+
-    `<h4>챕터</h4>`+Object.keys(CH).filter(k=>cc[k]).map(k=>box('ch',k,CH[k],cc[k])).join('')+
-    `<h4>검토</h4>`+Object.keys(RV).map(k=>box('rv',k,RV[k],P0.filter(i=>!i.off&&rv(i)===k).length)).join('')+
-    `<h4>출처</h4>`+Object.keys(KIND).filter(k=>cs[k]).map(k=>box('src',k,KIND[k],cs[k])).join('')+
+    `<h4>챕터</h4>`+Object.keys(CH).filter(k=>items.some(i=>chs(i).has?chs(i).has(k):[...chs(i)].includes(k))).map(k=>box('ch',k,CH[k],cc[k])).join('')+
+    `<h4>검토</h4>`+Object.keys(RV).map(k=>box('rv',k,RV[k],cr[k])).join('')+
+    `<h4>출처</h4>`+Object.keys(KIND).filter(k=>items.some(i=>i.kind===k)).map(k=>box('src',k,KIND[k],cs[k])).join('')+
     `<h4>판정</h4>`+Object.keys(VER).map(k=>box('ver',k,VER[k][0],cv[k])).join('')+
     `<h4>번역</h4>`+Object.keys(TR).map(k=>box('tr',k,TR[k],ct[k])).join('')+
-    `<h4>ArkhamDB 정리</h4>`+box('dup','cand','FAQ 인용 후보(허브와 겹칠 수 있음)',P.filter(i=>dupKey(i)==='cand').length)+box('dup','done','허브 항목과 이음',P.filter(i=>dupKey(i)==='done').length)+box('dup','off','허브에 안 실림(문단이 모두 빠짐)',P0.filter(i=>i.off).length)+
+    `<h4>ArkhamDB 정리</h4>`+box('dup','cand','FAQ 인용 후보(허브와 겹칠 수 있음)',Ld.filter(i=>!i.off&&dupKey(i)==='cand').length)+box('dup','done','허브 항목과 이음',Ld.filter(i=>!i.off&&dupKey(i)==='done').length)+box('dup','off','허브에 안 실림(문단이 모두 빠짐)',nOff)+
     `<h4>받기 결과</h4>`+box('flag','new','새 항목',cf.new)+box('flag','chg','문구 변경',cf.chg)+
     `<h4>진척${F.ch.size?' ('+[...F.ch].map(k=>CH[k]).join(', ')+')':''}</h4><div class="ed-prog">검토 완료 ${P0.filter(i=>!i.off&&rv(i)==='done').length} / ${P0.filter(i=>!i.off).length}<div class="ed-meter"><i style="width:${P0.filter(i=>!i.off).length?P0.filter(i=>!i.off&&rv(i)==='done').length/P0.filter(i=>!i.off).length*100:0}%"></i></div>판정 ${done} / ${P.length}<div class="ed-meter"><i style="width:${P.length?done/P.length*100:0}%"></i></div>번역 ${trd} / ${need} (기각, 해당 없음 제외)<div class="ed-meter"><i style="width:${need?trd/need*100:0}%"></i></div>${ADB._fetched?'ArkhamDB 받은 날 '+esc(ADB._fetched.slice(0,10)):'ArkhamDB 룰링 아직 안 받음'}</div>`;
 }
@@ -694,7 +697,7 @@ function refresh(keepPane){side(); list(); if(!keepPane) pane()}
 
 document.addEventListener('input',e=>{
   if(e.target.tagName==='TEXTAREA') grow(e.target);
-  if(e.target.id==='q'){F.q=e.target.value; LIM=300; list(); return}
+  if(e.target.id==='q'){F.q=e.target.value; LIM=300; list(); clearTimeout(side._t); side._t=setTimeout(()=>{const a=document.activeElement?.id==='q', c=$('#q')?.selectionStart; side(); if(a){const q=$('#q'); q.focus(); q.setSelectionRange(c,c)}},350); return}
   if(e.target.dataset&&e.target.dataset.ctx){const id='card:'+e.target.dataset.ctx; KO[id]={...(KO[id]||{}),x:e.target.value,at:new Date().toISOString()}; setDirty(true); stash(); return}
   if(e.target.id==='tq') {edit(k=>k.q=e.target.value); prev()}
   if(e.target.id==='oq'||e.target.id==='oa'){const f=e.target.id==='oq'?'qe':'ae'; if(CUST.some(x=>x.id===cur)) editC(c=>c[f]=e.target.value); else edit(k=>k[f]=e.target.value); return}
@@ -714,7 +717,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='cCards'){editC(c=>c.cards=e.target.value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean)); $('#cCardNames').textContent=CUST.find(x=>x.id===cur).cards.map(x=>cname(x)+' '+x).join(', ')}
 });
 document.addEventListener('change',e=>{
-  if(e.target.dataset.g){const g=e.target.dataset.g, s=F[g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); if(g==='ch'){try{localStorage.setItem('rulingEditor.ch',[...s].join(','))}catch(_){} side(); } list(); return}
+  if(e.target.dataset.g){const g=e.target.dataset.g, s=F[g]; e.target.checked?s.add(e.target.value):s.delete(e.target.value); if(g==='ch'){try{localStorage.setItem('rulingEditor.ch',[...s].join(','))}catch(_){}} side(); list(); return}
   if(e.target.name==='tr'){edit(k=>k.tr=e.target.value); refresh(true)}
   if(e.target.dataset.hubp!=null){const v=e.target.value.trim(); if(!hubNode(v)) return; const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+e.target.dataset.hubp]); edit(k=>{k.hubp={...(k.hubp||{}),[h]:v}}); side(); list(); pane(); return}
   if(e.target.dataset.hide!=null){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+e.target.dataset.hide]); edit(k=>{const S=new Set(k.hide||[]); e.target.checked?S.add(h):S.delete(h); k.hide=[...S]; if(!k.hide.length) delete k.hide}); e.target.closest('.dp').classList.toggle('off',e.target.checked); return}
