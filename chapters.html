@@ -227,6 +227,7 @@ body:not([data-chapter="c2"]) .subtab.c2only{display:none;}
 /* 챕터 2 목차: 챕터 1과 같은 들여쓰기 리듬(제목 8px, 항목 19px 텍스트 시작선) */
 .toc-panel[data-ch="c2"] .idx-section-title a.sec-jump{padding-left:.5rem;}
 .toc-panel[data-ch="c2"] .idx-item{padding-left:1.2rem;}
+.toc-panel.nativetoc[data-ch="c2"] .idx-item{padding-left:.5rem;}
 /* 규칙서 도해 이미지 */
 .rb-fig{margin:.9rem 0 0;text-align:center;}
 .rb-fig img{max-width:100%;height:auto;}
@@ -1241,11 +1242,28 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
 
 
 </div>
-<div class="toc-panel toc" data-sub="errata" data-ch="c2">
-<div class="idx-section" data-section="c2sec-notes_and_errata"><div class="idx-section-title"><a class="sec-jump" href="#c2sec-notes_and_errata">참고 사항 및 정오</a></div><a class="idx-item" href="#c2-erra-rulebook_errata" data-title="규칙서 정오표 rulebook errata">규칙서 정오표</a><a class="idx-item" href="#c2-erra-campaign_guide_errata" data-title="캠페인 안내서 정오표 campaign guide errata">캠페인 안내서 정오표</a><a class="idx-item" href="#c2-erra-card_errata" data-title="카드 정오표 card errata">카드 정오표</a></div>
+<div class="toc-panel toc nativetoc" data-sub="errata" data-ch="c2">
+
+<ul>
+	<li><a class="idx-item  " href="#c2-erra-card_errata" data-title="플레이어 카드">플레이어 카드</a></li>
+	<ul>
+		<li><a class="idx-item  " href="#c2errata-12001" data-title="다니엘라 레예스 ( 1)">다니엘라 레예스 (<span title="기본판(2026)" class="sym2-core26"></span> 1)</a></li>
+		<li><a class="idx-item  " href="#c2errata-60565" data-title="비밀 은신처 ( 15)">비밀 은신처 (<span title="미겔 데 라 크루스" class="sym2-miguel"></span> 15)</a></li>
+	</ul>
+	<li><a class="idx-item  " href="#c2-erra-scenario_errata" data-title="시나리오 카드">시나리오 카드</a></li>
+	<li><a class="idx-item  " href="#c2-erra-campaign_guide_errata" data-title="캠페인 안내서">캠페인 안내서</a></li>
+	<li><a class="idx-item  " href="#c2-erra-rulebook_errata" data-title="규칙서">규칙서</a></li>
+</ul>
+
+
 </div>
-<div class="toc-panel toc" data-sub="taboo" data-ch="c2">
-<div class="idx-section" data-section="c2sec-list_of_taboos"><div class="idx-section-title"><a class="sec-jump" href="#c2sec-list_of_taboos">금기 목록</a></div><a class="idx-item" href="#c2-tabo-chained_unchained" data-title="속박/강화 chained / unchained">속박/강화</a><a class="idx-item" href="#c2-tabo-mutated" data-title="변형 mutated">변형</a><a class="idx-item" href="#c2-tabo-forbidden" data-title="금지 forbidden">금지</a></div>
+<div class="toc-panel toc nativetoc" data-sub="taboo" data-ch="c2">
+
+<ul>
+	<li><a class="idx-item  " href="#c2taboo-V1" data-title="챕터 2 금기 목록 1 (2611)">챕터 2 금기 목록 1 (2611)</a></li>
+</ul>
+
+
 </div>
 <div class="toc-panel toc" data-sub="modreprints" data-ch="c2">
 <div class="idx-section" data-section="c2sec-modified_reprints"><div class="idx-section-title"><a class="sec-jump" href="#c2sec-modified_reprints">개정되어 재수록된 카드</a></div></div>
@@ -9640,11 +9658,61 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
 
 </div>
 <div class="content-panel" data-sub="notes" data-ch="c2"><div class="np-placeholder"><h2>준비 중</h2><p>챕터 2의 「규칙 보충 해설」은 아직 준비되지 않았습니다.</p><p>챕터 2 출시 콘텐츠가 확정되면 이 자리에 표시됩니다.</p></div></div>
-<div class="content-panel grimoire-list" data-sub="taboo" data-ch="c2">
-<section class="ch2-section" id="c2sec-list_of_taboos"><h2 class="subsec-title">금기 목록</h2><div class="block-body sec-intro"><p>금기 목록은 시간이 지남에 따라 덱 구성 환경에 변화를 주기 위해 고안된 선택적인 카드 조정 목록으로, 조사자의 능력과 시나리오 난이도 사이에서 건전한 균형을 유지하기 위해 고안되었습니다. 금기 목록의 변경 사항을 반드시 따를 필요는 없지만, 따르기로 했다면 모든 내용을 따라야 합니다(금기 목록 중 일부만을 취사선택할 수는 없습니다). 플레이 그룹 내의 각 조사자는 금기 목록을 따를지 말지를 각자 선택해도 됩니다.</p><p>본 목록에 포함된 한국어판 미출시 카드는 편의상 영문 명칭으로 표기합니다.</p></div></section>
-<article class="rules-block entry" id="c2-tabo-chained_unchained"><h3 class="block-title">속박/강화</h3><div class="block-body"><p>속박/강화 범주의 카드는 아래와 같이 경험치 비용이 증가하거나 감소합니다. 카드의 레벨은 동일하고, 해당 카드를 구입하거나 해당 카드로(혹은 해당 카드에서) 향상시킬 때 소비하는 경험치만 바뀝니다.</p><ul><li>구사일생(<span title="기본판(2026)" class="sym2-core26"></span> 82): +2 경험치</li></ul></div></article>
-<article class="rules-block entry" id="c2-tabo-mutated"><h3 class="block-title">변형</h3><div class="block-body"><p>변형 범주의 카드는 아래와 같이 문구, 비용, 아이콘이 추가되거나 바뀝니다.</p><ul><li>마커스 생스택(<span title="앙드레 파텔" class="sym2-andre"></span> 12, <span title="앙드레 파텔" class="sym2-andre"></span> 25): 이 카드의 강제 기능은 이제 “<b>강제</b> - 당신이 능력 테스트에 실패한 후: ‘마커스 생스택’을 소진하거나, ‘마커스 생스택’에게 공포를 1 줍니다.”입니다.</li><li>탈주(<span title="앙드레 파텔" class="sym2-andre"></span> 20, <span title="앙드레 파텔" class="sym2-andre"></span> 23): 이 카드는 더 이상 <span title="와일드" class="icon-wild"></span> 능력 아이콘을 갖지 않습니다.</li><li>망원 관찰(<span title="미겔 데 라 크루스" class="sym2-miguel"></span> 13): 이 카드는 더 이상 ‘신속’ 키워드를 갖지 않습니다.</li><li>Chosen of Zburamoarte(피의 자손 93): 이 카드의 두 상시 기능은 이제 “…능력 테스트 동안 공개된 각 <span title="혈액" class="icon-blood"></span> 토큰을 ‘-2. 다른 토큰을 하나 더 공개합니다…’로 취급합니다”가 됩니다.</li></ul></div></article>
-<article class="rules-block entry" id="c2-tabo-forbidden"><h3 class="block-title">금지</h3><div class="block-body"><p>이 범주의 카드는 덱에 넣을 수 없습니다.</p><p>현재 금지된 카드는 없습니다.</p><p class="cont-plain"><i>지금 당장은 금지로부터 안전합니다. 물론 언제까지 그럴지는 모르지만...</i></p></div></article>
+<div class="content-panel grimoire-list nativecontent" data-sub="taboo" data-ch="c2">
+<h2 class="subsec-title" id="c2taboo-Intro">금기 목록</h2>
+<article class="rules-block"><div class="block-body"><p style="font-style: italic;">V1.0. 2026년 12월. (영문 『아컴 마도서』 v1.2 기준)</p><p>금기 목록은 시간이 지남에 따라 덱 구성 환경에 변화를 주기 위해 고안된 선택적인 카드 조정 목록으로, 조사자의 능력과 시나리오 난이도 사이에서 건전한 균형을 유지하기 위해 고안되었습니다. 금기 목록의 변경 사항을 반드시 따를 필요는 없지만, 따르기로 했다면 모든 내용을 따라야 합니다(금기 목록 중 일부만을 취사선택할 수는 없습니다). 플레이 그룹 내의 각 조사자는 금기 목록을 따를지 말지를 각자 선택해도 됩니다.</p><p>챕터 2의 금기 목록은 『아컴 마도서』에 수록되어 함께 갱신됩니다. 챕터 1 카드에 적용하는 금기 목록은 챕터 1의 금기 목록 탭을 확인해 주시길 바랍니다.</p><p>본 목록에 포함된 한국어판 미출시 카드는 편의상 영문 명칭으로 표기하며, 추후 한국어판이 발매되는 경우 번역이 변경될 수 있음을 참고해주십시오.</p></div></article>
+<article class="rules-block TABOO_C2_V1" id="c2taboo-V1"><h3 class="block-title">챕터 2 금기 목록 1 (2611)</h3><div class="block-body">
+    
+    <p>본 금기 목록은 &lt;증발해버린 흔적&gt; 출시에 맞춰 공개된 『아컴 마도서』 v1.2에 처음 수록된 버전입니다.</p>
+    
+    <h4>속박/강화</h4>
+    <p>속박/강화 범주의 카드는 아래와 같이 경험치 비용이 증가하거나 감소합니다. 카드의 레벨은 동일하고, 해당 카드를 구입하거나 해당 카드로(혹은 해당 카드에서) 향상시킬 때 소비하는 경험치만 바뀝니다.</p>
+    <ul>
+        <li>구사일생 (<span title="기본판(2026)" class="sym2-core26"></span> 82): +2 경험치</li>
+    </ul>
+    
+    <h4>변형</h4>
+    <p>변형 범주의 카드는 아래와 같이 문구, 비용, 아이콘이 추가되거나 바뀝니다.</p>
+    <ul>
+        <li>마커스 생스택 (<span title="앙드레 파텔" class="sym2-andre"></span> 12, <span title="앙드레 파텔" class="sym2-andre"></span> 25)</li>
+        <table><tbody>
+            <tr><th>기존 문구</th><th>변경 문구</th></tr>
+            <tr><td>
+                <b>강제</b> - 당신이 능력 테스트에 실패한 후: ‘마커스 생스택’에게 공포를 1 줍니다.
+            </td><td>
+                <b>강제</b> - 당신이 능력 테스트에 실패한 후: <span>‘마커스 생스택’을 소진하거나,</span> ‘마커스 생스택’에게 공포를 1 줍니다.
+            </td></tr>
+        </tbody></table>
+    
+        <li>탈주 (<span title="앙드레 파텔" class="sym2-andre"></span> 20, <span title="앙드레 파텔" class="sym2-andre"></span> 23)</li>
+        <table><tbody>
+            <tr><th>기존 아이콘</th><th>변경 아이콘</th></tr>
+            <tr><td>
+                능력 아이콘: <span title="민첩" class="icon-agility"></span> <span><span title="와일드" class="icon-wild"></span></span>
+            </td><td>
+                능력 아이콘: <span title="민첩" class="icon-agility"></span>
+            </td></tr>
+        </tbody></table>
+    
+        <li>망원 관찰 (<span title="미겔 데 라 크루스" class="sym2-miguel"></span> 13)</li>
+        <table><tbody>
+            <tr><th>기존 문구</th><th>변경 문구</th></tr>
+            <tr><td>
+                <span>신속.</span> 당신이 위치한 장소에 부착합니다. 장소당 <b><i>함정</i></b>은 1장으로 한정.
+            </td><td>
+                당신이 위치한 장소에 부착합니다. 장소당 <b><i>함정</i></b>은 1장으로 한정.
+            </td></tr>
+        </tbody></table>
+    
+        <li>Chosen of Zburamoarte (피의 자손 93): 이 카드의 두 상시 기능은 이제 “…능력 테스트 동안 공개된 각 <span title="혈액" class="icon-blood"></span> 토큰을 ‘-2. 다른 토큰을 하나 더 공개합니다…’로 취급합니다”가 됩니다.</li>
+    </ul>
+    
+    <h4>금지</h4>
+    <p>이 범주의 카드는 덱에 넣을 수 없습니다.</p>
+    <ul>
+        <li>현재 금지된 카드는 없습니다.</li>
+    </ul>
+</div></article>
 </div>
 <div class="content-panel grimoire-list nativecontent" data-sub="starter" data-ch="c2">
 <h2 class="subsec-title" id="c2starter-Intro">초심자용 덱</h2>
@@ -10108,12 +10176,37 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
 </ul>
 </div></article>
 </div>
-<div class="content-panel grimoire-list" data-sub="errata" data-ch="c2">
-<section class="ch2-section" id="c2sec-notes_and_errata"><h2 class="subsec-title">참고 사항 및 정오</h2><div class="block-body sec-intro"><p>이곳에는 특정 카드나 규칙서의 특정 부분에 관한 참고 사항과 정오가 수록되어 있습니다. 항목별로 처음 수록된 문서 버전을 함께 표기해 두었으므로, 각각의 변경이 언제 이루어졌는지에 대한 이력을 확인할 수 있습니다.</p><p>정오는 해당 카드에 원래 인쇄된 정보를 대체합니다. 이곳에 정오가 실려 있지 않은 한, 모든 카드는 영문판 인쇄본(및 그에 관련된 모든 정보)이 가장 정확한 것으로 간주되며 항상 다른 인쇄본보다 우선합니다. 다른 인쇄본이란 한국어판과 같이 타 언어로 번역된 카드, 프로모션/이벤트 배포 카드, 별도 제품에 수록된 카드를 모두 포함합니다.</p><p>2026년 이전에 발매된 모든 &lt;아컴호러 카드게임&gt; 제품에 대한 참고 사항과 정오는 &lt;아컴호러 카드게임&gt; 허브의 챕터 1 페이지에서 확인하실 수 있습니다.</p></div></section>
-<article class="rules-block entry" id="c2-erra-rulebook_errata"><h3 class="block-title">규칙서 정오표</h3><div class="block-body"><p>한국어판 기준, 아직 공식적으로 보고된 규칙서 오류 내역은 없습니다. 추후 업데이트에서 추가될 예정입니다.</p></div></article>
-<article class="rules-block entry" id="c2-erra-campaign_guide_errata"><h3 class="block-title">캠페인 안내서 정오표</h3><div class="block-body"><p>한국어판 기준, 아직 공식적으로 보고된 캠페인 안내서 오류 내역은 없습니다. 추후 업데이트에서 추가될 예정입니다.</p></div></article>
-<article class="rules-block entry" id="c2-erra-card_errata"><h3 class="block-title">카드 정오표</h3><div class="block-body"><p class="new">다니엘라 레예스(<span title="기본판(2026)" class="sym2-core26"></span> 1): 이 카드의 <span title="고대 표식" class="icon-elder_sign"></span> 효과는 다음과 같아야 합니다: “+1. 당신이 위치한 장소에 있는 적 하나에게 피해를 1 줘도 됩니다.”</p><p class="new">비밀 은신처(<span title="미겔 데 라 크루스" class="sym2-miguel"></span> 15): 이 카드의 <span title="반응 격발" class="icon-reaction"></span> 기능은 <b>강제</b> 기능이어야 합니다.</p></div></article>
-
+<div class="content-panel grimoire-list nativecontent" data-sub="errata" data-ch="c2">
+<h2 class="subsec-title" id="c2errata-Errata">정오표</h2>
+<article class="rules-block"><div class="block-body"><p><i>v1. 2026년 12월 (영문 『아컴 마도서』 v1.2 기준)</i></p><p>이곳에는 특정 카드나 규칙서의 특정 부분에 관한 참고 사항과 정오가 수록되어 있습니다. 항목별로 처음 수록된 문서 버전을 함께 표기해 두었으므로, 각각의 변경이 언제 이루어졌는지에 대한 이력을 확인할 수 있습니다.</p><p>정오는 해당 카드에 원래 인쇄된 정보를 대체합니다. 이곳에 정오가 실려 있지 않은 한, 모든 카드는 영문판 인쇄본(및 그에 관련된 모든 정보)이 가장 정확한 것으로 간주되며 항상 다른 인쇄본보다 우선합니다. 다른 인쇄본이란 한국어판과 같이 타 언어로 번역된 카드, 프로모션/이벤트 배포 카드, 별도 제품에 수록된 카드를 모두 포함합니다.</p><p>2026년 이전에 발매된 모든 &lt;아컴호러 카드게임&gt; 제품에 대한 참고 사항과 정오는 &lt;아컴호러 카드게임&gt; 허브의 챕터 1 페이지에서 확인하실 수 있습니다.</p></div></article>
+<article class="rules-block" id="c2-erra-card_errata"><h3 class="block-title">플레이어 카드</h3><div class="block-body"><article class="rules-block subcard new" id="c2errata-12001"><h3 class="block-title">다니엘라 레예스 (<span title="기본판(2026)" class="sym2-core26"></span> 1)</h3><div class="block-body"><p>본 카드의 <span title="고대 표식" class="icon-elder_sign"></span> 효과로 주는 피해를 선택할 수 있도록 수정되었습니다. (『아컴 마도서』 v1.2)</p><table><tbody>
+    <tr><th></th><th>기존 문구</th><th>개정 문구</th></tr>
+    <tr>
+    <th>문구</th>
+    <td>
+        <span title="고대 표식" class="icon-elder_sign"></span> 효과: +1. 당신이 위치한 장소에 있는 적 하나에게 피해를 1 <span>줍니다</span>.
+    </td>
+    <td>
+        <span title="고대 표식" class="icon-elder_sign"></span> 효과: +1. 당신이 위치한 장소에 있는 적 하나에게 피해를 1 <span>줘도 됩니다</span>.
+    </td>
+    </tr>
+</tbody></table></div></article>
+<article class="rules-block subcard new" id="c2errata-60565"><h3 class="block-title">비밀 은신처 (<span title="미겔 데 라 크루스" class="sym2-miguel"></span> 15)</h3><div class="block-body"><p>라운드가 끝날 때 발동하는 기능이 <span title="반응 격발" class="icon-reaction"></span> 기능에서 <b>강제</b> 기능으로 수정되었습니다. (『아컴 마도서』 v1.2)</p><table><tbody>
+    <tr><th></th><th>기존 문구</th><th>개정 문구</th></tr>
+    <tr>
+    <th>문구</th>
+    <td>
+        <span><span title="반응 격발" class="icon-reaction"></span></span> 라운드가 끝날 때, 이 장소에 있는 모든 조사자는 각자 다음 중 하나를 선택해도 됩니다: 카드 1장 뽑기/자원 1개 획득하기/피해 1 회복하기/공포 1 회복하기.
+    </td>
+    <td>
+        <span><b>강제</b> -</span> 라운드가 끝날 때, 이 장소에 있는 모든 조사자는 각자 다음 중 하나를 선택해도 됩니다: 카드 1장 뽑기/자원 1개 획득하기/피해 1 회복하기/공포 1 회복하기.
+    </td>
+    </tr>
+</tbody></table></div></article>
+</div></article>
+<article class="rules-block" id="c2-erra-scenario_errata"><h3 class="block-title">시나리오 카드</h3><div class="block-body"><p>한국어판 기준, 아직 공식적으로 보고된 시나리오 카드 오류 내역은 없습니다. 추후 업데이트에서 추가될 예정입니다.</p></div></article>
+<article class="rules-block" id="c2-erra-campaign_guide_errata"><h3 class="block-title">캠페인 안내서</h3><div class="block-body"><p>한국어판 기준, 아직 공식적으로 보고된 캠페인 안내서 오류 내역은 없습니다. 추후 업데이트에서 추가될 예정입니다.</p></div></article>
+<article class="rules-block" id="c2-erra-rulebook_errata"><h3 class="block-title">규칙서</h3><div class="block-body"><p>한국어판 기준, 아직 공식적으로 보고된 규칙서 오류 내역은 없습니다. 추후 업데이트에서 추가될 예정입니다.</p></div></article>
 </div>
 <div class="content-panel grimoire-list" data-sub="modreprints" data-ch="c2">
 <section class="ch2-section" id="c2sec-modified_reprints"><h2 class="subsec-title">개정되어 재수록된 카드</h2><div class="block-body sec-intro"><p>기존 제품에 수록되었던 몇몇 카드는 추후 발매되는 제품에서 다시 등장할 수 있습니다. 이러한 카드 대부분은 기존 그대로(혹은 원화/양식 개정만 거쳐) 재수록되지만, 몇몇 카드는 이전 버전과 게임 기능상 서로 구별되도록 변경되기도 합니다.</p><p>이러한 카드를 <b>개정되어 재수록된 카드</b>라고 일컫습니다. 이 카드들은 카드의 핵심 정체성은 유지한 채로, 오래된 카드를 새로운 환경에 맞게 조정한 것입니다.</p><ul><li>플레이어가 서로 다른 제품에서 나온 같은 카드의 두 가지 버전을 갖고 있고 두 버전이 게임 기능상 구별된다면, 그중 한 가지 버전의 카드(기존 혹은 개정되어 재수록된 카드)만을 덱에서 사용할 수 있습니다.<ul><li>이는 플레이어가 해당 카드를 덱에 몇 장 포함할 수 있는지와는 무관합니다.</li></ul></li></ul><p>다음은 개정되어 재수록된 카드 목록입니다:</p><ul><li>마체테(<span title="기본판(2026)" class="sym2-core26"></span> 20)</li><li>실험실 조교(<span title="기본판(2026)" class="sym2-core26"></span> 32)</li><li>불길한 예감(<span title="기본판(2026)" class="sym2-core26"></span> 64)</li><li>보호의 진(<span title="기본판(2026)" class="sym2-core26"></span> 65)</li><li>도축용 칼(<span title="기본판(2026)" class="sym2-core26"></span> 77)</li><li>배짱(<span title="기본판(2026)" class="sym2-core26"></span> 90)</li><li>손재주(<span title="기본판(2026)" class="sym2-core26"></span> 91)</li><li>제압(<span title="기본판(2026)" class="sym2-core26"></span> 92)</li><li>통찰력(<span title="기본판(2026)" class="sym2-core26"></span> 93)</li></ul></div></section>
@@ -10327,8 +10420,7 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
   /* ---------- FAQ/최후통첩/정오표 하이어라키 평탄화 (규칙 탭과 위계 통일) ----------
      패널 직속 그룹 카드 → 섹션 헤더(.sec-flat), 그 1단계 하위 카드 → 흰색 카드(.lv1) */
   ['faq','ultimatums','errata'].forEach(function(sub){
-    var panel=document.querySelector('.content-panel[data-ch="c1"][data-sub="'+sub+'"]');
-    if(!panel) return;
+    document.querySelectorAll('.content-panel.nativecontent[data-sub="'+sub+'"]').forEach(function(panel){
     [].slice.call(panel.children).forEach(function(card){
       if(!card.classList.contains('rules-block')) return;
       var body=card.querySelector(':scope>.block-body'); if(!body) return;
@@ -10336,10 +10428,10 @@ a.card-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
       if(!kids.length || !card.querySelector(':scope>.block-title')) return;
       card.classList.add('sec-flat');
       kids.forEach(function(k){k.classList.add('lv1');});
-    });
+    });});
   });
   /* 각 섹션 제목(h2) 뒤에 오는 id 없는 카드(도입문/플레이버 텍스트)는 카드 없이 배치 */
-  document.querySelectorAll('.content-panel[data-ch="c1"]>h2.subsec-title').forEach(function(h){
+  document.querySelectorAll('.content-panel[data-ch="c1"]>h2.subsec-title, .content-panel.nativecontent[data-ch="c2"]>h2.subsec-title').forEach(function(h){
     var n=h.nextElementSibling;
     while(n && n.tagName==='ARTICLE' && n.classList.contains('rules-block') && !n.id){
       n.classList.add('plain'); n=n.nextElementSibling;

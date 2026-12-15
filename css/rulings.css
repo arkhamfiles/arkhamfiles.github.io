@@ -213,6 +213,7 @@ body:not([data-chapter="c2"]) .subtab.c2only{display:none;}
 /* 챕터 2 목차: 챕터 1과 같은 들여쓰기 리듬(제목 8px, 항목 19px 텍스트 시작선) */
 .toc-panel[data-ch="c2"] .idx-section-title a.sec-jump{padding-left:.5rem;}
 .toc-panel[data-ch="c2"] .idx-item{padding-left:1.2rem;}
+.toc-panel.nativetoc[data-ch="c2"] .idx-item{padding-left:.5rem;}
 /* 규칙서 도해 이미지 */
 .rb-fig{margin:.9rem 0 0;text-align:center;}
 .rb-fig img{max-width:100%;height:auto;}
