@@ -75,6 +75,11 @@ ko_tr = {}
 p = f'{SITE}/json/scenario_faq_ko.json'
 if os.path.exists(p):
     ko_tr = J(p)
+    # 편집기 검토 표시(ck)는 편집용이라 빼고, 그것만 있던 항목은 없앰
+    for _k in list(ko_tr):
+        if isinstance(ko_tr[_k], dict) and 'ck' in ko_tr[_k]:
+            ko_tr[_k] = {a: b for a, b in ko_tr[_k].items() if a not in ('ck', 'at')} and {a: b for a, b in ko_tr[_k].items() if a != 'ck'}
+            if not ko_tr[_k]: del ko_tr[_k]
 
 def official(src, kind, label):
     for x in J(f'{META}/{src}'):
