@@ -154,6 +154,8 @@ def apply_c2(doc, ko_path=os.path.join(HERE, 'json', 'scenario_faq_ko.json')):
         if not c2 or not re.fullmatch(r'c2-faq-q\d+', c2.get('anchor', '')) or not c2.get('body'): continue
         pat = re.compile(r'(<article class="rules-block entry" id="%s"><h3 class="block-title">.*?</h3><div class="block-body">)(.*?)(</div></article>)' % c2['anchor'], re.S)
         doc = pat.sub(lambda m: m.group(1) + c2['body'] + m.group(3), doc, count=1)
+        if c2.get('title'):  # 제목도 편집기에서 고침
+            doc = re.sub(r'(<article class="rules-block entry" id="%s"><h3 class="block-title">)(.*?)(</h3>)' % c2['anchor'], lambda m: m.group(1) + c2['title'] + m.group(3), doc, count=1, flags=re.S)
     return doc
 
 
