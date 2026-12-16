@@ -376,6 +376,17 @@ def _qpart(body, n):  # 본문의 n번째 문답(질문 문단부터 다음 질�
     pos = [m.start() for m in re.finditer(r'<p class="question[" ]', body)]
     if n < 1 or n > len(pos): return body
     return body[pos[n - 1]:pos[n] if n < len(pos) else len(body)]
+# 편집기에서 허브 탭 항목의 실리는 곳을 정했으면(KO[허브 id].ocards/oplaces 등, 다른 항목과 같은 칸) 합친 룰링이 없어도 싣고,
+# 문답별로 나뉘어 실리던 항목은 하나로 모아 그 칸대로 실음
+_HUBO = ('ocards', 'olinks', 'oplaces', 'ocamp', 'oscen')
+for _b in _hn:
+    if not any(k in (ko_tr.get(_b) or {}) for k in _HUBO): continue
+    _ps = [h for h in list(_hubref) if h.partition('#')[0] == _b]
+    _all = [c for h in _ps for c in _hubref.pop(h)]
+    for f in (_hubscen, _hubcamp, _huben, _hubko):
+        _v = [f.pop(h) for h in _ps if h in f]
+        if _v: f[_b] = ({k: v for d in _v for k, v in d.items()} if isinstance(_v[0], dict) else [x for l in _v for x in l])
+    _hubref[_b] = _all
 for _h, _cs in _hubref.items():
     _base, _, _n = _h.partition('#')
     if _base not in _hn: continue
@@ -394,7 +405,7 @@ for _h, _cs in _hubref.items():
 #   ocamp, oscen: 예전 방식(캠페인 하나, 시나리오 하나). oplaces가 없을 때만 씀
 _campset = {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'}
 for it in items:
-    o = ko_tr.get(it['id']) or {}
+    o = ko_tr.get(it['anchor'] if it['kind'] == 'hub' and it['id'] == 'hub:' + it.get('anchor', '') else it['id']) or {}
     if not any(k in o for k in ('ocards', 'olinks', 'oplaces', 'ocamp', 'oscen')): continue
     it['orig'] = {'cards': list(it['cards']), 'camps': list(it['camps']), 'scen': list(it['scenarios'])}  # 편집기의 ‘자동으로 되돌리기’용
     if isinstance(o.get('ocards'), list): it['cards'] = [c for c in o['ocards'] if c]
