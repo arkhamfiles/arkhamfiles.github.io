@@ -134,8 +134,8 @@ for k, v in J(f'{SITE}/json/faq.json').items():
          'cards': v.get('card_list', []), 'scenarios': [], 'camps': [], 'via': []})
     if k in ko_tr and (ko_tr[k].get('v') or ko_tr[k].get('cm')): items[-1]['ko'] = {'v': ko_tr[k].get('v', ''), 'why': ko_tr[k].get('why', ''), 'cm': ko_tr[k].get('cm', '')}
     # 룰링 편집기에서 고친 한국어 문구(KO[id].q, a)가 있으면 그것으로 실음
-    if k in ko_tr and isinstance(ko_tr[k].get('a'), str) and ko_tr[k]['a'].strip():
-        items[-1]['q_ko'], items[-1]['a_ko'] = ko_tr[k].get('q', ''), ko_tr[k]['a']
+    if k in ko_tr and ((isinstance(ko_tr[k].get('a'), str) and ko_tr[k]['a'].strip()) or (isinstance(ko_tr[k].get('q'), str) and ko_tr[k]['q'].strip())):
+        items[-1]['q_ko'], items[-1]['a_ko'] = ko_tr[k].get('q', ''), ko_tr[k].get('a', '')
 
 # 허브 FAQ의 일반 규칙 항목 셋은 card_list가 바로 앞 항목과 어긋나 있음(예: ‘전용 카드’ 항목에 ‘자동 성공/실패’ 규칙 카드들이 붙음).
 # 첫 카드만 남기고 나머지 카드는 실제 내용이 맞는 항목으로 옮김
@@ -559,6 +559,7 @@ for it in items:
         _oc = (_corig.get(it['id']) or ['', ''])[0]
         it['ocls'] = _oc or 'unk'
         if not ok and _oc in ('adb', 'notes', 'designer'): ok = _oc
+    if not ok and o.get('odate') and it['kind'] in _STG0: ok = _STG0[it['kind']]  # 원래 분류 그대로 출처 표기(odate)만 바꾼 항목
     if ok not in ('email', 'discord', 'adb', 'faq', 'notes', 'kor', 'korr', 'designer') or it['kind'] not in ('adb', 'mail', 'rules', 'faq', 'general', 'cafe', 'errata'): continue
     if ok == _STG0.get(it['kind']) and not o.get('odate'): continue
     k0 = it['kind']; it['kind0'] = k0
