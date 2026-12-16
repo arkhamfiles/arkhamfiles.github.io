@@ -111,6 +111,7 @@ for it, (n, tl, bd) in zip(_gr, _c2):
     it['ko_html'] = {'title': tl, 'body': bd, 'anchor': f'c2-faq-q{n}'}
     _c2o = (ko_tr.get(it['id']) or {}).get('c2')  # 룰링 편집기에서 고친 본문(hub_c1_tabs.apply_c2와 같음)
     if _c2o and _c2o.get('anchor') == f'c2-faq-q{n}' and _c2o.get('body'): it['ko_html']['body'] = _c2o['body']
+    if _c2o and _c2o.get('anchor') == f'c2-faq-q{n}' and _c2o.get('title'): it['ko_html']['title'] = _c2o['title']
 
 # 허브 수록 공식 FAQ 한국어판(기존 사이트 데이터)
 def _qa_split(v):
@@ -183,7 +184,7 @@ if os.path.exists(_adb):
             it = {'id': r['id'], 'kind': 'adb', 'q_en': '', 'a_en': adb_text(r), 'cite': (r.get('updated') or '')[:10],
                   'cards': [code], 'scenarios': [], 'camps': [], 'via': []}
             if r['id'] in ko_tr:
-                it['ko'] = {k: v for k, v in ko_tr[r['id']].items() if k not in ('hide', 'hubp')}
+                it['ko'] = {k: v for k, v in ko_tr[r['id']].items() if k not in ('hide', 'hubp', 'show')}
                 # 룰링 편집기에서 ‘공식 FAQ와 중복’으로 체크한 문단(KO[id].hide), 허브 FAQ 탭이나 규칙 보충 해설과 같다고 이은 문단(KO[id].hubp: {문단 앞 60자: 허브 항목 id})은 뺌
                 _hubp = ko_tr[r['id']].get('hubp') or {}
                 _hide = set(ko_tr[r['id']].get('hide') or []) | set(_hubp)
@@ -272,7 +273,9 @@ for i in items:
 for i in items:
     if i['kind'] != 'adb': continue
     keep = []
+    _show = set((ko_tr.get(i['id']) or {}).get('show') or [])  # 룰링 편집기에서 자동 제외를 푼 문단(KO[id].show: 문단 앞 60자)
     for para in i['a_en'].split('\n'):
+        if _hkey(para) in _show: keep.append(para); continue
         # ArkhamDB가 취소선(<s>, <del>)으로 그은 부분은 뒤집히거나 대체된 룰링이라 뺌(사용자 12/10 ‘정리’)
         _p0 = para; _st = re.sub(r'<(s|del|strike)>.*?</\1>', '', para, flags=re.S)
         if _st != para:
@@ -310,7 +313,9 @@ for i in items:
     have = set().union(*[_cafe_by_card.get(c, set()) for c in i['cards']])
     if not have: continue
     keep = []
+    _show = set((ko_tr.get(i['id']) or {}).get('show') or [])  # 룰링 편집기에서 자동 제외를 푼 문단(KO[id].show: 문단 앞 60자)
     for para in i['a_en'].split('\n'):
+        if _hkey(para) in _show: keep.append(para); continue
         k = _pkey(para)
         hit = next((ids for pre, ids in _kodup.items() if k.startswith(pre) and have & set(ids)), None)
         if hit: DUP_REPORT.append((i['cards'][0], '허브 FAQ 한국어판(' + ', '.join(sorted(have & set(hit))) + ')', para)); continue
@@ -474,6 +479,12 @@ for code in used:
         d['x'] = c.get('text', '')
         if c.get('xp'): d['xp'] = c['xp']
         if c.get('flavor'): d['fl'] = c['flavor']
+    # 룰링 편집기에서 고친 카드 이름, 특성, 문구(모든 카드, KO['card:<코드>']). 원래 값은 o에 남겨 편집기가 고친 것인지 가림
+    _co = ko_tr.get('card:' + code) or {}
+    for _f in ('n', 'tr', 'x', 'xb'):
+        if _f not in _co or (_f == 'x' and enc and c.get('type_code') != 'scenario'): continue
+        if _f == 'xb' and c.get('type_code') != 'scenario': continue
+        if _co[_f] != d.get(_f, ''): d.setdefault('o', {})[_f] = d.get(_f, ''); d[_f] = _co[_f]
     out_cards[code] = d
 
 out_scen = {}
