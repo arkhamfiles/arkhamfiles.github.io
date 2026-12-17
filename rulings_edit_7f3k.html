@@ -396,7 +396,7 @@ function buildItems(){
     if(i.kind==='adb') i.off=!it;
     i.cards0=o?o.cards:i.cards; i.places0=o?[...o.camps,...o.scen]:i.hub?(HUBREF[i.id]?[...HUBREF[i.id].camps,...HUBREF[i.id].scenarios]:[]):[...i.camps,...i.scen.filter(x=>!via.has(x))]; i.rel=(it&&it.rel)||[];
     const k=KO[i.id]; if(k&&Array.isArray(k.ocards)){i.cards=k.ocards; i.rel=k.olinks||[]} else if(o) i.cards=o.cards;
-    if(k&&Array.isArray(k.oplaces)){i.camps=k.oplaces.filter(x=>!D.scen[x]); i.scen=k.oplaces.filter(x=>D.scen[x])} delete i._ch}
+    if(k&&Array.isArray(k.oplaces)){i.camps=k.oplaces.filter(x=>!D.scen[x]); i.scen=k.oplaces.filter(x=>D.scen[x])} i.gone=!!(k&&k.del); delete i._ch}
 }
 // 검토 표시(사용자 12/15: 어디까지 봤는지 알 수 있게). KO[id].ck = 검토한 날. SEEN = 도입 전에 편집기에서 고친 적 있는 항목(json/review_seed.json)
 let SEEN=new Set(); fetch((/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?'':'https://arkhamfiles.github.io/')+'json/review_seed.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ids){SEEN=new Set(d.ids); if(items&&items.length){side(); list()}}}).catch(()=>{});
@@ -405,30 +405,32 @@ const ver=it=>(KO[it.id]?.v)||(it.hubko||it.hub||it.custom?'adopt':'none');
 const trs=it=>it.hubko?'reviewed':(KO[it.id]?.tr||'none');
 
 function side(){
+  // 지운 항목(KO[id].del, 사용자 12/17: 편집기가 정본이라 출처에서 받은 항목도 지움)은 ‘지운 항목’ 거르기를 켤 때만 셈
+  const nDel=items.filter(i=>i.gone).length, IT=items.filter(i=>!i.gone||F.flag.has('del'));
   // 거르기 숫자는 다른 거르기 조건을 모두 반영한 수(사용자 12/15: 숫자는 있는데 목록이 비는 일 없게). 그 묶음 자신의 조건만 빼고 셈
-  const fac=(g,extra)=>{const s0=F[g]; F[g]=extra||new Set(); const L=items.filter(match); F[g]=s0; return L};
+  const fac=(g,extra)=>{const s0=F[g]; F[g]=extra||new Set(); const L=IT.filter(match); F[g]=s0; return L};
   const tally=(L,fn)=>{const m={};L.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
   const cc={}; fac('ch').forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
-  const P0=F.ch.size?items.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub&&!i.off);
+  const P0=F.ch.size?IT.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub&&!i.off);
   const cs=tally(fac('src'),i=>i.kind), cv=tally(fac('ver').filter(i=>!i.hub&&!i.off),ver), ct=tally(fac('tr').filter(i=>!i.hub&&!i.off),trs), cf=tally(fac('flag').filter(i=>!i.hub&&!i.off),i=>flags[i.id]||''), cr=tally(fac('rv').filter(i=>!i.off),rv);
   const Ld=fac('dup').filter(i=>!i.hub), nOff=fac('dup',new Set(['off'])).filter(i=>i.off).length;
   const box=(grp,key,label,n)=>`<label${n?'':' class="z"'}><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
   const done=P.filter(i=>ver(i)!=='none').length, hid=i=>ver(i)==='reject'||ver(i)==='na', trd=P.filter(i=>!hid(i)&&trs(i)!=='none').length, need=P.filter(i=>!hid(i)).length;
   $('#side').innerHTML=`<h4>검색</h4><input type="search" id="q" placeholder="카드 이름, 문구, 번호" value="${esc(F.q)}">`+
-    `<h4>챕터</h4>`+Object.keys(CH).filter(k=>items.some(i=>chs(i).has?chs(i).has(k):[...chs(i)].includes(k))).map(k=>box('ch',k,CH[k],cc[k])).join('')+
+    `<h4>챕터</h4>`+Object.keys(CH).filter(k=>IT.some(i=>chs(i).has?chs(i).has(k):[...chs(i)].includes(k))).map(k=>box('ch',k,CH[k],cc[k])).join('')+
     `<h4>검토</h4>`+Object.keys(RV).map(k=>box('rv',k,RV[k],cr[k])).join('')+
-    `<h4>출처</h4>`+Object.keys(KIND).filter(k=>items.some(i=>i.kind===k)).map(k=>box('src',k,KIND[k],cs[k])).join('')+
+    `<h4>출처</h4>`+Object.keys(KIND).filter(k=>IT.some(i=>i.kind===k)).map(k=>box('src',k,KIND[k],cs[k])).join('')+
     `<h4>판정</h4>`+Object.keys(VER).map(k=>box('ver',k,VER[k][0],cv[k])).join('')+
     `<h4>번역</h4>`+Object.keys(TR).map(k=>box('tr',k,TR[k],ct[k])).join('')+
     `<h4>ArkhamDB 정리</h4>`+box('dup','cand','FAQ 인용 후보(허브와 겹칠 수 있음)',Ld.filter(i=>!i.off&&dupKey(i)==='cand').length)+box('dup','done','허브 항목과 이음',Ld.filter(i=>!i.off&&dupKey(i)==='done').length)+box('dup','off','허브에 안 실림(문단이 모두 빠짐)',nOff)+
-    `<h4>받기 결과</h4>`+box('flag','new','새 항목',cf.new)+box('flag','chg','문구 변경',cf.chg)+
+    `<h4>받기 결과</h4>`+box('flag','new','새 항목',cf.new)+box('flag','chg','문구 변경',cf.chg)+`<h4>지운 항목</h4>`+box('flag','del','지운 항목 보기(되살리기)',nDel)+
     `<h4>진척${F.ch.size?' ('+[...F.ch].map(k=>CH[k]).join(', ')+')':''}</h4><div class="ed-prog">검토 완료 ${P0.filter(i=>!i.off&&rv(i)==='done').length} / ${P0.filter(i=>!i.off).length}<div class="ed-meter"><i style="width:${P0.filter(i=>!i.off).length?P0.filter(i=>!i.off&&rv(i)==='done').length/P0.filter(i=>!i.off).length*100:0}%"></i></div>판정 ${done} / ${P.length}<div class="ed-meter"><i style="width:${P.length?done/P.length*100:0}%"></i></div>번역 ${trd} / ${need} (기각, 해당 없음 제외)<div class="ed-meter"><i style="width:${need?trd/need*100:0}%"></i></div>${ADB._fetched?'ArkhamDB 받은 날 '+esc(ADB._fetched.slice(0,10)):'ArkhamDB 룰링 아직 안 받음'}</div>`;
 }
 function match(i){
   if(F.ch.size&&![...chs(i)].some(k=>F.ch.has(k))) return false;
   if(F.src.size&&!F.src.has(i.kind)) return false; if((F.ver.size||F.tr.size||F.dup.size)&&i.hub) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
   if(F.dup.size&&!F.dup.has(dupKey(i))) return false; if(i.off&&!F.dup.has('off')&&!F.q) return false;
-  if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.rv.size&&!F.rv.has(rv(i))) return false; if(F.flag.size&&!F.flag.has(flags[i.id]||'')) return false;
+  if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.rv.size&&!F.rv.has(rv(i))) return false; if(!!i.gone!==F.flag.has('del')) return false; {const fl=[...F.flag].filter(x=>x!=='del'); if(fl.length&&!fl.includes(flags[i.id]||'')) return false}
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
   return true}
 const sid=id=>String(id).replace(/^(mail|faq|cafe|rules|errata|general|kor)-/,'').replace(/^adb-/,'');
@@ -535,7 +537,7 @@ function pane(){
       sameBox(i),
       mailBox(i,k), ctxBox(i), dupBox(i)])+
     prevGrid+
-    manBox({del:!!c,delTitle:c?'':'출처에서 받은 항목은 지울 수 없습니다. 룰링 모음에 싣지 않으려면 ‘기각’을 누르세요.',reset:!c,resetTitle:c?'직접 추가한 항목은 고친 내용이 곧 항목입니다.':'판정, 번역, 분류 등 이 항목에서 고친 것을 모두 지웁니다.'});
+    manBox({del:true,delLabel:!c&&k.del?'지우기 취소(되살리기)':'이 항목 지우기',delTitle:c?'':'편집기와 룰링 모음에서 이 항목을 지웁니다. 왼쪽 ‘지운 항목 보기’에서 되살릴 수 있습니다.',reset:!c,resetTitle:c?'직접 추가한 항목은 고친 내용이 곧 항목입니다.':'판정, 번역, 분류 등 이 항목에서 고친 것을 모두 지웁니다.'});
   prev(); places(); growAll(); loadIdx(); ufDecor();
 }
 function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class="ed-empty">항목을 찾지 못했습니다.</p>';return}
@@ -898,6 +900,8 @@ document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|TT|C|TC|Eq
 document.addEventListener('click',e=>{const id=e.target.id; if(!['mAdd','mDel','mReset'].includes(id)) return; const it=items.find(x=>x.id===cur); if(!it||it.hub) return;
   if(id==='mAdd'){$('#bNew').click(); return}
   if(id==='mDel'&&it.custom){ if(!confirm('직접 추가한 이 항목을 지울까요?')) return; CUST=CUST.filter(x=>x.id!==cur); cur=null; setDirty(true); stash(); buildItems(); refresh(); return}
+  if(id==='mDel'&&!it.custom){ if(KO[cur]&&KO[cur].del){edit(k=>{delete k.del}); buildItems(); refresh(); toast('되살렸습니다'); return}
+    if(!confirm('이 항목을 지울까요? 룰링 모음에서 빠지고 목록에서도 안 보입니다(왼쪽 ‘지운 항목 보기’에서 되살릴 수 있음).')) return; edit(k=>k.del=1); buildItems(); cur=null; refresh(); return}
   if(id==='mReset'&&!it.custom){ if(!KO[cur]||!Object.keys(KO[cur]).some(x=>x!=='at')){toast('고친 것이 없습니다'); return} if(!confirm('이 항목에서 고친 것(판정, 번역, 분류, 코멘트 등)을 모두 되돌릴까요?')) return; delete KO[cur]; setDirty(true); stash(); refresh()}});
 document.addEventListener('click',e=>{const id={mAdd:'hAdd',mDel:'hDel',mReset:'hReset'}[e.target.id]; if(!id) return; const it=items.find(x=>x.id===cur); if(!it||!it.hub) return; const n=hubNode(cur);
   if(id==='hAdd'){const nid=(it.tab==='faq'?'faq-N':'notes-N')+Date.now().toString(36); const node=n.h4?{h4:true,id:nid,title:'새 항목',body:'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n'}:{id:nid,cls:(n.cls||'').split(' ').includes('subcard')?'subcard':'',title:'새 항목',body:it.tab==='faq'?'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n':'\n<p></p>\n'};

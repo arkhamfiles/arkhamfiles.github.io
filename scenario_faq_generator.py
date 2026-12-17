@@ -358,6 +358,9 @@ for i in items:
 
 # 일반 FAQ 중 허브 공식 FAQ 한국어판(json/faq.json)에 같은 문답이 이미 있는 것은 뺌(사용자 결정 2026/12/08: 공식 FAQ 쪽만 남김)
 # (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
+# 룰링 편집기에서 지운 항목(KO[id].del, 사용자 12/17: 정본은 편집기. 출처에서 받은 항목도 지울 수 있음)
+# 같은 판정으로 이은 항목은 지워도 그 카드, 실릴 곳은 이은 곳에 남김(‘같은 판정’ 줄에서만 빠짐)
+items[:] = [i for i in items if not (ko_tr.get(i['id']) or {}).get('del') or i['id'] in _same or (i['kind'] == 'general' and (i['id'] in _gdup or i['id'] in _ghub)) or (i['kind'] == 'cafe' and i['id'] in _chub)]
 # 같은 판정으로 잇는 항목은 합치기 전에 그 항목의 ‘실리는 곳’부터 적용(이은 쪽이 그 카드, 실릴 곳을 이어받음)
 for i in items:
     if i['id'] in _same or i['id'] in _gdup or i['id'] in _ghub or i['id'] in _chub: _place(i, ko_tr.get(i['id']) or {})
@@ -633,7 +636,7 @@ for L in LINKED:
     T = _final(L['to'])
     if not T: continue
     _o = ko_tr.get(L['id']) or {}
-    if (_o.get('v') or '') in ('reject', 'na'): continue
+    if (_o.get('v') or '') in ('reject', 'na') or _o.get('del'): continue
     k = L['kind']
     lab = ('구 허브 FAQ' if L.get('ocls') == 'unk' else '공식 FAQ 한국어판') if k == 'cafe' else L.get('cite') or '한국어판 룰링' if k == 'kor' else _SL.get(k, k)
     if k in ('mail', 'adb', 'rules') and L.get('cite'): lab += f" ({str(L['cite']).replace('-', '/')})"
