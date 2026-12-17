@@ -163,6 +163,9 @@ const KIND={mail:'커뮤니티 룰링',faq:'공식 FAQ',errata:'캠페인 정오
 const ORDER=['kor','notes','hub','faq','errata','rules','general','mail','adb'];
 const byDate=(x,y)=>x.kind==='mail'&&y.kind==='mail'?String(y.cite).localeCompare(String(x.cite)):0;  // 커뮤니티 룰링은 최신순
 const grp=it=>it.kind==='cafe'?'faq':it.kind;  // 허브 수록 한국어 공식 FAQ는 공식 FAQ로 묶음
+// 카드, 시나리오 페이지 안의 순서: 출처 등급(사용자 12/17 계획: 공식 FAQ, 규칙서, 커뮤니티 룰링, ArkhamDB, 디자이너, 번역자)
+const rank=it=>it.kind==='hub'?(it.tab==='notes'?1:0):['faq','general','errata'].includes(it.kind)?0:it.kind==='cafe'?(it.ocls==='unk'?3:0):it.kind==='kor'?(it.sub==='디자이너'?4:it.sub==='룰링'?5:0):it.kind==='notes'?1:['rules','mail'].includes(it.kind)?2:3;
+const SRT=(x,y)=>rank(x)-rank(y)||ORDER.indexOf(grp(x))-ORDER.indexOf(grp(y))||(y.kind==='cafe')-(x.kind==='cafe')||byDate(x,y);
 const CHAP2=['core_ch2','cob','scenario_packs_ch2','investigator_decks_ch2'];
 const ICONS={action:'행동 격발',reaction:'반응 격발',free:'자유 격발',fast:'free',elder_sign:'',skull:'',cultist:'',tablet:'',elder_thing:'',auto_fail:'',
   willpower:'',intellect:'',combat:'',agility:'',wild:'',guardian:'',seeker:'',rogue:'',mystic:'',survivor:'',per_investigator:'',bless:'',curse:'',unique:''};
@@ -313,6 +316,7 @@ function entry(it,s){
   const more=[...new Set([...it.cards,...(it.rel||[])])].filter(c=>D.cards[c]);  // rel: 편집기에서 ‘연관된 카드로만’ 둔 카드
   if(more.length>3||(it.rel&&it.rel.length)) b+=`<p class="sf-cards">연관된 카드: ${more.slice(0,10).map(c=>cardRef(c)).join(', ')}${more.length>10?' 외 '+(more.length-10)+'장':''}</p>`;
   b+=`<p class="cite">${cite(it)}</p>`;
+  if(it.samel&&it.samel.length) b+=`<p class="sf-cards">같은 판정: ${it.samel.map(esc).join(', ')}</p>`;  // 같은 판정으로 이은 다른 출처(따로 싣지 않음)
   b+=`<div class="sf-adm"><span>항목 <code>${esc(it.id)}</code></span>${it.kind==='cafe'?`<span>허브 수록 한국어판, 원본 json/faq.json${it.level?', 등급 '+esc(it.level):''}</span>`:`<button type="button" data-copy="${esc(it.id)}">번역 서식 복사</button>`}</div>`;
   return `<article class="rules-block subcard" id="i-${esc(it.id)}"><h3 class="block-title">${title(it,s)}</h3><div class="block-body">${b}</div></article>`;
 }
@@ -370,7 +374,7 @@ function mainCard(it,s){  // 시나리오 페이지에서 판정을 붙일 카�
 function scenBlocks(list,s){  // 카드별 블록 + 카드 없는 판정 묶음
   const by=new Map(), none=[];
   for(const it of list){const c=mainCard(it,s); if(!c){none.push(it);continue} if(!by.has(c)) by.set(c,[]); by.get(c).push(it)}
-  const srt=a=>a.sort((x,y)=>ORDER.indexOf(grp(x))-ORDER.indexOf(grp(y))||(y.kind==='cafe')-(x.kind==='cafe')||byDate(x,y));
+  const srt=a=>a.sort(SRT);
   let h='';
   if(none.length) h+=`<article class="rules-block cvGen"><h3 class="block-title">시나리오 전반<span class="sf-kind">${none.length}건</span></h3><div class="block-body">${srt(none).map(it=>pEntry(it,null)).join('<hr class="sf-hr">')}</div></article>`;
   for(const [c,its] of by) h+=cardBlock(c,srt(its));
@@ -390,7 +394,7 @@ function renderPlayer(camp){
     for(const code of codes){
       const its=list.filter(i=>show(i)&&!done.has(i.id)&&i.pcards.find(k=>codes.includes(k))===code);
       if(!its.length) continue; its.forEach(i=>done.add(i.id));
-      its.sort((a,b)=>ORDER.indexOf(grp(a))-ORDER.indexOf(grp(b))||(b.kind==='cafe')-(a.kind==='cafe')||byDate(a,b));
+      its.sort(SRT);
       body+=cardBlock(code,its);
     }
     if(body) h+=D.products[camp].length>1?`<article class="rules-block"><h3 class="block-title">${esc(label)}</h3><div class="block-body">${body}</div></article>`:body;
@@ -421,6 +425,7 @@ function pEntry(it,code){  // 카드 블록 안의 판정 하나: 종류 표시 
   const pool=[...new Set([...((code&&it.pcards&&it.pcards.includes(code))?it.pcards:it.cards),...(it.rel||[])])];
   const others=pool.filter(k=>k!==code&&D.cards[k]);
   if(others.length) b+=`<p class="sf-cards">연관된 카드: ${others.slice(0,8).map(k=>cardRef(k)).join(', ')}${others.length>8?' 외 '+(others.length-8)+'장':''}</p>`;
+  if(it.samel&&it.samel.length) b+=`<p class="sf-cards">같은 판정: ${it.samel.map(esc).join(', ')}</p>`;
   b+=`<div class="sf-adm"><span>항목 <code>${esc(it.id)}</code></span>${it.kind==='cafe'?'<span>허브 수록 한국어판, 원본 json/faq.json</span>':`<button type="button" data-copy="${esc(it.id)}">번역 서식 복사</button>`}</div>`;
   return (it.ko&&it.ko.v==='caution'?`<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다.</span></p>`:'')+`<p class="sf-src">${srcLabel(it)}${status(it)}</p>`+b;
 }
@@ -451,7 +456,7 @@ function render(code){
 function genItems(ch){return D.items.filter(i=>i.camps.includes('general_all')||i.camps.includes('general_'+ch))}
 function renderGen(ch){
   cur='g:'+ch; chap=ch; subtabs();
-  const list=genItems(ch), srt=list.slice().sort((x,y)=>ORDER.indexOf(grp(x))-ORDER.indexOf(grp(y))||byDate(x,y));
+  const list=genItems(ch), srt=list.slice().sort(SRT);
   let h=`<section class="ch2-section" id="sf-top"><h2 class="subsec-title">범용 규칙</h2><div class="block-body sec-intro"><p>특정 캠페인이나 카드에 매이지 않고 모든 시나리오에 적용되는 판정 ${list.length}건이 등재되어 있습니다.</p></div></section>`;
   h+=srt.map(it=>`<article class="rules-block cvGen"><div class="block-body">${pEntry(it,null)}</div></article>`).join('');
   $('#panel').innerHTML=h; document.title='범용 규칙 | 룰링 모음'; toc();
