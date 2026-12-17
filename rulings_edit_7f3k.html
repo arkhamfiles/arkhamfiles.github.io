@@ -133,7 +133,7 @@ body{margin:0}
 .ed-verdict button[aria-pressed=true].v-na{background:#4a5a7a;border-color:#4a5a7a;color:#fff}
 .ed-verdict button[aria-pressed=true].v-reject{background:#9a2a2a;border-color:#9a2a2a;color:#fff}
 .ed-why{width:100%;box-sizing:border-box;font:inherit;font-size:.85rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:var(--rounded)}
-.ed-tr{display:flex;gap:1rem;align-items:center;font-size:.84rem;margin:.6rem 0 0}
+.ed-tr{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;font-size:.84rem;margin:.6rem 0 0}.ed-tr label{white-space:nowrap}
 .ed-prev{margin-top:1rem}
 .ed-prevgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;align-items:start}
 .ed-places{margin-top:2.55rem}
@@ -147,13 +147,29 @@ body{margin:0}
 .ed-places .why{display:block;font-size:.74rem;color:var(--muted)}
 .ed-places .x{margin-left:auto;border:0!important;background:none!important;color:var(--muted)!important;padding:.05rem .4rem!important}
 .ed-places .tag{font-size:.66rem;background:var(--crim);color:#fff;border-radius:.2rem;padding:0 .25rem;margin-right:.25rem}
-.ed-places .srch,.lk .srch,#smBox .srch{position:relative;margin:.4rem 0 .2rem}
-.ed-places .srch input,.lk .srch input,#smBox .srch input{width:100%;box-sizing:border-box;font:inherit;font-size:.84rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:var(--rounded)}
-.ed-places .dd,.lk .dd,#smBox .dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:.2rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);max-height:17rem;overflow:auto}
-.ed-places .dd[hidden],.lk .dd[hidden]{display:none}
+/* 어디에 실을까요(사용자 12/17) */
+.sm-cmp{margin:.3rem 0;gap:.6rem}.sm-cmp>div{background:#faf8f3;border:1px solid var(--line);border-radius:.25rem;padding:.3rem .5rem;font-size:.82rem;min-width:0}.sm-cmp p{margin:.1rem 0}
+.cx{font-size:.7rem;border-radius:.2rem;padding:0 .3rem;white-space:nowrap}.cx-ko{background:#e6f0e3;color:#2f5d27}.cx-en{background:#fbeedd;color:#8a5200}.cx-none{background:#eee;color:#666}
+.ed-places .mini,#pane .mini{font-size:.7rem!important;padding:0 .35rem!important;margin-left:.15rem}
+.ed-gone{background:#fbeaea;border:1px solid var(--crim);border-radius:.3rem;padding:.45rem .7rem;margin:.4rem 0 .6rem;font-size:.88rem}
+.ed-keys{display:block;width:100%;font-size:.72rem;color:var(--muted);margin-top:.15rem}
+#putBox .put3{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.4rem}
+#putBox .put1{display:flex;gap:.45rem;align-items:flex-start;border:1px solid var(--line);border-radius:.3rem;padding:.45rem .55rem;background:var(--surface);cursor:pointer;font-size:.88rem;min-width:0}
+#putBox .put1.on{border-color:var(--crim);background:#fbf3f1}
+#putBox .put1 input{margin-top:.2rem;width:1.05rem;height:1.05rem;accent-color:var(--crim);flex:none}
+#putBox .put1 .ed-meta{display:block;font-size:.74rem;margin:0}
+#putBox .put-pos{margin-top:.5rem;border-top:1px dashed var(--line);padding-top:.4rem;font-size:.86rem}
+#putBox .put-w{color:#a46500;margin:.35rem 0 0}
+#putBox .srch{position:relative;margin:.3rem 0}
+#putBox .dd button.act{background:#f6e7e5}
+@media (max-width:48rem){#putBox .put3{grid-template-columns:1fr}}
+.ed-places .srch,.lk .srch,#smBox .srch,#putBox .srch{position:relative;margin:.4rem 0 .2rem}
+.ed-places .srch input,.lk .srch input,#smBox .srch input,#putBox .srch input{width:100%;box-sizing:border-box;font:inherit;font-size:.84rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:var(--rounded)}
+.ed-places .dd,.lk .dd,#smBox .dd,#putBox .dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:.2rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);max-height:17rem;overflow:auto}
+.ed-places .dd[hidden],.lk .dd[hidden],#putBox .dd[hidden],#smBox .dd[hidden]{display:none}
 .lk .dd{left:auto;min-width:min(34rem,90vw)}  /* 한국어 칸이 좁아도 결과 줄이 접히지 않게 오른쪽 끝에 맞춰 넓게 */
-.ed-places .dd button,.lk .dd button,#smBox .dd button{display:flex;width:100%;gap:.5rem;align-items:baseline;text-align:left;border:0;border-radius:0;background:none;padding:.4rem .6rem}
-.ed-places .dd button.act,.ed-places .dd button:hover,.lk .dd button.act,.lk .dd button:hover,#smBox .dd button:hover{background:#f6e7e5}
+.ed-places .dd button,.lk .dd button,#smBox .dd button,#putBox .dd button{display:flex;width:100%;gap:.5rem;align-items:baseline;text-align:left;border:0;border-radius:0;background:none;padding:.4rem .6rem}
+.ed-places .dd button.act,.ed-places .dd button:hover,.lk .dd button.act,.lk .dd button:hover,#smBox .dd button:hover,#putBox .dd button:hover{background:#f6e7e5}
 .ed-places .dd .k,.lk .dd .k{font-size:.7rem;color:var(--muted);flex:0 0 3.4rem}.lk .dd .k.c1,.lk .dd .k.c2{flex:0 0 3.4rem;text-align:center;font-weight:700;border-radius:.2rem;padding:0 .3rem;color:#fff;background:#6a5a4a}.lk .dd .k.c2{background:var(--crim)}.ed-places .dd small,.lk .dd small{color:var(--muted);margin-left:auto;text-align:right}
 .ed-badge{font-size:.7rem;border-radius:.2rem;padding:0 .3rem;background:var(--hl);color:#4a3800;font-weight:700;margin-left:.3rem}.ed-badge.auto{background:var(--surface2);color:var(--muted)}
 .ed-prev .rules-block{margin:0}
@@ -175,7 +191,7 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .uf-body>.ed-box+.ed-box,.uf-body>.ed-box+.ed-dup{margin-top:.6rem}
 .uf-body .ed-verdict{margin:0 0 .5rem}.uf-body .ed-prev{margin-top:0}
 .uf-sum{display:none}
-.cls-row{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}.cls-s{flex:0 1 auto;min-width:12rem}.cls-s select{width:100%}.cls-f{flex:1 1 14rem;min-width:0}.cls-row .lbl{margin-top:0}
+.cls-row{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}.cls-s{flex:1 1 14rem;min-width:0;max-width:100%}.cls-s select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}.cls-f{flex:1 1 14rem;min-width:0}.cls-row .lbl{margin-top:0}
 .ed-ufv{display:inline-flex;gap:0;align-items:center;font-size:.78rem;color:#f3e9da;margin-right:.4rem}
 .ed-ufv button{border-radius:0!important;padding:.25rem .55rem!important}.ed-ufv button:first-of-type{border-radius:var(--rounded) 0 0 var(--rounded)!important}.ed-ufv button:last-of-type{border-radius:0 var(--rounded) var(--rounded) 0!important}
 .ed-ufv button[aria-pressed=true]{background:var(--hl)!important;color:#2f2a24!important;font-weight:700}
@@ -188,10 +204,10 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
 .ed-pair textarea.q{min-height:4.5rem}.ed-pair textarea.a{min-height:9rem}.ed-pair textarea[readonly]{background:#fbf9f5;color:#4a4238}
 .ed-pair .lbl{font-size:.75rem;color:var(--muted);margin:.4rem 0 .2rem;display:block}
 .uf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1rem}.uf-main,.uf-side{display:contents}
-.ed-rv{grid-area:rv}.uf-sec[data-s=ver]{grid-area:ver}.uf-sec[data-s=cls]{grid-area:cls}.uf-sec[data-s=cm]{grid-area:cm}.uf-sec[data-s=cols]{grid-area:cols}.uf-sec[data-s=ref]{grid-area:ref}.uf-sec[data-s=prev]{grid-area:prev}
-.uf{grid-template-areas:"rv rv" "ver ver" "cls cls" "cm cm" "cols cols" "ref ref" "prev prev"}
+.ed-rv{grid-area:rv}.uf-sec[data-s=ver]{grid-area:ver}.uf-sec[data-s=cls]{grid-area:cls}.uf-sec[data-s=cm]{grid-area:cm}.uf-sec[data-s=cols]{grid-area:cols}.uf-sec[data-s=ref]{grid-area:ref}.uf-sec[data-s=prev]{grid-area:prev}.uf-sec[data-s=put]{grid-area:put}
+.uf{grid-template-areas:"rv rv" "put put" "ver ver" "cls cls" "cm cm" "cols cols" "ref ref" "prev prev"}
 /* D 대조표형: 판정과 분류를 한 줄에, 그 아래 코멘트, 영문|한국어 대조 */
-html[data-uf=D] .uf{grid-template-areas:"rv rv" "ver cls" "cm cm" "cols cols" "prev prev" "ref ref"}
+html[data-uf=D] .uf{grid-template-areas:"rv rv" "put put" "ver cls" "cm cm" "cols cols" "prev prev" "ref ref"}
 html[data-uf=D] .uf-sec[data-s=ver] .ed-box,html[data-uf=D] .uf-sec[data-s=cls] .ed-box{height:100%;box-sizing:border-box}
 html[data-uf=D] .uf-h{font-size:.8rem;color:var(--muted)}
 @media (max-width:70rem){.ed-wrap{grid-template-columns:13rem 20rem 1fr}.ed-prevgrid{grid-template-columns:1fr}.ed-places{margin-top:0}}
@@ -222,7 +238,7 @@ html[data-uf=D] .uf-h{font-size:.8rem;color:var(--muted)}
  .ed-mtop{display:flex;gap:.4rem;align-items:center;margin:0 0 .6rem;position:sticky;top:var(--mtop,2.9rem);z-index:6;background:var(--paper);padding:.35rem 0;border-bottom:1px solid var(--line)}
  .ed-mtop button{padding:.45rem .8rem!important;font-size:.88rem!important}
  .ed-mtop button:disabled{opacity:.4}
- html[data-uf] .uf{grid-template-areas:"rv rv" "ver ver" "cls cls" "cm cm" "cols cols" "prev prev" "ref ref"}
+ html[data-uf] .uf{grid-template-areas:"rv rv" "put put" "ver ver" "cls cls" "cm cm" "cols cols" "prev prev" "ref ref"}
  .ed-mtop .pos{margin-left:auto;font-size:.78rem;color:var(--muted)}
  .ed-pane h2{font-size:1rem}
  .ed-pair .pc{padding:.3rem .4rem}
@@ -297,7 +313,7 @@ const REPO='arkhamfiles/arkhamfiles.github.io', META_RAW='https://raw.githubuser
 const ADB_API=c=>`https://arkhamdb.com/api/public/faq/${c}.json`;
 const KIND={hubfaq:'허브 FAQ 탭',hubnotes:'허브 규칙 보충 해설 탭',kor:'직접 추가한 항목',cafe:'구 허브 FAQ',faq:'FFG 공식 FAQ',errata:'캠페인 정오',rules:'규칙 문의 답변',general:'일반 FAQ',mail:'커뮤니티 룰링',adb:'ArkhamDB 룰링'};
 const VER={none:['미판정','st-none'],adopt:['채택','st-adopt'],caution:['주의','st-caution'],reject:['기각','st-reject'],na:['한국어판 해당 없음','st-na']};
-const TR={none:'번역 없음',draft:'번역 초안',reviewed:'검토 완료'};
+const TR={none:'번역 없음',draft:'번역 초안',reviewed:'번역 확정'};  // ‘검토 완료’는 검토 표시(ck)와 헷갈려 바꿈(12/17 점검)
 const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUST=[], D, KO={}, ADB={_fetched:''}, items=[], cur=null, dirty=false, flags={};
 const F={ch:new Set(),src:new Set(),ver:new Set(),tr:new Set(),flag:new Set(),dup:new Set(),rv:new Set(),q:''};
@@ -366,7 +382,18 @@ const csub=c=>D.cards[c]?.sub||(IDX&&IDX[c]&&IDX[c][6])||'';
 const cnameP=(c,p)=>p&&csub(c)?cname(c)+'('+csub(c)+')':cname(c);
 let IDX=null; // 전체 카드 검색 목록(json/card_index.json, 처음 쓸 때 읽음)
 async function sha(...p){const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(p.join('|')));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,10)}
-function toast(t){const e=$('#sf-toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2000)}
+function toast(t,undo){const e=$('#sf-toast'); clearTimeout(toast._t); e.textContent=t; e.style.pointerEvents=undo?'auto':'none';
+  if(undo){const b=document.createElement('button'); b.type='button'; b.textContent='되돌리기'; b.style.cssText='margin-left:.7rem;font:inherit;font-size:.8rem;background:var(--paper);color:var(--ink);border:0;border-radius:.8rem;padding:.1rem .6rem;cursor:pointer'; b.onclick=()=>{e.style.opacity=0; e.style.pointerEvents='none'; undo()}; e.appendChild(b)}
+  e.style.opacity=1; toast._t=setTimeout(()=>{e.style.opacity=0; e.style.pointerEvents='none'},undo?7000:2200)}
+// 지우기 등 되돌리기(사용자 12/17 점검: 지운 뒤 되돌릴 길이 없음): 고친 자료 전체를 찍어 두었다가 되돌림
+// 지우는 항목에 같은 판정으로 이은 항목이 있으면 그 잇기를 풀어 따로 실리게 함(이은 곳이 사라지면 그 룰링도 카드 페이지에서 사라지므로)
+const incoming=id=>items.filter(x=>x.id!==id&&!x.gone&&linkOf(x).split('#')[0]===id);
+const delMsg=id=>{const L=incoming(id); return L.length?`\n\n이 항목에 같은 판정으로 이은 룰링 ${L.length}건(${L.slice(0,5).map(x=>sid(x.id)).join(', ')}${L.length>5?' 외':''})은 잇기를 풀어 따로 실리게 합니다.`:''};
+function unlinkIn(id){for(const x of incoming(id)){KO[x.id]=KO[x.id]||{}; KO[x.id].same=''; KO[x.id].at=new Date().toISOString()}}
+function snap(){const id=cur, S=JSON.stringify({KO,CUST,HUBX,HUBADD}); return ()=>{const o=JSON.parse(S); KO=o.KO; CUST=o.CUST; HUBX=o.HUBX; HUBADD=o.HUBADD; setDirty(true); stash(); buildItems(); cur=id; refresh(); toast('되돌렸습니다')}}
+// 새로 만든 항목으로 가기: 검색어와 거르기를 비워 목록에 보이게 하고 그 줄로 스크롤
+function goItem(id){const had=!!F.q||Object.keys(F).some(g=>F[g] instanceof Set&&g!=='ch'&&F[g].size); F.q=''; for(const g of Object.keys(F)) if(F[g] instanceof Set&&g!=='ch') F[g].clear(); cur=id;
+  const n=items.filter(match).findIndex(x=>x.id===id); if(n>=LIM) LIM=Math.ceil((n+1)/300)*300; refresh(); const r=[...document.querySelectorAll('.ed-item')].find(x=>x.dataset.id===id); if(r) r.scrollIntoView({block:'center'}); if(had) setTimeout(()=>toast('새 항목이 보이게 검색어와 거르기를 비웠습니다'),2300)}
 function setDirty(v){dirty=v;$('#dirty').textContent=v?'저장 안 한 변경 있음':''}
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
@@ -385,13 +412,14 @@ function buildItems(){
   items=D.items.filter(keep).map(mk);
   // 같은 판정으로 다른 항목에 이어 따로 싣지 않는 항목도 목록에 둠(사용자 12/17: 합치지 말고 이음, 이은 항목도 고칠 수 있게)
   for(const it of (D.linked||[])) if(keep(it)) items.push({...mk(it),linked:it.to});
+  for(const it of (D.removed||[])) if(keep(it)&&!items.some(x=>x.id===it.id)) items.push(mk(it));  // 지운 항목, 룰링 모음을 끈 항목(생성기가 따로 내보냄)
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
   items.push(...hubItems());
   for(const c of CUST) items.unshift({id:c.id,kind:'kor',q:c.q||'',a:c.a||'',cite:c.src||'',cards:c.cards||[],scen:c.scen?[c.scen]:[],camps:c.camp?[c.camp]:[],hubko:true,custom:true});
   // 귀속: 생성기가 남긴 자동값(orig)과 이 브라우저에서 고친 값(KO[id].ocards/olinks/oplaces)
-  const DI=new Map([...(D.linked||[]),...D.items].map(x=>[x.id,x]));
+  const DI=new Map([...(D.removed||[]),...(D.linked||[]),...D.items].map(x=>[x.id,x]));
   for(const i of items){const it=DI.get(i.hub?'hub:'+i.id:i.id); const o=it&&it.orig, via=new Set(((it&&it.via)||[]).map(v=>v[0]));
     if(i.kind==='adb') i.off=!it;
     i.cards0=o?o.cards:i.cards; i.places0=o?[...o.camps,...o.scen]:i.hub?(HUBREF[i.id]?[...HUBREF[i.id].camps,...HUBREF[i.id].scenarios]:[]):[...i.camps,...i.scen.filter(x=>!via.has(x))]; i.rel=(it&&it.rel)||[];
@@ -412,7 +440,7 @@ function side(){
   const tally=(L,fn)=>{const m={};L.forEach(i=>{const k=fn(i);m[k]=(m[k]||0)+1});return m};
   const cc={}; fac('ch').forEach(i=>chs(i).forEach(k=>cc[k]=(cc[k]||0)+1));
   const P0=F.ch.size?IT.filter(i=>[...chs(i)].some(k=>F.ch.has(k))):items, P=P0.filter(i=>!i.hub&&!i.off);
-  const cs=tally(fac('src'),i=>i.kind), cv=tally(fac('ver').filter(i=>!i.hub&&!i.off),ver), ct=tally(fac('tr').filter(i=>!i.hub&&!i.off),trs), cf=tally(fac('flag').filter(i=>!i.hub&&!i.off),i=>flags[i.id]||''), cr=tally(fac('rv').filter(i=>!i.off),rv);
+  const cs=tally(fac('src'),i=>i.kind), cv=tally(fac('ver').filter(i=>!i.off),ver), ct=tally(fac('tr').filter(i=>!i.hub&&!i.off),trs), cf=tally(fac('flag').filter(i=>!i.hub&&!i.off),i=>flags[i.id]||''), cr=tally(fac('rv').filter(i=>!i.off),rv);
   const Ld=fac('dup').filter(i=>!i.hub), nOff=fac('dup',new Set(['off'])).filter(i=>i.off).length;
   const box=(grp,key,label,n)=>`<label${n?'':' class="z"'}><input type="checkbox" data-g="${grp}" value="${key}"${F[grp].has(key)?' checked':''}> ${label}<span class="n">${n||0}</span></label>`;
   const done=P.filter(i=>ver(i)!=='none').length, hid=i=>ver(i)==='reject'||ver(i)==='na', trd=P.filter(i=>!hid(i)&&trs(i)!=='none').length, need=P.filter(i=>!hid(i)).length;
@@ -428,7 +456,7 @@ function side(){
 }
 function match(i){
   if(F.ch.size&&![...chs(i)].some(k=>F.ch.has(k))) return false;
-  if(F.src.size&&!F.src.has(i.kind)) return false; if((F.ver.size||F.tr.size||F.dup.size)&&i.hub) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
+  if(F.src.size&&!F.src.has(i.kind)) return false; if((F.tr.size||F.dup.size)&&i.hub) return false; if(F.ver.size&&!F.ver.has(ver(i))) return false;
   if(F.dup.size&&!F.dup.has(dupKey(i))) return false; if(i.off&&!F.dup.has('off')&&!F.q) return false;
   if(F.tr.size&&!F.tr.has(trs(i))) return false; if(F.rv.size&&!F.rv.has(rv(i))) return false; if(!!i.gone!==F.flag.has('del')) return false; {const fl=[...F.flag].filter(x=>x!=='del'); if(fl.length&&!fl.includes(flags[i.id]||'')) return false}
   if(F.q){const q=F.q.toLowerCase(); const hay=[i.id,i.q,i.a,KO[i.id]?.q,KO[i.id]?.a,...i.cards,...i.cards.map(cname)].join(' ').toLowerCase(); if(!hay.includes(q)) return false}
@@ -441,9 +469,17 @@ const rowWhere=i=>i.cards.length?i.cards.slice(0,2).map(cname).join(', ')+(i.car
 function list(){ if(typing()) return later(list,listNow); listNow()}
 function listNow(){
   const L=items.filter(match);
-  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}${rv(i)==='done'?'<span class="rvk" title="검토 완료">✓</span>':rv(i)==='seen'?'<span class="rvs" title="검토 표시 전에 고친 적 있음">·</span>':''}<span class="rid">${esc(sid(i.id))}</span><span>${KO[i.id]?.okind&&!i.custom?OKL[KO[i.id].okind]||KIND[i.kind]:i.kind==='cafe'&&OKL[i.ocls]?OKL[i.ocls]:KIND[i.kind]}</span><span class="wh" title="${esc(rowWhere(i))}">${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.hub?(HUBREF[i.id]?'<span class="st on" title="룰링 모음에도 실립니다(카드나 시나리오 페이지)">룰링 모음에 실림</span>':''):`<span class="st ${v[1]}">${v[0]}</span>`}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||(i.kohtml?c2Ed(i).q:'')||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>';
+  $('#list').innerHTML=L.length?L.slice(0,LIM).map(i=>{const v=VER[ver(i)];return `<button type="button" class="ed-item${i.id===cur?' on':''}" data-id="${esc(i.id)}"><div class="top">${flags[i.id]==='new'?'<span class="new">새</span>':''}${flags[i.id]==='chg'?'<span class="chg">변경</span>':''}${rv(i)==='done'?'<span class="rvk" title="검토 완료">✓</span>':rv(i)==='seen'?'<span class="rvs" title="검토 표시 전에 고친 적 있음">·</span>':''}<span class="rid">${esc(sid(i.id))}</span><span>${KO[i.id]?.okind&&!i.custom?OKL[KO[i.id].okind]||KIND[i.kind]:i.kind==='cafe'&&OKL[i.ocls]?OKL[i.ocls]:KIND[i.kind]}</span><span class="wh" title="${esc(rowWhere(i))}">${esc(rowWhere(i))}</span>${i.off?'<span class="st off" title="중복 문단이 모두 빠져 허브에 실리지 않습니다">안 실림</span>':i.gone?'<span class="st st-reject">지움</span>':i.hub&&ver(i)==='adopt'?`<span class="st on" title="실리는 곳">${esc(putSum(i))}</span>`:`<span class="st ${v[1]}"${i.hub?` title="${esc(putSum(i))}"`:''}>${v[0]}</span>`}${!i.hub&&!i.gone&&!offAll(i)&&putSum(i)!=='룰링 모음'?`<span class="st on" title="실리는 곳">${esc(putSum(i))}</span>`:''}${linkOf(i)?'<span class="st" title="같은 판정으로 다른 항목에 이어 있음">이음</span>':''}</div><div class="q">${rowTxt(KO[i.id]?.q||KO[i.id]?.a||(i.kohtml?c2Ed(i).q:'')||i.q||i.a||'')}</div></button>`}).join('')+(L.length>LIM?`<p class="ed-empty">${L.length}건 중 ${LIM}건이 보입니다. <button type="button" id="more">300건 더 보기</button></p>`:''):'<p class="ed-empty">조건에 맞는 항목이 없습니다.</p>'+delHint();
+  if(L.length&&F.q) $('#list').insertAdjacentHTML('afterbegin',delHint());
 }
-document.addEventListener('click',e=>{if(e.target.id==='more'){LIM+=300; list()}});
+document.addEventListener('click',e=>{if(e.target.id==='more'){LIM+=300; list()} if(e.target.id==='seeDel'){F.flag.add('del'); side(); list()}
+  if(e.target.id==='undel'){const it=items.find(x=>x.id===cur); if(!it) return; edit(k=>{delete k.del}); buildItems(); if(F.flag.has('del')&&!items.some(x=>x.gone)) F.flag.delete('del'); refresh(); toast(sid(cur)+' 항목을 되살렸습니다')}});
+// 지운 항목을 열면 맨 위에 알림과 되살리기 단추
+const delHint=()=>{ if(F.flag.has('del')||!F.q) return ''; F.flag.add('del'); const n=items.filter(match).length; F.flag.delete('del'); return n?`<p class="ed-empty" style="margin:.3rem .6rem">지운 항목 중에도 ${n}건이 맞습니다. <button type="button" id="seeDel">지운 항목 보기</button></p>`:''};
+const putSum=i=>{const a=[]; if(tabOn(i,'faq')) a.push('FAQ 탭'); if(tabOn(i,'notes')) a.push('보충 해설 탭'); if(rmOn(i)) a.push('룰링 모음'); return a.join(', ')||'안 실림'};
+const goneBar=i=>i.gone?`<div class="ed-gone"><b>지운 항목입니다.</b> 허브 탭과 룰링 모음 어디에도 실리지 않습니다. <button type="button" id="undel">되살리기</button></div>`:'';
+// 다른 항목을 열 때만 편집 칸을 맨 위로(같은 항목을 고치는 중에는 그대로)
+function paneTop(){ if(pane._last!==cur){pane._last=cur; const P=$('#pane'); if(P) P.scrollTop=0}}
 // 직접 추가한 항목의 종류(sub): 허브 룰링 모음에서 보이는 출처
 const CSUB=[['공식FAQ','공식 FAQ'],['보충해설','규칙 보충 해설'],['정오','한국어판 정오(인쇄 오류 바로잡기)'],['룰링','한국어판 룰링(번역 표현 해설 등)'],['이메일','커뮤니티 룰링: FFG 규칙팀 이메일 답변(직접 추가, 한 답변을 나눠 싣기 등)'],['디스코드','커뮤니티 룰링: 디스코드 답변(FFG 관계자 등)'],['ArkhamDB','ArkhamDB 룰링(직접 추가)'],['디자이너','번역 시 디자이너 질의응답']];
 const csubName=x=>(CSUB.find(y=>y[0]===x)||[,x||'한국어판 정오'])[1].replace(/\(.*$/,'');
@@ -463,7 +499,7 @@ function clsBox(i,k,c,hubn){
     field=`<div class="cls-f"><span class="lbl">출처 표기(본문 아래 출처 줄, 예: 출처 - 공식 FAQ)</span><input class="ed-why" id="hS" value="${esc(qa?qa.c:'')}"${qa?'':' disabled title="본문을 HTML로 고치는 항목이라 출처 줄도 본문 안에 있습니다"'}></div>`;
     const dated=['email','discord','adb'].includes(k.okind);
     hubx=`<div class="cls-f" style="margin-top:.3rem"><span class="lbl">${dated?'답변 날짜(룰링 모음 출처 줄에 보임, 예: 2024/06)':'룰링 모음 출처 줄에 덧붙일 표기(예: v2.4, 비워 두어도 됨)'}</span><input class="ed-why" id="odate" value="${esc(k.odate||'')}"></div>`+
-      `<p class="ed-meta" style="margin:.3rem 0 0">허브 탭(chapters.html) 안의 위치는 ${HUBTAB[i.tab][1]} 그대로이고, 분류는 룰링 모음의 출처 줄에 쓰입니다.</p>`+
+      `<p class="ed-meta" style="margin:.3rem 0 0">분류는 룰링 모음의 출처 줄에 쓰입니다. 어느 탭에 실을지는 맨 위 ‘어디에 실을까요’에서 정합니다.</p>`+
       `<span class="lbl">${hubn.h2?'단원 제목(허브 탭의 큰 제목)':'허브 제목'}</span><input class="ed-why" id="hT" value="${esc(toEd(hubVal(hubn,'title')||''))}">`+
       `<span class="lbl">목차에 보일 제목(비워 두면 허브 제목 그대로)</span><input class="ed-why" id="hTT" value="${esc(toEd(hubVal(hubn,'ttitle')||''))}"${hubn.notoc?' disabled title="목차에 안 나오는 제목입니다"':''}>`+
       `<div class="ed-cols" style="margin-top:.2rem"><div><span class="lbl">판, 확장 표시(처음 실린 판, 예: V1_1 tdl)</span><input class="ed-why" id="hC" value="${esc(vcls)}"${hubn.h2?' disabled title="단원 제목에는 판 표시가 없습니다"':''}></div><div><span class="lbl">목차의 판 표시(마지막으로 고친 판, 같으면 비움)</span><input class="ed-why" id="hTC" value="${esc(hubVal(hubn,'tcls')||'')}"></div></div>`}
@@ -478,13 +514,13 @@ function clsBox(i,k,c,hubn){
 const SEC=(s,t,h)=>`<section class="uf-sec" data-s="${s}"><h3 class="uf-h">${t}</h3><div class="uf-body">${h}</div></section>`;
 function verBox(i,k,note){const v=ver(i);
   const ck=KO[i.id]?.ck;
-  return `<div class="uf"><div class="uf-main">`+`<div class="ed-rv${ck?' on':''}"><button type="button" id="rvBtn" aria-pressed="${!!ck}">${ck?'✓ 검토 완료('+esc(ck)+')':'검토 완료로 표시'}</button><button type="button" id="rvNext" title="Ctrl+Enter">검토 완료하고 다음 항목 ▶</button><span class="ed-meta">${ck?'다시 누르면 표시를 지웁니다.':SEEN.has(i.id)?'예전에 고친 적 있는 항목입니다. 다시 보셨으면 검토 완료로 표시하세요.':'아직 검토 표시가 없는 항목입니다.'}</span></div>`+SEC('ver','판정과 사유',`<div class="ed-box"><div class="ed-verdict" role="group" aria-label="판정">${['adopt','caution','reject','na'].map(x=>`<button type="button" class="v-${x}" data-v="${x}" aria-pressed="${v===x}">${VER[x][0]}</button>`).join('')}<button type="button" data-v="none" aria-pressed="${v==='none'}">판정 취소</button></div>`+
+  return `<div class="uf"><div class="uf-main">`+`<div class="ed-rv${ck?' on':''}"><button type="button" id="rvBtn" aria-pressed="${!!ck}">${ck?'✓ 검토 완료('+esc(ck)+')':'검토 완료로 표시'}</button><button type="button" id="rvNext" title="Ctrl+Enter">검토 완료하고 다음 항목 ▶</button><span class="ed-keys" title="입력칸 밖에서">단축키: Ctrl+Enter 검토 완료하고 다음, 1 채택 2 주의 3 기각 4 해당 없음, j 다음 k 이전 항목</span><span class="ed-meta">${ck?'다시 누르면 표시를 지웁니다.':SEEN.has(i.id)?'예전에 고친 적 있는 항목입니다. 다시 보셨으면 검토 완료로 표시하세요.':'아직 검토 표시가 없는 항목입니다.'}</span></div>`+putBox(i)+SEC('ver','판정과 사유',`<div class="ed-box"><div class="ed-verdict" role="group" aria-label="판정">${['adopt','caution','reject','na'].map(x=>`<button type="button" class="v-${x}" data-v="${x}" aria-pressed="${v===x}">${VER[x][0]}</button>`).join('')}<button type="button" data-v="none" aria-pressed="${v==='none'}">판정 취소</button></div>`+
    `<input class="ed-why" id="why" placeholder="사유(예: 2026년 규칙 문의 답변으로 뒤집힘 / 한국어판 인쇄본에 이미 반영)" value="${esc(k.why||'')}">${note?`<p class="ed-meta" style="margin:.3rem 0 0">${note}</p>`:''}</div>`)}
 const cmBox=k=>SEC('cm','아컴파일즈 코멘트 <small>룰링 모음에 상자로 보임, 비워 두면 안 보임</small>',`<div class="ed-box"><textarea class="q" id="cm" placeholder="주의할 점, 배경 설명 등">\n${esc(k.cm||'')}</textarea></div>`);
 const FMTNOTE=`<p class="ed-meta" style="margin:.4rem 0 0">서식: &lt;b&gt;굵게&lt;/b&gt;, &lt;i&gt;기울임&lt;/i&gt;, [[특성]], [action] 같은 기호, [card:01001] 카드 링크. 자세한 것은 룰링 관리 바로가기의 서식 안내.</p>`;
 function colsBox(o,kq,cardsTxt){  // o: {qId,aId,q,a,ro,note}, kq: {qId,aId,q,a,ro,qLabel,aLabel,tr,trRo,note}
   const ta=(id,cls,val,ro,lang)=>`<textarea class="${cls}"${id?` id="${id}"`:''}${ro?' readonly title="출처에서 받은 문구라 여기서 고치지 않습니다"':''}${lang?` lang="${lang}"`:''}>\n${esc(val||'')}</textarea>`;
-  const trH=`<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${kq.tr===x?' checked':''}${kq.trRo?' disabled':''}> ${TR[x]}</label>`).join('')}${kq.trRo?' <span class="ed-meta">(허브에 실린 한국어 문구라 검토 완료로 봅니다)</span>':''}</div>`;
+  const trH=`<div class="ed-tr">${['none','draft','reviewed'].map(x=>`<label><input type="radio" name="tr" value="${x}"${kq.tr===x?' checked':''}${kq.trRo?' disabled':''}> ${TR[x]}</label>`).join('')}${kq.trRo?' <span class="ed-meta">('+(kq.trNote||'허브에 실린 한국어 문구라 번역 확정으로 봅니다')+')</span>':''}</div>`;
   // 영문과 한국어는 언제나 좌우 나란히(사용자 규칙), 질문끼리, 답변끼리 같은 줄
   return SEC('cols','원문과 한국어',`<div class="ed-pair">`+
    `<div class="pc en hd">원문(영문, 있으면)</div><div class="pc ko hd">한국어</div>`+
@@ -497,10 +533,20 @@ function colsBox(o,kq,cardsTxt){  // o: {qId,aId,q,a,ro,note}, kq: {qId,aId,q,a,
 const linkOf=x=>{const k=KO[x.id]; return k&&typeof k.same==='string'?k.same:(x.linked||'')};
 const itemLbl=id=>{const b=String(id).split('#')[0], x=items.find(y=>y.id===b); if(!x) return esc(id); const n=String(id).split('#')[1];
   return `<span class="rid">${esc(sid(b))}</span> ${esc(x.hub?HUBTAB[x.tab][1]:KO[x.id]?.okind&&!x.custom?OKL[KO[x.id].okind]:x.custom?csubName((CUST.find(c=>c.id===x.id)||{}).sub):KIND[x.kind]||'')}${n?' '+n+'번째 문답':''}: ${rowTxt(String(x.q||x.a||'').slice(0,70))}`};
+// 출처 믿을 만한 순서(룰링 모음 카드 칸 순서 rank()와 같음): 0 공식 FAQ, 정오 1 보충 해설 2 규칙 문의, 커뮤니티 3 ArkhamDB, 출처 미확인 4 디자이너 5 번역자 등
+const RANKL=['공식 FAQ, 정오','규칙 보충 해설','규칙 문의, 커뮤니티 룰링','ArkhamDB, 출처 미확인','번역 시 디자이너 질의응답','번역자 등 한국어판 룰링'];
+function srcRank(x){ if(!x) return 3; if(x.custom){const sb=(CUST.find(c=>c.id===x.id)||{}).sub||'정오'; return {디자이너:4,룰링:5,이메일:2,디스코드:2,ArkhamDB:3,보충해설:1}[sb]??0}
+  const ok=(KO[x.id]||{}).okind; if(ok) return {email:2,discord:2,adb:3,faq:0,notes:1,kor:0,korr:5,designer:4}[ok]??3;
+  if(x.hub) return x.tab==='notes'?1:0; if(['faq','general','errata'].includes(x.kind)) return 0; if(x.kind==='cafe') return x.ocls==='unk'?3:x.ocls==='adb'?3:x.ocls==='notes'?1:x.ocls==='designer'?4:0;
+  return x.kind==='notes'?1:['rules','mail'].includes(x.kind)?2:3}
+const itemTxt=x=>{ if(!x) return ''; if(x.hub){const n=hubNode(x.id); return n?strip(n.parts?hubVal(n,'lead'):hubVal(n,'body')):''} const c=itemKo(x); return strip(fromEd((c.q?c.q+' ':'')+c.a))||strip(String(x.q||'')+' '+String(x.a||''))};
 function sameBox(i){const to=linkOf(i), k=KO[i.id]||{}, own=typeof k.same==='string', inc=items.filter(x=>x.id!==i.id&&linkOf(x).split('#')[0]===i.id);
   return `<div class="ed-box" id="smBox" style="margin-top:.6rem"><h3>같은 판정</h3>`+
     `<p class="ed-meta" style="margin:0 0 .3rem">같은 질문에 같은 답을 하는 룰링이 다른 출처에 또 있을 때, 그 룰링을 골라 이어 두면 같은 말이 카드 페이지에 두 번 나오지 않습니다.<br>① 카드 페이지에는 이은 곳 하나만 나오고, 그 아래 ‘같은 판정: (이 항목의 출처)’ 한 줄이 붙습니다.<br>② 이 항목에 붙은 카드가 있으면 이은 곳도 그 카드 페이지에 실립니다.<br>③ 이 항목은 지워지지 않고 목록에 남아 계속 고칠 수 있고, ‘잇지 않기’로 다시 따로 실을 수 있습니다.<br>출처가 더 믿을 만한 쪽(공식 FAQ, 커뮤니티 룰링, ArkhamDB 순)을 남기도록 이으세요.</p>`+
-    (to?`<p style="margin:.2rem 0">이은 곳: <a href="#" data-goto="${esc(to.split('#')[0])}">${itemLbl(to)}</a> <button type="button" id="smOff">잇지 않기</button></p>`:`<p class="ed-meta" style="margin:.2rem 0">이은 곳 없음(이 항목은 따로 실림)</p>`)+
+    (to?(()=>{const t=items.find(y=>y.id===to.split('#')[0]), r0=srcRank(i), r1=srcRank(t);
+      return `<p style="margin:.2rem 0">이은 곳: <a href="#" data-goto="${esc(to.split('#')[0])}">${itemLbl(to)}</a> <button type="button" id="smOff">잇지 않기</button></p>`+
+      (r1>r0?`<p class="ed-meta put-w" style="margin:.2rem 0">이은 곳(${RANKL[r1]})이 이 항목(${RANKL[r0]})보다 덜 믿을 만한 출처입니다. 이 항목을 남기려면 이은 곳을 열어 거기서 이 항목에 이으세요.</p>`:'')+
+      `<div class="ed-cols sm-cmp"><div><span class="lbl">이 항목</span><p>${esc(itemTxt(i).slice(0,400))||'<span class="ed-meta">한국어 없음</span>'}</p></div><div><span class="lbl">이은 곳(카드 페이지에 나오는 쪽)</span><p>${esc(itemTxt(t).slice(0,400))||'<span class="ed-meta">한국어 없음</span>'}</p></div></div>`})():`<p class="ed-meta" style="margin:.2rem 0">이은 곳 없음(이 항목은 따로 실림)</p>`)+
     `<div class="srch"><input id="smIn" placeholder="${to?'다른 곳에 잇기: ':''}이을 룰링 찾기(항목 번호, 문구, 카드 이름)" autocomplete="off"><div class="dd" id="smDd" hidden></div></div>`+
     (own?`<p class="ed-meta" style="margin:.2rem 0">여기서 바꾼 연결입니다. <button type="button" id="smReset">처음 연결로 되돌리기</button>${i.linked?' (처음: '+itemLbl(i.linked)+')':' (처음: 잇지 않음)'}</p>`:'')+
     (inc.length?`<p style="margin:.5rem 0 .2rem">이 항목에 이은 룰링 ${inc.length}건(카드 페이지에 따로 안 보임):</p><ul style="margin:0;padding-left:1.2rem">${inc.map(x=>`<li><a href="#" data-goto="${esc(x.id)}">${itemLbl(x.id)}</a></li>`).join('')}</ul>`:'')+`</div>`}
@@ -525,33 +571,33 @@ function pane(){
   const kq=roKo?{qId:'',aId:'',q:'',a:i.kohtml?strip(i.kohtml.body):(i.a||''),ro:true,aLabel:'답변(허브에 실린 문구)',tr:'reviewed',trRo:true,
       note:i.kohtml?`허브 챕터 2 ‘FAQ’ 탭 <a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${i.kohtml.title}</a>의 문구입니다. 이 탭은 마도서 번역대조표에서 만들어지므로 여기서는 고치지 않습니다.`:'허브에 이미 한국어로 실린 항목입니다. 한국어는 허브 쪽에서 고칩니다.'}
     :c2?(()=>{const e=((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?{q:k.q||'',a:k.a}:c2Ed(i); return {qId:'tq',aId:'ta',q:e.q,a:e.a,tr:'reviewed',trRo:true,note:`허브 챕터 2 ‘FAQ’ 탭 <a href="${hubHref(i.kohtml.anchor,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${i.kohtml.title}</a>의 문구입니다. 여기서 고치면 룰링 모음과 허브 챕터 2 FAQ 탭에 함께 반영됩니다(저장분 병합 때).`+(((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?' 지금은 고친 상태입니다(되돌리려면 ‘고친 것 되돌리기’).':'')}})()
-    :c?{qId:'cQ',aId:'cA',q:c.q,a:c.a,tr:'reviewed',trRo:true}
+    :c?{qId:'cQ',aId:'cA',q:c.q,a:c.a,tr:'reviewed',trRo:true,trNote:'직접 쓴 한국어라 번역 상태를 따로 두지 않습니다'}
     :cafe?{qId:'tq',aId:'ta',q:((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?(k.q||''):i.q||'',a:((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?k.a:i.a||'',tr:'reviewed',trRo:true,note:((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?'허브 수록 문구를 고친 상태입니다(되돌리려면 아래 ‘고친 것 되돌리기’).':''}
     :{qId:'tq',aId:'ta',q:k.q||'',a:k.a||'',tr:k.tr||'none'};
   const src=c?csubName(c.sub):(k.okind?OKL[k.okind]+'(원래 '+(KIND0L[i.kind]||KIND[i.kind])+')':KIND[i.kind]);
   $('#pane').innerHTML=`<h2>${esc(i.cards.slice(0,3).map(cname).join(', ')||(c?'새 항목':'시나리오 전반'))}</h2>`+
     `<p class="ed-meta">${idTag(i.id)}${c?'직접 추가한 항목, ':''}${esc(src)}${!c&&i.cite?' ('+esc(i.cite)+')':''}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
-    verBox(i,k)+clsBox(i,k,c,null)+cmBox(k)+colsBox(o,kq,cardsLink(i.cards))+
+    goneBar(i)+verBox(i,k)+clsBox(i,k,c,null)+cmBox(k)+colsBox(o,kq,cardsLink(i.cards))+
     refBox([
       ...Object.entries(HUBMAP).filter(([h,l])=>l.includes(i.id)).map(([h])=>`<p class="ed-meta">허브 FAQ 탭 대응 항목: <a href="#" data-goto="${esc(h)}">${esc(hubTitle(h)||h)}</a></p>`),
       sameBox(i),
       mailBox(i,k), ctxBox(i), dupBox(i)])+
     prevGrid+
     manBox({del:true,delLabel:!c&&k.del?'지우기 취소(되살리기)':'이 항목 지우기',delTitle:c?'':'편집기와 룰링 모음에서 이 항목을 지웁니다. 왼쪽 ‘지운 항목 보기’에서 되살릴 수 있습니다.',reset:!c,resetTitle:c?'직접 추가한 항목은 고친 내용이 곧 항목입니다.':'판정, 번역, 분류 등 이 항목에서 고친 것을 모두 지웁니다.'});
-  prev(); places(); growAll(); loadIdx(); ufDecor();
+  prev(); places(); growAll(); loadIdx(); ufDecor(); paneTop();
 }
 function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class="ed-empty">항목을 찾지 못했습니다.</p>';return}
   const x=HUBX[i.id]||{}, k=KO[i.id]||{}, body=hubVal(n,'body')||'', qa=n.parts?null:qaSplit(body), del=!!x.del, isNew=HUBADD.some(a=>a.node.id===i.id), r=HUBREF[i.id];
   const o={qId:n.parts?'':'hEq',aId:n.parts?'':'hEa',q:n.parts?'':hubVal(n,'en_q'),a:n.parts?'':hubVal(n,'en_a'),ro:!!n.parts,note:n.parts?'묶음 항목이라 원문은 하위 항목마다 적습니다.':'편집기 보관용(허브에는 안 보임)'};
-  const kq=n.parts?{qId:'',aId:'hL',q:'',a:toEd(hubVal(n,'lead')||''),qRo:true,qLabel:'질문(묶음 항목에는 없음)',aLabel:'묶음 머리글(묶음 제목 바로 아래, 하위 항목보다 먼저 보이는 글. HTML)',tr:'reviewed',trRo:true}
-    :qa?{qId:'hQ',aId:'hA',q:qa.q,a:qa.a,qLabel:'질문(줄마다 문단 하나)',aLabel:'답변(줄마다 문단 하나)',tr:'reviewed',trRo:true}
-    :n.h2?{qId:'',aId:'',q:'',a:'',ro:true,qLabel:'질문(단원 제목에는 없음)',aLabel:'본문(단원 제목에는 본문이 없습니다. 제목은 위 ‘단원 제목’ 칸에서 고칩니다)',tr:'reviewed',trRo:true}
-    :lineSplit(body)!=null?{qId:'',aId:'hP',q:'',a:lineSplit(body),qRo:true,qLabel:'질문(이 항목은 본문 칸 하나로 고칩니다)',aLabel:'본문(줄마다 문단 하나. 줄 앞에 예시&gt; 질문&gt; 답변&gt; 출처&gt; 알아두기&gt;를 붙이면 그 모양, - 로 시작하면 목록)',tr:'reviewed',trRo:true}
-    :{qId:'',aId:'hB',q:'',a:toEd(body),qRo:true,qLabel:'질문(이 항목은 본문을 HTML로 고칩니다)',aLabel:'본문(HTML, &lt;p&gt; 문단 그대로)',tr:'reviewed',trRo:true};
+  const kq=n.parts?{qId:'',aId:'hL',q:'',a:toEd(hubVal(n,'lead')||''),qRo:true,qLabel:'질문(묶음 항목에는 없음)',aLabel:'묶음 머리글(묶음 제목 바로 아래, 하위 항목보다 먼저 보이는 글. HTML)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
+    :qa?{qId:'hQ',aId:'hA',q:qa.q,a:qa.a,qLabel:'질문(줄마다 문단 하나)',aLabel:'답변(줄마다 문단 하나)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
+    :n.h2?{qId:'',aId:'',q:'',a:'',ro:true,qLabel:'질문(단원 제목에는 없음)',aLabel:'본문(단원 제목에는 본문이 없습니다. 제목은 위 ‘단원 제목’ 칸에서 고칩니다)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
+    :lineSplit(body)!=null?{qId:'',aId:'hP',q:'',a:lineSplit(body),qRo:true,qLabel:'질문(이 항목은 본문 칸 하나로 고칩니다)',aLabel:'본문(줄마다 문단 하나. 줄 앞에 예시&gt; 질문&gt; 답변&gt; 출처&gt; 알아두기&gt;를 붙이면 그 모양, - 로 시작하면 목록)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
+    :{qId:'',aId:'hB',q:'',a:toEd(body),qRo:true,qLabel:'질문(이 항목은 본문을 HTML로 고칩니다)',aLabel:'본문(HTML, &lt;p&gt; 문단 그대로)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'};
   const en=r?(r.en||[]).filter(x=>!x.ko):[], ko=r?(r.en||[]).filter(x=>x.ko):[];
   $('#pane').innerHTML=`<h2>${hubVal(n,'title')||esc(i.id)}</h2>`+
-   `<p class="ed-meta">${idTag(i.id)}${HUBTAB[i.tab][1]}${i.path.length?', '+i.path.join(' › '):''}${isNew?', 새 항목':''}${del?', <b style="color:var(--crim)">허브에서 뺄 항목</b>':''}</p>`+
-   verBox(i,k,'판정은 룰링 모음(카드, 시나리오 페이지)에 적용됩니다. 허브 탭에서 빼려면 아래 ‘허브에서 빼기’.')+
+   `<p class="ed-meta">${idTag(i.id)}${HUBTAB[i.tab][1]}${i.path.length?', '+i.path.join(' › '):''}${isNew?', 새 항목':''}${del?', <b style="color:var(--crim)">'+HUBTAB[i.tab][1]+'에서 뺌</b>':''}</p>`+
+   goneBar(i)+verBox(i,k,'판정은 허브 탭과 룰링 모음 모두에 적용됩니다. 기각, 해당 없음이면 어디에도 안 실립니다.')+
    clsBox(i,k,null,n)+cmBox(k)+colsBox(o,kq,r&&r.cards.length?cardsLink(r.cards):'')+
    refBox([
      splitBox(n),
@@ -560,13 +606,13 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
      ctxBox({cards:[...new Set([...(r?r.cards:[]),...[...linkCards(hubArticle(n)).matchAll(/data-code="([^"]+)"/g)].map(m=>m[1])])]}),
 ])+
    prevGrid+
-   manBox({addTitle:'이 항목 뒤에 새 항목을 넣습니다',del:true,delLabel:del?'빼기 취소':isNew?'새 항목 지우기':'허브에서 빼기',reset:!isNew,resetTitle:'이 항목에서 고친 것을 모두 되돌립니다'});
-  hubPrev(); places(); growAll(); loadIdx(); ufDecor()}
+   manBox({addTitle:'이 항목 뒤에 새 항목을 넣습니다',del:true,delLabel:isNew?'새 항목 지우기':k.del?'지우기 취소(되살리기)':'이 항목 지우기',reset:!isNew,resetTitle:'이 항목에서 고친 것을 모두 되돌립니다'});
+  hubPrev(); places(); growAll(); loadIdx(); ufDecor(); paneTop()}
 // 문답 따로 빼기(사용자 12/17): 허브 항목 본문의 문답 하나를 허브 탭에서 빼고 직접 추가한 항목(출처에 맞는 분류)으로 옮김. 모든 허브 항목에 같은 칸
 function qaSegs(body){const b=String(body||''), pos=[...b.matchAll(/<p class="question[" ][^>]*>/g)].map(m=>m.index); return pos.map((p,n)=>{const seg=b.slice(p,n+1<pos.length?pos[n+1]:b.length);
   const P=[...seg.matchAll(/<p class="(question|answer|cite)[^"]*"[^>]*>([\s\S]*?)<\/p>/g)]; return {P,q:P.filter(m=>m[1]==='question').map(m=>m[2]),a:P.filter(m=>m[1]==='answer').map(m=>m[2]),c:strip(P.filter(m=>m[1]==='cite').map(m=>m[2]).join(' '))}})}
 function splitBox(n){ if(n.parts||n.h2) return ''; const S=qaSegs(hubVal(n,'body')); if(S.length<2) return '';
-  return `<div class="ed-box" style="margin-bottom:.6rem"><h3>문답 따로 빼기</h3><p class="ed-meta" style="margin:0 0 .3rem">이 항목에 든 문답 ${S.length}건입니다. 출처가 다른 문답은 ‘따로 빼기’를 누르면 허브 탭 이 항목에서 빠지고, 출처에 맞는 분류의 직접 추가 항목으로 옮겨집니다(실리는 카드도 이어받음).</p>`+
+  return `<div class="ed-box" style="margin-bottom:.6rem"><h3>문답 따로 빼기</h3><p class="ed-meta" style="margin:0 0 .3rem">이 항목에 든 문답 ${S.length}건입니다. 문답 하나를 ‘따로 빼기’하면 출처에 맞는 분류의 새 항목이 되어 따로 고치고 따로 실을 수 있습니다. 새 항목은 허브 탭에서 이 항목 바로 뒤에 실리고(공식 FAQ일 때), 실리는 카드도 이어받습니다.</p>`+
    S.map((x,k)=>`<div style="display:flex;gap:.5rem;align-items:baseline;border-top:1px dashed var(--line);padding:.3rem 0"><span style="flex:1;font-size:.86rem">${k+1}. ${esc(strip(x.q.join(' ')).slice(0,70))}… <span class="ed-meta">${esc(x.c||'출처 줄 없음')}</span></span><button type="button" data-split="${k}">따로 빼기</button></div>`).join('')+`</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-split]'); if(!b) return; const i=items.find(x=>x.id===cur), n=i&&hubNode(cur); if(!n) return;
   const body=hubVal(n,'body'), x=qaSegs(body)[+b.dataset.split]; if(!x) return;
@@ -575,9 +621,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-split]'); 
   let nb=body; for(const m of x.P) nb=nb.replace(new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),'');
   nb=nb.replace(/<div class="[^"]*">\s*<\/div>/g,'');
   hubEdit(h=>h.body=nb);
-  const id='kor-'+Date.now().toString(36);
+  let id; for(let n=1;;n++){id='kor-'+sid(cur)+'-'+n; if(!CUST.some(c=>c.id===id)&&!items.some(x=>x.id===id)) break}
   CUST.push({id,sub,src:sub==='공식FAQ'?src:sub==='룰링'?src.replace(/^번역자$/,'번역자 답변'):'',cards:[...(i.cards||[])],q:x.q.map(toEd).join('\n'),a:x.a.map(toEd).join('\n'),why:'허브 '+sid(cur)+'에서 따로 뺌',at:new Date().toISOString()});
-  setDirty(true); stash(); buildItems(); refresh(); toast(`따로 뺀 문답을 ${id} 항목으로 옮겼습니다. 목록에서 ‘직접 추가한 항목’으로 찾을 수 있습니다.`)});
+  if(sub==='공식FAQ'||i.tab==='notes'){KO[id]={tabs:{[i.tab]:{after:cur,title:hubVal(n,'title')}},at:new Date().toISOString()}}
+  setDirty(true); stash(); buildItems(); goItem(id); toast(`따로 뺀 문답을 새 항목 ${sid(id)}(으)로 옮겨 지금 열었습니다.`+(KO[id]&&KO[id].tabs?' 허브 탭에서는 원래 항목 바로 뒤에 실립니다.':''))});
 function hubPlaces(i){const r=HUBREF[i.id], box=$('#places'); if(!box) return;
   box.innerHTML=`<h3>룰링 모음에 실리는 곳</h3>`+(r?`<p class="ed-meta" style="margin:0">카드: ${r.cards.length?r.cards.map(c=>esc(cname(c))+' '+c).join(', '):'없음'}${r.camps.length?', 캠페인: '+r.camps.map(c=>esc(plName(c))).join(', '):''}${r.scenarios.length?', 시나리오: '+r.scenarios.map(x=>esc(D.scen[x]?.ko||x)).join(', '):''}</p>${r.parts.some(x=>/#/.test(x.id))?`<p class="ed-meta" style="margin:.3rem 0 0">문답이 여럿인 항목이라, 합친 문답마다 그 문답만 따로 실립니다(${r.parts.map(x=>x.id.split('#')[1]?x.id.split('#')[1]+'번째':'전체').join(', ')}).</p>`:''}${r.parts.some(x=>x.ko&&x.ko.v==='caution')?'<p class="ed-meta" style="margin:.3rem 0 0;color:#a46500">⚠ 합친 항목의 ‘주의’ 판정을 이어받아 주의 표시와 함께 실립니다.</p>':''}`
    :'<p class="ed-meta" style="margin:0">허브 탭에만 실립니다. 이 항목과 합친 룰링이 생기면 그 카드, 시나리오 페이지에도 실립니다.</p>')+`<p class="ed-meta" style="margin:.4rem 0 0">허브 탭 항목이 실리는 곳은 합친 룰링을 따릅니다.</p>`}
@@ -592,22 +639,28 @@ function attState(i){const k=KO[i.id]||{};
   return {list:[...on.map(c=>({c,on:true})),...off.map(c=>({c,on:false}))],places:[...pl.map(x=>({x,on:true})),...poff.filter(x=>!pl.includes(x)).map(x=>({x,on:false}))],
     changed:['ocards','olinks','oplaces','ooff','ocamp','oscen'].some(f=>f in k)}}
 function attSave(st){edit(k=>{k.ocards=st.list.filter(r=>r.on).map(r=>r.c); k.olinks=st.list.filter(r=>!r.on).map(r=>r.c); k.oplaces=st.places.filter(r=>r.on).map(r=>r.x); k.ooff=st.places.filter(r=>!r.on).map(r=>r.x); delete k.ocamp; delete k.oscen});
-  buildItems(); side(); list(); places(); prev()}
+  buildItems(); side(); list(); places(); prev(); putRe()}
 const plName=x=>{const g=GEN.find(g=>g[0]===x); if(g) return g[1]; if(D.scen[x]) return (D.scen[x].ko||D.scen[x].en)+' 시나리오'; const c=D.camps.find(c=>c.code===x); return (c?(c.ko||c.en):x)+' 캠페인 공통'};
 const plWhy=x=>{if(GEN.some(g=>g[0]===x)) return '목차 맨 위 ‘범용 규칙’'; if(D.scen[x]){const c=D.camps.find(c=>c.code===D.scen[x].camp); return (c?(c.ko||c.en)+' ':'')+'시나리오 페이지'} const c=D.camps.find(c=>c.code===x); return '시나리오 '+((c&&c.scen.length)||0)+'곳 페이지 아래 ‘캠페인 공통’'};
 function cardWhy(c,lead){chapOf({cards:[]}); const e=D.cards[c]?.e||(IDX&&IDX[c]&&IDX[c][5]);
   if(e){const n=Object.values(D.scen).filter(s=>(s.sets||[]).includes(e)).length; return `조우 카드: 이 세트를 쓰는 시나리오 ${n}곳 페이지`}
   const camp=card2camp[c], cc=camp&&D.camps.find(x=>x.code===camp);
   return (cc?(cc.ko||cc.en)+' 플레이어 카드 페이지':'플레이어 카드 페이지(허브를 다시 만들 때 연결)')+(lead?', 대표 카드':'')}
+// 카드 문구 한국어가 룰링 모음 카드 칸에 어떻게 나가는지(사용자 12/17 질문: 어디는 자동으로 뜨고 어디는 안 뜸)
+//  조우 카드: 편집기 카드 문구 칸(KO['card:번호'].x, 볼트 인쇄본, 한국어 PDF에서 미리 채운 것 포함)이 있으면 한국어, 없으면 영문 원문
+//  시나리오 참조 카드, 플레이어 카드: ArkhamDB 한국어판 문구가 기본, 편집기에서 고친 문구가 우선
+function ctxState(c){const d=D.cards[c]; if(!d) return ['none','카드 자료 없음(저장분 병합 뒤 생김)'];
+  const o=KO['card:'+c]||{}, enc=!!d.e&&d.t!=='scenario', ko=String(o.x!=null?o.x:enc?'':((d.o&&d.o.x)||d.x||'')).trim();
+  return ko?['ko',enc?'한국어 문구 있음':'한국어 문구(ArkhamDB 한국어판'+(o.x!=null?', 고침':'')+')']:['en',enc?'한국어 없음, 영문으로 나감':'한국어 문구 없음']}
 function places(){const i=items.find(x=>x.id===cur), box=$('#places'); if(!i||!box) return; const st=attState(i); box._st=st;
   const n=st.list.filter(r=>r.on).length+st.places.filter(r=>r.on).length; let lead=true;
-  box.innerHTML=`<h3>허브에서 실리는 곳 ${n}곳<span class="ed-badge${st.changed?'':' auto'}">${st.changed?'바꿈':'자동'}</span></h3>`+
+  box.innerHTML=`<h3>룰링 모음에 실리는 곳 ${offAll(i)||(KO[i.id]||{}).norm?'(지금은 안 실림) ':''}${n}곳<span class="ed-badge${st.changed?'':' auto'}">${st.changed?'바꿈':'자동'}</span></h3>`+
    `<div class="srch"><input id="plIn" placeholder="+ 카드, 캠페인, 시나리오 이름이나 번호" autocomplete="off"><div class="dd" id="plDd" hidden></div></div>`+
    `<h4>카드 페이지(끌어서 순서 바꾸기, 체크를 풀면 연관된 카드로만)</h4>`+
-   (st.list.length?st.list.map((r,n)=>{const ld=r.on&&lead; if(ld) lead=false; return `<div class="pl${r.on?'':' off'}" draggable="true" data-ci="${n}" tabindex="0" title="끌어서 순서 바꾸기(Alt+↑↓도 됨)"><span class="hd" aria-hidden="true">⠿</span><span class="mv"><button type="button" data-cmv="-1" title="위로">▲</button><button type="button" data-cmv="1" title="아래로">▼</button></span><input type="checkbox" data-pc="${n}"${r.on?' checked':''} aria-label="${esc(cname(r.c))} 페이지에 싣기"><span><span class="nm">${ld?'<span class="tag">대표</span>':''}${esc(cname(r.c))} ${esc(r.c)}</span><span class="why">${r.on?esc(cardWhy(r.c,ld)):'연관된 카드로만 보임'}</span></span><button type="button" class="x" data-pcx="${n}" title="빼기">✕</button></div>`}).join(''):'<p class="ed-meta" style="margin:.2rem 0">카드 없음</p>')+
-   `<h4>실을 곳</h4>`+(st.places.length?st.places.map((r,n)=>`<div class="pl${r.on?'':' off'}"><input type="checkbox" data-pp="${n}"${r.on?' checked':''} aria-label="${esc(plName(r.x))}에 싣기"><span><span class="nm">${esc(plName(r.x))}</span><span class="why">${esc(plWhy(r.x))}</span></span><button type="button" class="x" data-ppx="${n}" title="빼기">✕</button></div>`).join(''):'<p class="ed-meta" style="margin:.2rem 0">카드 페이지에만 실림</p>')+
+   (st.list.length?st.list.map((r,n)=>{const ld=r.on&&lead; if(ld) lead=false; return `<div class="pl${r.on?'':' off'}" draggable="true" data-ci="${n}" tabindex="0" title="끌어서 순서 바꾸기(Alt+↑↓도 됨)"><span class="hd" aria-hidden="true">⠿</span><span class="mv"><button type="button" data-cmv="-1" title="위로">▲</button><button type="button" data-cmv="1" title="아래로">▼</button></span><input type="checkbox" data-pc="${n}"${r.on?' checked':''} aria-label="${esc(cname(r.c))} 페이지에 싣기" title="체크: 이 카드 페이지에 실음. 풀면: 다른 카드 페이지에서 ‘연관된 카드’로 이름만 보임"><span style="flex:1;min-width:0"><span class="nm">${ld?'<span class="tag">대표</span>':''}${esc(cname(r.c))} ${esc(r.c)}</span><span class="why">${r.on?esc(cardWhy(r.c,ld)):'연관된 카드로만 보임(이름만)'}</span>${(()=>{const [k,t]=ctxState(r.c); return `<span class="why"><span class="cx cx-${k}">${esc(t)}</span>${D.cards[r.c]?` <button type="button" class="mini" data-ctxgo="${esc(r.c)}" title="아래 ‘카드 문구 한국어’에서 이 카드 문구를 엽니다">문구</button>`:''}${r.on&&!ld?` <button type="button" class="mini" data-lead="${n}" title="맨 앞으로 옮겨 대표 카드로 삼습니다">대표로</button>`:''}</span>`})()}</span><button type="button" class="x" data-pcx="${n}" title="이 항목에서 이 카드를 아예 뗍니다(연관된 카드로도 안 보임). 연관된 카드로만 두려면 왼쪽 체크를 푸세요">✕</button></div>`}).join(''):'<p class="ed-meta" style="margin:.2rem 0">카드 없음</p>')+
+   `<h4>실을 곳</h4>`+(st.places.length?st.places.map((r,n)=>`<div class="pl${r.on?'':' off'}"><input type="checkbox" data-pp="${n}"${r.on?' checked':''} aria-label="${esc(plName(r.x))}에 싣기"><span><span class="nm">${esc(plName(r.x))}</span><span class="why">${esc(plWhy(r.x))}</span></span><button type="button" class="x" data-ppx="${n}" title="이 곳을 목록에서 아예 뗍니다. 잠깐 끄려면 왼쪽 체크를 푸세요">✕</button></div>`).join(''):'<p class="ed-meta" style="margin:.2rem 0">카드 페이지에만 실림</p>')+
    (()=>{ if(!i.hub) return ''; const n=hubNode(i.id); if(!n) return ''; const have=new Set(st.list.map(r=>r.c)), bc=[...new Set([...linkCards(hubArticle(n)).matchAll(/data-code="([^"]+)"/g)].map(m=>m[1]))].filter(c=>!have.has(c)); return bc.length?`<p class="ed-meta" style="margin:.5rem 0 0">본문에 나오는 카드: ${bc.map(c=>esc(cname(c))+' '+c).join(', ')} <button type="button" id="plBody" data-cs="${bc.join(' ')}">이 카드들에도 싣기</button></p>`:''})()+
-   (i.hub?`<p class="ed-meta" style="margin:.4rem 0 0">허브 탭(chapters.html)의 자리는 그대로이고, 여기서는 룰링 모음의 카드, 시나리오 페이지에 실릴 곳만 정합니다.${HUBREF[i.id]&&HUBREF[i.id].parts.some(x=>/#/.test(x.id))?' 고치면 문답별로 나뉘어 실리던 것이 이 항목 하나로 모여 실립니다.':''}</p>`:'')+
+   (i.hub&&HUBREF[i.id]&&HUBREF[i.id].parts.some(x=>/#/.test(x.id))?`<p class="ed-meta" style="margin:.4rem 0 0">고치면 문답별로 나뉘어 실리던 것이 이 항목 하나로 모여 실립니다.</p>`:'')+((KO[i.id]||{}).norm?`<p class="ed-meta put-w" style="margin:.4rem 0 0">위 ‘어디에 실을까요’에서 룰링 모음을 꺼 두어 지금은 안 실립니다.</p>`:'')+
    (st.changed?`<p style="margin:.6rem 0 0"><button type="button" id="plReset">자동으로 되돌리기</button></p>`:'');
   plSearchBind()}
 async function loadIdx(){ if(IDX||loadIdx.busy) return; loadIdx.busy=true;
@@ -642,6 +695,8 @@ document.addEventListener('change',e=>{const t=e.target, st=$('#places')&&$('#pl
 document.addEventListener('click',e=>{const t=e.target, st=$('#places')&&$('#places')._st; if(!st||!t.closest('#places')) return;
   if(t.dataset.pcx!==undefined){st.list.splice(+t.dataset.pcx,1); attSave(st)}
   if(t.dataset.ppx!==undefined){st.places.splice(+t.dataset.ppx,1); attSave(st)}
+  if(t.dataset.lead!==undefined){const [m]=st.list.splice(+t.dataset.lead,1); st.list.unshift(m); attSave(st); toast(cname(m.c)+'을(를) 대표 카드로 삼았습니다'); return}
+  if(t.dataset.ctxgo!==undefined){const d=[...document.querySelectorAll('#pane details')].find(x=>x.querySelector('summary')?.textContent.includes(t.dataset.ctxgo)); if(d){d.open=true; d.scrollIntoView({block:'center'}); d.querySelector('textarea,input')?.focus({preventScroll:true})} else toast('이 카드는 문구 칸이 없습니다'); return}
   if(t.id==='plBody'){for(const c of t.dataset.cs.split(' ')) st.list.splice(st.list.filter(r=>r.on).length,0,{c,on:true}); attSave(st)}
   if(t.id==='plReset'){edit(k=>{for(const f of ['ocards','olinks','oplaces','ooff','ocamp','oscen']) delete k[f]}); buildItems(); side(); list(); places(); prev()}});
 // 링크 넣기: 허브 항목(json/hub_anchors.json)이나 카드를 골라 마지막으로 쓰던 입력칸 커서 자리에 [글](#항목) / [이름](/card/번호)를 넣음
@@ -720,12 +775,12 @@ function dupBox(i){ if(i.kind!=='adb') return ''; const k=KO[i.id]||{}, hide=new
 // 카드 문구 한국어(룰링 모음 카드 칸): 모든 카드. KO['card:<코드>']={n,tr,x,xb}. 조우 카드는 비워 두면 영문, 그 밖은 비워 두면 원래 문구(ArkhamDB 한국어 등)
 const CTXF=[['n','이름',0],['tr','특성',0],['x','문구(앞면)',1],['xb','뒷면 문구',1]];
 function ctxBox(i){const cs=[...new Set([...(i.cards||[]),...(i.rel||[])])].filter(c=>D.cards[c]); if(!cs.length) return '';
-  return `<div class="ed-box" style="margin-top:1rem"><h3>카드 문구 한국어(룰링 모음 카드 칸에 실림)</h3><p class="ed-meta" style="margin:0 0 .4rem">카드 이름을 누르면 펼쳐집니다. 같은 카드의 다른 항목에도 함께 적용됩니다. 원래 문구와 같으면 고친 것으로 치지 않습니다.</p>`+
+  return `<div class="ed-box" style="margin-top:1rem"><h3>카드 문구 한국어(룰링 모음 카드 칸에 실림)</h3><p class="ed-meta" style="margin:0 0 .4rem">조우 카드는 여기 문구 칸(볼트 인쇄본, 한국어 PDF에서 미리 채운 것 포함)이 있으면 한국어로, 비어 있으면 영문 원문으로 나갑니다. 시나리오 참조 카드와 플레이어 카드는 ArkhamDB 한국어판 문구가 기본이고 여기서 고친 문구가 우선합니다. 카드 이름을 누르면 펼쳐집니다. 같은 카드의 다른 항목에도 함께 적용됩니다. 원래 문구와 같으면 고친 것으로 치지 않습니다.</p>`+
    cs.map(c=>{const d=D.cards[c], o=KO['card:'+c]||{}, enc=!!d.e, scen=d.t==='scenario';
      const base=f=>f==='x'&&enc&&!scen?'':(d.o&&f in d.o?d.o[f]:d[f])||'';
      const fl=CTXF.filter(([f])=>f!=='xb'||scen);
      const en=enc&&!scen?`<div lang="en" style="font-size:.85rem">${d.ne?'<b>'+esc(d.ne)+'</b>':''}${fmt(d.xe||'(영문 문구 없음)','')}</div>`:`<div class="ed-meta" style="font-size:.82rem">${scen?'시나리오 참조 카드(한국어 앞뒷면 게시)':'플레이어 카드'}: 원래 문구는 ArkhamDB 한국어판이고, 여기서 고친 문구가 우선합니다.</div>`;
-     const chg=Object.keys(o).some(f=>f!=='at'&&f!=='src'); return `<details style="border-top:1px dashed var(--line);padding-top:.4rem;margin-top:.4rem"${chg||cs.length===1?' open':''}><summary style="cursor:pointer"><b>${esc(cname(c))}</b> <span class="ed-meta">${esc(c)}${enc?', 조우 카드':''}${chg?', <b>고침</b>':''}</span></summary><div class="ed-cols" style="margin-top:.3rem">${en}<div>`+
+     const chg=Object.keys(o).some(f=>f!=='at'&&f!=='src'); return `<details style="border-top:1px dashed var(--line);padding-top:.4rem;margin-top:.4rem"${chg||cs.length===1?' open':''}><summary style="cursor:pointer"><b>${esc(cname(c))}</b> <span class="ed-meta">${esc(c)}${enc?', 조우 카드':''}${chg?', <b>고침</b>':''}</span> <span class="cx cx-${ctxState(c)[0]}">${esc(ctxState(c)[1])}</span></summary><div class="ed-cols" style="margin-top:.3rem">${en}<div>`+
        fl.map(([f,l,big])=>{const v=f in o?o[f]:base(f); return `<span class="lbl">${l}${f==='x'&&enc&&!scen?'(비워 두면 영문 원문)':''}</span>`+(big?`<textarea class="a" data-ctx="${esc(c)}" data-cf="${f}" style="min-height:${f==='x'?6:4}rem" placeholder="한국어 카드 문구(인쇄본 표기 기준)">\n${esc(v)}</textarea>`:`<input class="ed-why" data-ctx="${esc(c)}" data-cf="${f}" value="${esc(v)}">`)}).join('')+`</div></div></details>`}).join('')+`</div>`}
 function ctxSet(c,f,v){const id='card:'+c, d=D.cards[c]||{}, enc=!!d.e, scen=d.t==='scenario', o={...(KO[id]||{})};
   const base=f==='x'&&enc&&!scen?'':(d.o&&f in d.o?d.o[f]:d[f])||''; if(v===base) delete o[f]; else o[f]=v;
@@ -734,7 +789,8 @@ function editC(fn){const c=CUST.find(x=>x.id===cur); fn(c); c.at=new Date().toIS
 // 미리보기 아래 ‘연관된 카드’ 줄(허브와 같이 맨 앞 카드 말고 나머지와 ‘연관된 카드로만’ 둔 카드)
 // 글자를 칠 때마다 다시 그리면 긴 본문에서 입력이 밀림(사용성 점검 12/16) → 입력 중에는 잠깐 멈춘 뒤 한 번
 function prev(){ if(typing()) return later(prev,prevNow); prevNow()}
-function prevNow(){ prev1(); const P=$('#prev'); if(P) P.querySelectorAll('p,li,td').forEach(b=>{if(b.querySelector('p,li,td')) return; const h=linkCards(b.innerHTML); if(h!==b.innerHTML) b.innerHTML=h})}
+function linkBanner(){const i=items.find(x=>x.id===cur), P=$('#prev'); if(!i||!P) return; const to=linkOf(i); if(to&&!i.gone) P.insertAdjacentHTML('afterbegin',`<p class="ed-meta put-w" style="margin:0 0 .4rem">같은 판정으로 ${itemLbl(to)}에 이어져 있어 카드 페이지에는 이 모습으로 따로 나오지 않고, 이은 곳 아래 ‘같은 판정’ 줄로만 나옵니다.</p>`)}
+function prevNow(){ prev1(); linkBanner(); const P=$('#prev'); if(P) P.querySelectorAll('p,li,td').forEach(b=>{if(b.querySelector('p,li,td')) return; const h=linkCards(b.innerHTML); if(h!==b.innerHTML) b.innerHTML=h})}
 function prev1(){ if(items.find(x=>x.id===cur)?.hub) return hubPrev(); prev0(); const i=items.find(x=>x.id===cur), b=document.querySelector('#prev .block-body'); if(!i||!b) return;
   const others=[...new Set([...i.cards.slice(1),...(i.rel||[])])]; if(others.length) b.insertAdjacentHTML('beforeend',`<p class="ed-cards">연관된 카드: ${others.map(c=>esc(cname(c))).join(', ')}</p>`)}
 // 룰링 모음 카드 블록의 출처 줄과 같은 표기(rulings.html srcLabel)
@@ -742,7 +798,7 @@ function srcL(i){const cv=String(i.cite||''), d=cv.replace(/-/g,'/');
   if(i.kind==='cafe') return i.ocls==='unk'?'구 허브 FAQ(출처 확인 중)':'공식 FAQ'; if(i.kind==='adb') return 'ArkhamDB 룰링'+(cv?'('+esc(d)+')':''); if(i.kind==='rules') return 'FFG 규칙 문의 답변('+esc(d)+')';
   if(/^grimoire-/.test(cv)) return '『아컴 마도서』 '+esc(cv.slice(9))+'판'; return 'FFG '+KIND[i.kind].replace(/^FFG /,'')+' '+esc(cv.replace(/^faq-/,''))}
 function prev0(){const i=items.find(x=>x.id===cur); if(!i) return; const k=KO[i.id]||{}, v=ver(i);
-  if(v==='reject'||v==='na'){$('#prev').innerHTML=`<p class="ed-meta">${v==='na'?'한국어판 해당 없음(한국어판에 이미 반영되었거나 영문판에만 있는 내용)':'기각'}: 허브에 올리지 않습니다.</p>`;return}
+  if(v==='reject'||v==='na'){$('#prev').innerHTML=`<p class="ed-meta">${v==='na'?'한국어판 해당 없음(한국어판에 이미 반영되었거나 영문판에만 있는 내용)':'기각'}이라 허브 탭과 룰링 모음 어디에도 싣지 않습니다.</p>`;return}
   const c=i.custom?(CUST.find(x=>x.id===i.id)||{}):null, ed=i.kind==='cafe'&&((typeof k.a==='string'&&k.a.trim())||(typeof k.q==='string'&&k.q.trim()));
   const q=c?(c.q||''):ed?(k.q||''):i.hubko?i.q:(k.q||''), a=c?(c.a||''):ed?k.a:i.hubko?i.a:(k.a||'');
   const head=c?(c.sub==='이메일'||c.sub==='디스코드'?`<span style="font-weight:400;margin-right:.3em">${c.sub==='디스코드'?'💬':'✉'}</span>커뮤니티 룰링(${c.sub==='디스코드'?'디스코드 답변':'FFG 규칙팀 이메일 답변'}${c.date?', '+esc(c.date):''})`:c.sub==='공식FAQ'?'공식 FAQ'+(c.src?'('+esc(c.src)+')':''):c.sub==='ArkhamDB'?'ArkhamDB 룰링'+(c.date?'('+esc(c.date)+')':''):c.sub==='디자이너'?'번역 시 디자이너 질의응답'+(c.src?'('+esc(c.src)+')':''):esc(c.src||(c.sub==='보충해설'?'규칙 보충 해설':'한국어판 '+(c.sub||'정오')))):null;
@@ -794,19 +850,19 @@ document.addEventListener('change',e=>{
   if(e.target.id==='cScen'){editC(c=>c.scen=e.target.value||undefined)}
 });
 document.addEventListener('click',e=>{
-  {const b=e.target.closest('[data-smto]'); if(b){const t=b.dataset.smto; if(linkOf(items.find(x=>x.id===t)||{id:t}).split('#')[0]===cur){$('#smDd').innerHTML='<p class="ed-meta" style="margin:.4rem .6rem">그 항목이 이미 이 항목에 이어져 있어 서로 이을 수 없습니다.</p>';return} edit(k=>k.same=t); refresh(); return}
+  {const b=e.target.closest('[data-smto]'); if(b){const t=b.dataset.smto; if(linkOf(items.find(x=>x.id===t)||{id:t}).split('#')[0]===cur){$('#smDd').innerHTML='<p class="ed-meta" style="margin:.4rem .6rem">그 항목이 이미 이 항목에 이어져 있어 서로 이을 수 없습니다.</p>';return} edit(k=>k.same=t); refresh(); {const a=items.find(x=>x.id===cur), b2=items.find(x=>x.id===t.split('#')[0]); if(srcRank(b2)>srcRank(a)) toast('이은 곳이 덜 믿을 만한 출처입니다. 아래 안내를 보세요')} return}
    if(e.target.id==='smOff'){edit(k=>k.same=''); refresh(); return}
    if(e.target.id==='smReset'){edit(k=>{delete k.same}); refresh(); return}}
   const it=e.target.closest('.ed-item'); if(it){cur=it.dataset.id; document.querySelectorAll('.ed-item.on').forEach(x=>x.classList.remove('on')); it.classList.add('on'); pane(); return}
   if(e.target.id==='koReset'){edit(k=>{delete k.q; delete k.a}); pane(); return}
   if(e.target.id==='cDel'){ if(!confirm('직접 추가한 이 항목을 지울까요?')) return; CUST=CUST.filter(x=>x.id!==cur); cur=null; setDirty(true); stash(); buildItems(); refresh(); return}
-  if(e.target.id==='bNew'){const id='kor-'+Date.now().toString(36); CUST.push({id,sub:'공식FAQ',src:'',cards:[],q:'',a:'',at:new Date().toISOString()}); setDirty(true); stash(); buildItems(); cur=id; refresh(); return}
-  const vb=e.target.closest('[data-v]'); if(vb){edit(k=>k.v=vb.dataset.v==='none'?undefined:vb.dataset.v); document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b===vb)); prev(); side(); list(); return}
+  if(e.target.id==='bNew'){const id='kor-'+Date.now().toString(36); CUST.push({id,sub:'공식FAQ',src:'',cards:[],q:'',a:'',at:new Date().toISOString()}); setDirty(true); stash(); buildItems(); goItem(id); toast('새 항목 '+sid(id)+'을 만들었습니다. 위 ‘어디에 실을까요’에서 실을 곳을 고르세요.'); return}
+  const vb=e.target.closest('[data-v]'); if(vb){edit(k=>k.v=vb.dataset.v==='none'?undefined:vb.dataset.v); document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b===vb)); prev(); side(); list(); putRe(); return}
 });
 function rvSet(on){if(!cur) return; edit(k=>{if(on) k.ck=new Date().toLocaleDateString('sv-SE').replace(/-/g,'/'); else delete k.ck})}
 function rvNext(){if(!cur) return; rvSet(true); const L=[...document.querySelectorAll('.ed-item')], n=L.findIndex(x=>x.dataset.id===cur); side(); list();
   const L2=[...document.querySelectorAll('.ed-item')], ids=L.map(x=>x.dataset.id); let nx=null; for(let j=n+1;j<ids.length;j++){const it=items.find(x=>x.id===ids[j]); if(it&&rv(it)!=='done'){nx=ids[j];break}}
-  const el=nx&&L2.find(x=>x.dataset.id===nx); if(el){el.click(); el.scrollIntoView({block:'nearest'}); $('#pane')?.scrollTo?.(0,0); const t=document.querySelector('#pane .pc.ko textarea:not([readonly])'); if(t){t.focus({preventScroll:true}); t.setSelectionRange(0,0)}} else {pane(); toast('이 목록에서 검토할 다음 항목이 없습니다')}}
+  const el=nx&&L2.find(x=>x.dataset.id===nx); if(el){el.click(); el.scrollIntoView({block:'nearest'}); $('#pane')?.scrollTo?.(0,0); document.activeElement?.blur?.()} else {pane(); toast('이 목록에서 검토할 다음 항목이 없습니다')}}
 document.addEventListener('click',e=>{if(e.target.closest('#rvBtn')){rvSet(!KO[cur]?.ck); side(); list(); pane(); return} if(e.target.closest('#rvNext')) rvNext()});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&cur){e.preventDefault(); rvNext()}});
 addEventListener('keydown',e=>{ if(e.target.matches('textarea,input')||!cur) return;
@@ -821,7 +877,8 @@ const HUBTAB={faq:['hubfaq','허브 FAQ 탭'],notes:['hubnotes','허브 규칙 �
 const SPANT={};  // 아이콘, 확장 기호 클래스 → title(허브 표기 그대로 되살림)
 // id 없는 글 덩이(탭 머리말, 단원 안내 글)는 편집기 안에서만 쓰는 id(<탭>-Head<n>, JSON에 안 써짐)를 붙여 다른 항목처럼 고침
 function hubVid(t,parts){let n=0; const w=ps=>{for(const p of ps){ if(!p||typeof p!=='object') continue; if(!p.id&&!p.h2) Object.defineProperty(p,'id',{value:t+'-Head'+(++n),enumerable:false,configurable:true,writable:true}); if(p.parts) w(p.parts)}}; w(parts||[])}
-function hubWalk(parts,path,fn){for(const p of parts){ if(!p||typeof p!=='object') continue; if(p.id) fn(p,path); if(p.parts) hubWalk(p.parts,p.title?[...path,p.title]:path,fn)}}
+function hubWalk(parts,path,fn){for(const p of parts){ if(!p||typeof p!=='object'||p.src) continue;  // src: 다른 항목에서 만든 허브 항목(저장 때마다 다시 만듦)
+  if(p.id) fn(p,path); if(p.parts) hubWalk(p.parts,p.title?[...path,p.title]:path,fn)}}
 function hubScan(){for(const t in HUB) JSON.stringify(HUB[t]).replace(/<span title=\\"([^"\\]*)\\" class=\\"((?:icon|symbol)-[a-z0-9_]+)\\"><\/span>/g,(m,ti,c)=>{SPANT[c]=SPANT[c]||ti})}
 const toEd=h=>String(h||'').replace(/<span class="trait">([^<]*)<\/span>/g,'[[$1]]').replace(/<span title="[^"]*" class="icon-([a-z0-9_]+)"><\/span>/g,'[$1]').replace(/<span title="[^"]*" class="symbol-([a-z0-9_]+)"><\/span>/g,'[sym:$1]');
 const fromEd=t=>String(t||'').replace(/\[\[([^\]\[]+)\]\]/g,'<span class="trait">$1</span>').replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>{const sr=symRef(c); return `${esc(l||cname(c))}${!l&&p&&csub(c)?'<i>('+esc(csub(c))+')</i>':''}${sr?'('+sr+')':''}`}).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,'<a href="#$2">$1</a>').replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>`<span title="${esc(SPANT['symbol-'+k]||'')}" class="symbol-${k}"></span>`).replace(/\[([a-z_]+)\]/g,(m,k)=>SPANT['icon-'+k]!==undefined?`<span title="${esc(SPANT['icon-'+k])}" class="icon-${k}"></span>`:m);
@@ -862,14 +919,90 @@ function hubItems(){const out=[]; hubMap(); HUBREF={}; for(const x of D.items) i
 const HUBF=['title','body','cls','div','tcls','ttitle','en_q','en_a'];
 function hubPut(p,x){ if(!x) return; for(const f of HUBF) if(f in x){ if(p.h2&&f==='title'){p.h2=x.title; continue} if(x[f]===''&&['tcls','ttitle','en_q','en_a'].includes(f)) delete p[f]; else p[f]=x[f]}
   if('title' in x||'ttitle' in x) delete p.tdt}  // 목차 검색어(tdt)는 제목을 고치면 build가 새 제목으로 다시 만듦
-function hubOut(t){const D=JSON.parse(JSON.stringify(HUB[t])); hubVid(t,D.parts);
-  const fix=parts=>{const out=[]; for(const p of parts){ if(!p||typeof p!=='object'){out.push(p); continue} if(p.parts) p.parts=fix(p.parts);
+function hubOut(t){const D=JSON.parse(JSON.stringify(HUB[t])); hubVid(t,D.parts); const MV=[];
+  // 어디에도 안 실리는 허브 탭 항목: 체크 해제(HUBX del), 지운 항목(KO del), 기각, 해당 없음(사용자 12/17: 기각이면 허브 탭에서도 빠짐)
+  const gone=id=>{const x=HUBX[id], k=KO[id]||{}; return (x&&x.del)||k.del||['reject','na'].includes(k.v)};
+  const fix=parts=>{const out=[]; for(const p of parts){ if(!p||typeof p!=='object'){out.push(p); continue}
+      if(p.src){ if(out[out.length-1]==='\n') out.pop(); continue}  // 예전에 만든 것은 버리고 아래에서 다시 만듦
+      if(p.parts) p.parts=fix(p.parts);
       const x=HUBX[p.id]; hubPut(p,x);
       if(x&&'lead' in x&&p.parts){const i0=p.parts.findIndex(y=>typeof y==='string'&&/\S/.test(y)); p.parts=p.parts.filter((y,j)=>!(typeof y==='string'&&/\S/.test(y)&&j!==i0)); if(i0>=0) p.parts[p.parts.findIndex(y=>typeof y==='string'&&/\S/.test(y))]=x.lead; else p.parts.unshift(x.lead)}
-      if(x&&x.del&&!p.h2){ if(out[out.length-1]==='\n') out.pop() } else out.push(p);
-      const adds=id=>{for(const a of HUBADD.filter(a=>a.after===id&&a.tab===t)){const n=JSON.parse(JSON.stringify(a.node)), y=HUBX[n.id]; hubPut(n,y); if(!(y&&y.del)) out.push('\n',n); adds(n.id)}}; adds(p.id)}
+      if(gone(p.id)&&!p.h2){ if(out[out.length-1]==='\n') out.pop() } else if(x&&x.mv){ if(out[out.length-1]==='\n') out.pop(); MV.push([p,x.mv]) } else out.push(p);
+      const adds=id=>{for(const a of HUBADD.filter(a=>a.after===id&&a.tab===t)){const n=JSON.parse(JSON.stringify(a.node)), y=HUBX[n.id]; hubPut(n,y); if(!gone(n.id)){ if(y&&y.mv) MV.push([n,y.mv]); else out.push('\n',n)} adds(n.id)}}; adds(p.id)}
     return out};
-  D.parts=fix(D.parts); return D}
+  D.parts=fix(D.parts);
+  // 자리 옮긴 항목(HUBX mv), 다른 항목을 이 탭에 실은 것(KO tabs). 옮길 자리가 아직 안 놓인 항목이면 한 번 더 돎
+  const has=id=>{let f=false; hubWalk(D.parts,[],p=>{if(p.id===id) f=true}); return f};
+  for(let pass=0;pass<3&&MV.length;pass++) for(const m of MV.splice(0)){const tg=m[1].after||m[1].first; if(pass<2&&tg&&!has(tg)) MV.push(m); else hubPlace(D.parts,m[0],m[1])}
+  for(const i of items){ if(!i||i.gone||homeTab(i)===t||offAll(i)) continue; const k=KO[i.id]; if(!k||!k.tabs||!k.tabs[t]) continue; hubPlace(D.parts,genNode(i,t),k.tabs[t])}
+  return D}
+// ── 실을 곳(사용자 12/17: 허브 FAQ 탭, 허브 규칙 보충 해설 탭, 룰링 모음 중 어디에 실을지 체크 상자로. 모든 항목에 같은 칸) ──
+// 허브 탭 항목(원래 그 탭에 있던 것): 그 탭 체크 = HUBX[id].del 아님, 자리 = HUBX[id].mv {after|first}
+// 그 밖의 탭: KO[id].tabs[탭] = {after|first, title} → 저장할 때 그 자리에 이 항목 문구로 만든 허브 항목(src: 이 항목 번호)을 넣음
+// 룰링 모음 체크 = KO[id].norm 아님(실릴 카드나 곳이 있어야 실림). 기각, 지우기는 어디에도 안 실림
+const TABL={faq:'허브 FAQ 탭',notes:'허브 규칙 보충 해설 탭'};
+const genId=(t,id)=>t+'-r-'+String(sid(id)).replace(/[^A-Za-z0-9_-]/g,'_');
+function tabNodes(t){const out=[]; if(!HUB[t]) return out; const w=(ps,path)=>{for(const p of ps){ if(!p||typeof p!=='object'||!p.id||p.src) continue; const tt=cleanT(strip(p.h2||p.title||''))||cleanT(strip(p.body||(p.parts||[]).filter(x=>typeof x==='string').join(''))).slice(0,40)||'(제목 없는 글)'; out.push({id:p.id,label:tt,path,grp:!!p.parts||!!p.h2}); for(const a of HUBADD.filter(a=>a.after===p.id&&a.tab===t)) out.push({id:a.node.id,label:cleanT(strip(hubVal(a.node,'title')||'새 항목')),path,grp:false}); if(p.parts) w(p.parts,[...path,tt])}}; w(HUB[t].parts,[]); return out}
+function natPos(t,id){let r=null; const w=(ps,g)=>{let prev=null; for(const p of ps){ if(!p||typeof p!=='object'||p.src) continue; if(p.id===id){r=prev?{after:prev}:{first:g||''}; return} if(p.id) prev=p.id; if(p.parts) w(p.parts,p.id)}}; w(HUB[t]?HUB[t].parts:[],''); const a=HUBADD.find(a=>a.node.id===id); return a?{after:a.after}:r}
+function posLbl(t,p){ if(!p) return '맨 끝'; const N=tabNodes(t), f=id=>N.find(x=>x.id===id);
+  if(p.first){const g=f(p.first); return g?`‘${g.label}’ 맨 앞`:'탭 맨 앞'} const a=f(p.after); return a?`${a.path.length?a.path.slice(-1)[0]+' › ':''}‘${a.label}’ 다음`:'맨 끝'}
+const homeTab=i=>i.hub?i.tab:null;
+function tabOn(i,t){const k=KO[i.id]||{}; return homeTab(i)===t?!(HUBX[i.id]&&HUBX[i.id].del):!!(k.tabs&&k.tabs[t])}
+function tabPos(i,t){return homeTab(i)===t?((HUBX[i.id]&&HUBX[i.id].mv)||natPos(t,i.id)):((KO[i.id]||{}).tabs||{})[t]}
+function rmCount(i){const st=attState(i); return st.list.filter(r=>r.on).length+st.places.filter(r=>r.on).length}
+const rmOn=i=>!(KO[i.id]||{}).norm&&rmCount(i)>0;
+function itemKo(i){const c=i.custom?CUST.find(x=>x.id===i.id):null, k=KO[i.id]||{}, has=f=>typeof k[f]==='string'&&k[f].trim();
+  if(c) return {q:c.q||'',a:c.a||''}; if(has('a')||has('q')) return {q:k.q||'',a:k.a||''}; if(i.kind==='cafe') return {q:i.q||'',a:i.a||''}; return {q:'',a:''}}
+function itemCite(i){const c=i.custom?CUST.find(x=>x.id===i.id):null, k=KO[i.id]||{};
+  const s=c?csubName(c.sub)+((c.date||c.src)?' ('+(c.date||c.src)+')':''):(k.okind?OKL[k.okind]:i.kind==='cafe'?'공식 FAQ':KIND[i.kind])+(k.odate?' ('+k.odate+')':''); return '출처 - '+s}
+function genNode(i,t){const k=KO[i.id]||{}, p=(k.tabs||{})[t]||{}, n=i.hub?hubNode(i.id):null;
+  const body=n?(hubVal(n,'body')||''):(()=>{const x=itemKo(i); return qaJoin(x.q,x.a,itemCite(i))})();
+  const title=p.title||(n?hubVal(n,'title'):(itemKo(i).q.trim()?fromEd(itemKo(i).q.trim().split('\n')[0]):esc(strip(i.q||'').slice(0,120))));
+  return {id:genId(t,i.id),cls:'subcard',title,body,src:i.id}}
+const offAll=i=>['reject','na'].includes(ver(i))||i.gone;
+function putBox(i){const k=KO[i.id]||{}, off=offAll(i), src=i.custom?(CUST.find(x=>x.id===i.id)||{}).sub:k.okind||(i.kind==='cafe'?'faq':i.kind);
+  const official=i.hub?i.tab==='faq'&&!k.okind||k.okind==='faq':src==='공식FAQ'||src==='faq'||src==='cafe'||src==='general';
+  const box=(key,label,desc,on,dis)=>`<label class="put1${on?' on':''}"><input type="checkbox" data-put="${key}"${on?' checked':''}${dis?' disabled':''}><span><b>${label}</b><span class="ed-meta">${desc}</span></span></label>`;
+  const rc=rmCount(i);
+  let h=`<div class="put3">`+box('faq',TABL.faq,'chapters.html 챕터 1 FAQ. 공식 FAQ만',tabOn(i,'faq')&&!off,off)+box('notes',TABL.notes,'규칙 명확화, 아컴파일즈 해설',tabOn(i,'notes')&&!off,off)+
+    box('rm','룰링 모음',(k.norm?'싣지 않음':rc?`카드, 시나리오 페이지 ${rc}곳(아래 ‘실리는 곳’)`:'실릴 카드나 곳이 아직 없음'),rmOn(i)&&!off,off)+`</div>`;
+  if(off) h+=`<p class="ed-meta put-w">${i.gone?'지운 항목이라':'판정이 ‘'+VER[ver(i)][0]+'’이라'} 허브 탭과 룰링 모음 어디에도 실리지 않습니다. 판정을 바꾸면 체크해 둔 곳에 다시 실립니다.</p>`;
+  else{ for(const t of ['faq','notes']) if(tabOn(i,t)){const p=tabPos(i,t), gen=homeTab(i)!==t;
+      h+=`<div class="put-pos"><b>${TABL[t]} 자리</b> <span>${esc(posLbl(t,p))}</span><div class="srch"><input data-posin="${t}" placeholder="자리 바꾸기: 누르면 묶음 목록, 글자를 치면 앞에 올 항목 찾기" autocomplete="off"><div class="dd" data-posdd="${t}" hidden></div></div>`+
+        (gen?`<span class="lbl">이 탭에 보일 제목</span><input class="ed-why" data-puttitle="${t}" value="${esc(toEd(genNode(i,t).title))}">`+(i.hub?'':(itemKo(i).a.trim()?'':`<p class="ed-meta put-w">한국어 답변이 아직 없어 탭에 빈 문답이 실립니다.</p>`)):'')+
+        (t==='faq'&&!official?`<p class="ed-meta put-w">출처가 공식 FAQ가 아닙니다. 허브 FAQ 탭에는 공식 FAQ만 싣기로 했습니다(12/17).</p>`:'')+`</div>`}
+    if(!tabOn(i,'faq')&&!tabOn(i,'notes')&&!rmOn(i)) h+=`<p class="ed-meta put-w">지금은 아무 데도 실리지 않습니다.</p>`}
+  return SEC('put','어디에 실을까요',`<div class="ed-box" id="putBox">${h}</div>`)}
+function posFind(t,q){q=q.trim().toLowerCase(); const out=[];
+  for(const x of tabNodes(t)){ if(x.id===cur) continue; if(!q&&!x.grp) continue; const hay=(x.label+' '+x.path.join(' ')+' '+sid(x.id)).toLowerCase(); if(q&&!hay.includes(q)) continue;
+    if(x.grp) out.push({pos:{first:x.id},l:`${x.path.length?x.path.join(' › ')+' › ':''}‘${x.label}’ 맨 앞`}); if(!q) continue; out.push({pos:{after:x.id},l:`${x.path.length?x.path.slice(-1)[0]+' › ':''}‘${x.label}’ 다음`}); if(out.length>=14) break}
+  if(!q) return out.slice(0,60);
+  return out}
+function putRe(){const pb=$('#putBox'), i=items.find(x=>x.id===cur); if(pb&&i) pb.closest('.uf-sec').outerHTML=putBox(i)}
+function putSet(i,t,on){ if(homeTab(i)===t){HUBX[i.id]=HUBX[i.id]||{}; if(on) delete HUBX[i.id].del; else HUBX[i.id].del=true; HUBX[i.id].at=new Date().toISOString(); if(!Object.keys(HUBX[i.id]).some(f=>f!=='at')) delete HUBX[i.id]; setDirty(true); stash()}
+  else edit(k=>{k.tabs={...(k.tabs||{})}; if(on){const N=tabNodes(t); k.tabs[t]={after:(N.slice(-1)[0]||{}).id}} else delete k.tabs[t]; if(!Object.keys(k.tabs).length) delete k.tabs})}
+function putPos(i,t,pos){ if(homeTab(i)===t){HUBX[i.id]=HUBX[i.id]||{}; const p0=natPos(t,i.id); if(p0&&JSON.stringify(p0)===JSON.stringify(pos)) delete HUBX[i.id].mv; else HUBX[i.id].mv=pos; HUBX[i.id].at=new Date().toISOString(); setDirty(true); stash()}
+  else edit(k=>{k.tabs={...(k.tabs||{})}; k.tabs[t]={...(k.tabs[t]||{}),after:undefined,first:undefined,...pos}; for(const f of ['after','first']) if(k.tabs[t][f]===undefined) delete k.tabs[t][f]})}
+document.addEventListener('change',e=>{const t=e.target.dataset&&e.target.dataset.put; if(!t) return; const i=items.find(x=>x.id===cur); if(!i) return; const on=e.target.checked;
+  if(t==='rm'){ if(!on) edit(k=>k.norm=1); else{edit(k=>{delete k.norm}); if(!rmCount(i)){pane(); const b=$('#plBody'); if(b) b.click(); else {const p=$('#plIn'); if(p){p.scrollIntoView({block:'center'}); p.focus()} toast('실릴 카드나 곳을 넣어 주세요')} return}}}
+  else putSet(i,t,on);
+  buildItems(); refresh(); if((t==='faq'||t==='notes')&&on&&homeTab(i)!==t){const p=document.querySelector(`[data-posin="${t}"]`); if(p){p.focus(); posShow(t,p)} toast(TABL[t]+' 맨 끝에 넣었습니다. 자리를 고르세요')}});
+function posShow(t,inp){const dd=document.querySelector(`[data-posdd="${t}"]`), R=posFind(t,inp.value); inp._R=R; inp._a=0; dd.hidden=false; dd.innerHTML=R.length?R.map((r,n)=>`<button type="button" data-posto="${t}" data-pn="${n}"${n===0?' class="act"':''}>${esc(r.l)}</button>`).join(''):'<p class="ed-meta" style="margin:.4rem .6rem">맞는 항목이 없습니다.</p>'}
+document.addEventListener('focusin',e=>{const t=e.target.dataset&&e.target.dataset.posin; if(t) posShow(t,e.target)});
+document.addEventListener('focusout',e=>{const t=e.target.dataset&&e.target.dataset.posin; if(t) setTimeout(()=>{const dd=document.querySelector(`[data-posdd="${t}"]`); if(dd&&!dd.contains(document.activeElement)) dd.hidden=true},200)});
+document.addEventListener('keydown',e=>{const t=e.target.dataset&&e.target.dataset.posin; if(!t) return; const inp=e.target, R=inp._R||[], dd=document.querySelector(`[data-posdd="${t}"]`);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); inp._a=Math.max(0,Math.min(R.length-1,(inp._a||0)+(e.key==='ArrowDown'?1:-1))); dd.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('act',n===inp._a)); dd.querySelector('.act')?.scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter'&&R[inp._a||0]){e.preventDefault(); const i=items.find(x=>x.id===cur); putPos(i,t,R[inp._a||0].pos); refresh(); toast(TABL[t]+' 자리를 바꿨습니다')}
+  if(e.key==='Escape') dd.hidden=true});
+document.addEventListener('input',e=>{const t=e.target.dataset&&e.target.dataset.posin; if(t){posShow(t,e.target); return}
+  const tt=e.target.dataset&&e.target.dataset.puttitle; if(tt) edit(k=>{k.tabs={...(k.tabs||{})}; k.tabs[tt]={...(k.tabs[tt]||{}),title:fromEd(e.target.value)}})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-posto]'); if(!b) return; const t=b.dataset.posto, inp=document.querySelector(`[data-posin="${t}"]`), r=inp&&inp._R&&inp._R[+b.dataset.pn]; if(!r) return; const i=items.find(x=>x.id===cur); putPos(i,t,r.pos); refresh(); toast(TABL[t]+' 자리를 바꿨습니다')});
+// 저장할 때 허브 탭 JSON에 자리 옮김(mv)과 다른 항목에서 만든 허브 항목(src)을 넣음
+function hubPlace(parts,node,pos){const find=(ps)=>{for(let j=0;j<ps.length;j++){const p=ps[j]; if(!p||typeof p!=='object') continue;
+      if(pos.after&&p.id===pos.after){ps.splice(j+1,0,'\n',node); return true} if(pos.first&&p.id===pos.first&&p.parts){p.parts.unshift(node,'\n'); return true}
+      if(pos.first&&p.id===pos.first&&p.h2){ps.splice(j+1,0,'\n',node); return true} if(p.parts&&find(p.parts)) return true} return false};
+  if(!pos||!find(parts)) parts.push('\n',node)}
+window.__ed={get KO(){return KO},get HUBX(){return HUBX},get CUST(){return CUST},get items(){return items},hubOut:t=>hubOut(t),hubWalk:(a,b,c)=>hubWalk(a,b,c),OUTS:()=>OUTS()};  // 자동 점검용
 function hubEdit(fn){const id=cur; HUBX[id]=HUBX[id]||{}; fn(HUBX[id]); HUBX[id].at=new Date().toISOString();
   {const x=HUBX[id], n0=hubNode(id); if(n0&&!HUBADD.some(a=>a.node.id===id)) for(const f of [...HUBF,'lead']) if(f in x&&String(x[f])===hubOrig(n0,f)) delete x[f]; if(!Object.keys(x).some(f=>f!=='at')) delete HUBX[id]}  // 원래대로 되돌린 칸은 고친 것으로 치지 않음
   setDirty(true); stash(); const it=items.find(x=>x.id===id), n=hubNode(id); if(it&&n){it.q=strip(hubVal(n,'title')); it.a=strip(n.parts?hubVal(n,'lead'):hubVal(n,'body'))}}
@@ -881,12 +1014,14 @@ document.addEventListener('click',e=>{const sb=e.target.closest('[data-show],[da
 document.addEventListener('click',e=>{const hx=e.target.closest('[data-hubx]'); if(hx){const i=items.find(x=>x.id===cur), h=hkey(String(i.a||'').split('\n').filter(x=>x.trim())[+hx.dataset.hubx]); edit(k=>{ if(k.hubp){delete k.hubp[h]; if(!Object.keys(k.hubp).length) delete k.hubp}}); side(); list(); pane(); return}
   const g=e.target.closest('[data-goto]'); if(!g) return; e.preventDefault(); cur=g.dataset.goto; F.q=''; refresh()});
 function hubPrev(){ if(typing()) return later(hubPrev,hubPrevNow); hubPrevNow()}
-function hubPrevNow(){hubPrev0(); const P=$('#prev'); if(P) P.querySelectorAll('p,li,td').forEach(b=>{if(b.querySelector('p,li,td')) return; const h=linkCards(b.innerHTML); if(h!==b.innerHTML) b.innerHTML=h})}
+function hubPrevNow(){hubPrev0(); linkBanner(); const P=$('#prev'); if(P) P.querySelectorAll('p,li,td').forEach(b=>{if(b.querySelector('p,li,td')) return; const h=linkCards(b.innerHTML); if(h!==b.innerHTML) b.innerHTML=h})}
 function hubPrev0(){const n=hubNode(cur); if(!n||!$('#prev')) return; const v=KO[cur]?.v, cm=KO[cur]?.cm;
-  $('#prev').innerHTML=HUBX[cur]?.del?'<p class="ed-meta">허브에서 뺍니다.</p>':(v==='reject'||v==='na'?'<p class="ed-meta">룰링 모음(카드, 시나리오 페이지)에는 싣지 않습니다. 허브 탭에는 그대로 실립니다.</p>':'')+(v==='caution'?'<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다(룰링 모음에서).</span></p>':'')+hubArticle(n)+(cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트(룰링 모음에서)</b>${fmt(cm,'')}</div>`:'')}
+  const it0=items.find(x=>x.id===cur);
+  if(KO[cur]?.del||v==='reject'||v==='na'){$('#prev').innerHTML=`<p class="ed-meta">${KO[cur]?.del?'지운 항목':v==='na'?'한국어판 해당 없음':'기각'}이라 허브 탭과 룰링 모음 어디에도 싣지 않습니다.</p>`; return}
+  $('#prev').innerHTML=(HUBX[cur]?.del?`<p class="ed-meta">${HUBTAB[it0.tab][1]}에서는 뺍니다(체크 상자). 아래는 다른 곳에 실릴 모습입니다.</p>`:'')+(v==='caution'?'<p class="sf-caution"><b>⚠ 주의</b><span>이 룰링은 정확도가 낮을 수 있습니다(룰링 모음에서).</span></p>':'')+hubArticle(n)+(cm?`<div style="margin:.5rem 0 .3rem 1rem;background:#f3efe8;border-radius:var(--rounded);padding:.5rem .75rem;font-size:.86rem"><b style="display:block;font-size:.76rem;color:var(--muted)">아컴파일즈 코멘트(룰링 모음에서)</b>${fmt(cm,'')}</div>`:'')}
 document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|TT|C|TC|Eq|Ea|Q|A|S|B|P|L)$/.test(id)||!items.find(x=>x.id===cur)?.hub) return;
   const v=e.target.value;
-  if(id==='hT') hubEdit(x=>x.title=fromEd(v));
+  if(id==='hT'){hubEdit(x=>x.title=fromEd(v)); const h=$('#pane h2'); if(h) h.innerHTML=fromEd(v)||esc(cur)}
   if(id==='hC'){const n=hubNode(cur); const sc=(n.cls||'').split(' ').includes('subcard')&&!n.h4; hubEdit(x=>{ if(n.h4) x.div=v.trim(); else x.cls=((sc?'subcard ':'')+v.trim()).trim()})}
   if(id==='hTT') hubEdit(x=>x.ttitle=fromEd(v).trim());
   if(id==='hTC') hubEdit(x=>x.tcls=v.trim());
@@ -899,14 +1034,14 @@ document.addEventListener('input',e=>{const id=e.target.id; if(!/^h(T|TT|C|TC|Eq
 // 항목 관리 단추(모든 항목 같은 자리): 직접 추가, 출처에서 받은 항목
 document.addEventListener('click',e=>{const id=e.target.id; if(!['mAdd','mDel','mReset'].includes(id)) return; const it=items.find(x=>x.id===cur); if(!it||it.hub) return;
   if(id==='mAdd'){$('#bNew').click(); return}
-  if(id==='mDel'&&it.custom){ if(!confirm('직접 추가한 이 항목을 지울까요?')) return; CUST=CUST.filter(x=>x.id!==cur); cur=null; setDirty(true); stash(); buildItems(); refresh(); return}
+  if(id==='mDel'&&it.custom){ if(!confirm('직접 추가한 이 항목을 지울까요?'+delMsg(cur))) return; const u=snap(); unlinkIn(cur); CUST=CUST.filter(x=>x.id!==cur); cur=null; setDirty(true); stash(); buildItems(); refresh(); toast('직접 추가한 항목을 지웠습니다',u); return}
   if(id==='mDel'&&!it.custom){ if(KO[cur]&&KO[cur].del){edit(k=>{delete k.del}); buildItems(); refresh(); toast('되살렸습니다'); return}
-    if(!confirm('이 항목을 지울까요? 룰링 모음에서 빠지고 목록에서도 안 보입니다(왼쪽 ‘지운 항목 보기’에서 되살릴 수 있음).')) return; edit(k=>k.del=1); buildItems(); cur=null; refresh(); return}
+    if(!confirm('이 항목을 지울까요? 허브 탭과 룰링 모음 어디에도 안 실리고 목록에서도 안 보입니다(왼쪽 ‘지운 항목 보기’에서 되살릴 수 있음).'+delMsg(cur))) return; const u=snap(), d=sid(cur); unlinkIn(cur); edit(k=>k.del=1); buildItems(); cur=null; refresh(); toast(d+' 항목을 지웠습니다',u); return}
   if(id==='mReset'&&!it.custom){ if(!KO[cur]||!Object.keys(KO[cur]).some(x=>x!=='at')){toast('고친 것이 없습니다'); return} if(!confirm('이 항목에서 고친 것(판정, 번역, 분류, 코멘트 등)을 모두 되돌릴까요?')) return; delete KO[cur]; setDirty(true); stash(); refresh()}});
 document.addEventListener('click',e=>{const id={mAdd:'hAdd',mDel:'hDel',mReset:'hReset'}[e.target.id]; if(!id) return; const it=items.find(x=>x.id===cur); if(!it||!it.hub) return; const n=hubNode(cur);
   if(id==='hAdd'){const nid=(it.tab==='faq'?'faq-N':'notes-N')+Date.now().toString(36); const node=n.h4?{h4:true,id:nid,title:'새 항목',body:'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n'}:{id:nid,cls:(n.cls||'').split(' ').includes('subcard')?'subcard':'',title:'새 항목',body:it.tab==='faq'?'\n<p class="question"></p>\n<p class="answer"></p>\n<p class="cite">출처 - 공식 FAQ</p>\n':'\n<p></p>\n'};
-    if(n.h4&&n.div!==undefined) node.div=''; if(!node.cls) delete node.cls; HUBADD.push({tab:it.tab,after:cur,node}); cur=nid}
-  if(id==='hDel'){const ai=HUBADD.findIndex(a=>a.node.id===cur); if(ai>=0){ if(!confirm('새 항목을 지울까요?')) return; HUBADD.splice(ai,1); HUBADD.forEach(a=>{if(a.after===cur) a.after=HUBADD[ai-1]?.node.id||n.id}); delete HUBX[cur]; cur=null} else {HUBX[cur]=HUBX[cur]||{}; HUBX[cur].del=!HUBX[cur].del; if(!HUBX[cur].del) delete HUBX[cur].del}}
+    if(n.h4&&n.div!==undefined) node.div=''; if(!node.cls) delete node.cls; HUBADD.push({tab:it.tab,after:cur,node}); setDirty(true); stash(); buildItems(); goItem(nid); toast('새 항목을 이 항목 바로 뒤에 넣었습니다'); return}
+  if(id==='hDel'){const ai=HUBADD.findIndex(a=>a.node.id===cur); if(ai>=0){ if(!confirm('새 항목을 지울까요?')) return; {const u=snap(); setTimeout(()=>toast('지웠습니다',u),0)} HUBADD.splice(ai,1); HUBADD.forEach(a=>{if(a.after===cur) a.after=HUBADD[ai-1]?.node.id||n.id}); delete HUBX[cur]; cur=null} else { if(KO[cur]&&KO[cur].del){edit(k=>{delete k.del}); toast('되살렸습니다')} else { if(!confirm('이 항목을 지울까요? 허브 탭과 룰링 모음 어디에도 안 실리고 목록에서도 안 보입니다(왼쪽 ‘지운 항목 보기’에서 되살릴 수 있음). 탭에서만 빼려면 맨 위 체크 상자를 푸세요.'+delMsg(cur))) return; const u=snap(), d=sid(cur); unlinkIn(cur); edit(k=>k.del=1); cur=null; setTimeout(()=>toast(d+' 항목을 지웠습니다',u),0)}}}
   if(id==='hReset'){ if(!Object.keys(HUBX[cur]||{}).some(q=>q!=='at')&&!Object.keys(KO[cur]||{}).some(q=>q!=='at')){toast('고친 것이 없습니다'); return} if(!confirm('이 항목에서 고친 것을 모두 되돌릴까요?')) return; delete HUBX[cur]; delete KO[cur]}
   setDirty(true); stash(); buildItems(); refresh()});
 // 양식 시안(A 번호 흐름형, B 작업대형, C 접이식 요약형): 고르면 브라우저에 기억
@@ -927,14 +1062,15 @@ document.addEventListener('click',e=>{if(e.target.closest('#pane [data-v]')&&doc
 // 저장할 자료
 function koOut(){const o={}; for(const [id,k] of Object.entries(KO)){const c={...k}; Object.keys(c).forEach(x=>{if(c[x]===undefined||c[x]==='') delete c[x]}); if(Object.keys(c).filter(x=>x!=='at').length) o[id]=c} return o}
 function custOut(){return CUST.map(c=>{const o={...c}; Object.keys(o).forEach(x=>{if(o[x]===undefined||o[x]==='') delete o[x]}); return o})}
-function OUTS(){return [['scenario_faq_ko.json',koOut()],['arkhamdb_faq.json',adbOut()],['korean_rulings.json',custOut()],...Object.keys(HUB).filter(t=>HUB[t]&&(Object.keys(HUBX).length||HUBADD.length)).map(t=>['hub_c1_'+t+'.json',hubOut(t)])]}
+const hubTouched=t=>Object.keys(HUBX).length||HUBADD.length||JSON.stringify(hubOut(t))!==JSON.stringify(HUB[t]);
+function OUTS(){return [['scenario_faq_ko.json',koOut()],['arkhamdb_faq.json',adbOut()],['korean_rulings.json',custOut()],...Object.keys(HUB).filter(t=>HUB[t]&&hubTouched(t)).map(t=>['hub_c1_'+t+'.json',hubOut(t)])]}
 function adbOut(){const o={...ADB}; delete o._newOfficial; return o}
 // 넓게 편집: 왼쪽 거르기 칸을 접고 목록을 좁혀 편집 칸을 넓힘(브라우저에 기억)
 {const w=$('.ed-wrap'), b=$('#bWide'), set=on=>{w.classList.toggle('wide',on); b.setAttribute('aria-pressed',on); b.textContent=on?'거르기 보이기':'넓게 편집'; setTimeout(growAll,0); try{localStorage.setItem('rulingEditor.wide',on?'1':'')}catch(e){}};
  set((()=>{try{return localStorage.getItem('rulingEditor.wide')==='1'}catch(e){return false}})()); b.onclick=()=>set(!w.classList.contains('wide'))}
 addEventListener('resize',()=>growAll());
 $('#bExport').onclick=()=>{for(const [n,obj] of OUTS()){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'})); a.download=n; a.click()} toast('파일을 내려받았습니다')};
-$('#bSave').onclick=()=>{try{$('#ghTok').value=localStorage.getItem('rulingEditor.tok')||''; $('#ghBr').value=localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){} $('#log').textContent=''; $('#dlgSave').showModal()};
+$('#bSave').onclick=()=>{try{$('#ghTok').value=localStorage.getItem('rulingEditor.tok')||''; $('#ghBr').value=localStorage.getItem('rulingEditor.br')||'rulings-edit'}catch(e){} $('#log').textContent=(()=>{const n=Object.keys(koOut()).length, h=OUTS().filter(x=>/^hub_/.test(x[0])).map(x=>x[0]); return `저장하면 ${$('#ghBr').value||'rulings-edit'} 브랜치의 자료를 지금 화면 내용으로 덮어씁니다. 고친 항목 ${n}건, 직접 추가한 항목 ${CUST.length}건${h.length?', 허브 탭 '+h.join(', '):''}.`})(); $('#dlgSave').showModal()};
 $('#dlgCancel').onclick=()=>$('#dlgSave').close();
 $('#dlgGo').onclick=async()=>{const tok=$('#ghTok').value.trim(), br=$('#ghBr').value.trim()||'rulings-edit', log=t=>$('#log').textContent+=t+'\n';
   if(!tok){log('토큰을 넣어 주세요.');return} try{localStorage.setItem('rulingEditor.tok',tok);localStorage.setItem('rulingEditor.br',br)}catch(e){}

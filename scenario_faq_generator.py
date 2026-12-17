@@ -248,7 +248,7 @@ def _hubnodes():
         if not os.path.exists(f): continue
         def w(ps, path):
             for p in ps:
-                if not isinstance(p, dict) or 'h2' in p: continue
+                if not isinstance(p, dict) or 'h2' in p or p.get('src'): continue  # src: 편집기가 다른 항목을 이 탭에 실으려고 만든 사본
                 if p.get('id') and 'body' in p: out[p['id']] = (t, p, path)
                 # 묶음(parts) 머리글에 문답이 든 경우(예: faq-FAQ120, faq-FAQ_TFA): 머리글 글을 본문으로 봄
                 elif p.get('id') and 'parts' in p:
@@ -360,7 +360,10 @@ for i in items:
 # (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
 # 룰링 편집기에서 지운 항목(KO[id].del, 사용자 12/17: 정본은 편집기. 출처에서 받은 항목도 지울 수 있음)
 # 같은 판정으로 이은 항목은 지워도 그 카드, 실릴 곳은 이은 곳에 남김(‘같은 판정’ 줄에서만 빠짐)
-items[:] = [i for i in items if not (ko_tr.get(i['id']) or {}).get('del') or i['id'] in _same or (i['kind'] == 'general' and (i['id'] in _gdup or i['id'] in _ghub)) or (i['kind'] == 'cafe' and i['id'] in _chub)]
+# norm: 편집기 ‘어디에 실을까요’에서 룰링 모음을 끈 항목(허브 탭에만 싣는 등). 지운 항목과 같이 빼되, 이은 곳에 카드를 넘기는 것은 남김
+_off = lambda i: ((ko_tr.get(i['id']) or {}).get('del') or (ko_tr.get(i['id']) or {}).get('norm')) and not (i['id'] in _same or (i['kind'] == 'general' and (i['id'] in _gdup or i['id'] in _ghub)) or (i['kind'] == 'cafe' and i['id'] in _chub))
+REMOVED = [dict(i) for i in items if _off(i)]  # 편집기 목록에는 남겨 되살리거나 다시 켤 수 있게 내보냄(D.removed)
+items[:] = [i for i in items if not _off(i)]
 # 같은 판정으로 잇는 항목은 합치기 전에 그 항목의 ‘실리는 곳’부터 적용(이은 쪽이 그 카드, 실릴 곳을 이어받음)
 for i in items:
     if i['id'] in _same or i['id'] in _gdup or i['id'] in _ghub or i['id'] in _chub: _place(i, ko_tr.get(i['id']) or {})
@@ -433,6 +436,8 @@ for _h, _cs in _hubref.items():
     _o = ko_tr.get(_base) or {}  # 편집기에서 허브 탭 항목에 단 판정, 사유, 코멘트(룰링 모음에 적용)
     if any(_o.get(f) for f in ('v', 'cm', 'okind', 'odate')): items[-1]['ko'] = {**(items[-1].get('ko') or {}), **{f: _o[f] for f in ('v', 'why', 'cm', 'okind', 'odate') if _o.get(f)}}
 
+# 허브 탭 항목도 지우거나 룰링 모음을 끄면 카드 페이지에 싣지 않음
+items[:] = [i for i in items if not (i['kind'] == 'hub' and any((ko_tr.get(i['anchor']) or {}).get(f) for f in ('del', 'norm')))]
 
 # 귀속 바꾸기(룰링 편집기의 ‘허브에서 실리는 곳’ 목록, KO[id]에 저장). 자동 연결 대신 사람이 정한 대로 붙임
 #   ocards: 페이지에 싣는 카드(순서대로, 맨 앞이 대표 카드), olinks: ‘연관된 카드’로만 보일 카드,
@@ -464,7 +469,7 @@ for it in items:
 items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
 
 # 쓰인 카드만 추려 내보냄. 조우 카드는 이름·특성·유형·세트만(저작권: 시나리오 참조 카드 예외는 본문 미사용)
-used = {c for i in items + LINKED for c in i['cards'] + i.get('rel', [])}
+used = {c for i in items + LINKED + REMOVED for c in i['cards'] + i.get('rel', [])}
 # 한국어 본문에 [card:번호]나 [이름](/card/번호)로 적은 카드도 이름, 기호를 보이게 함께 내보냄
 for i in items:
     _t = json.dumps([i.get('ko') or {}, i.get('q_ko', ''), i.get('a_ko', '')], ensure_ascii=False)
@@ -643,7 +648,7 @@ for L in LINKED:
     elif k in ('general', 'faq') and L.get('cite'): lab += ' ' + re.sub(r'^faq-', '', str(L['cite']))
     if lab not in T.setdefault('samel', []): T['samel'].append(lab)
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
-           'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items, 'linked': LINKED,
+           'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items, 'linked': LINKED, 'removed': REMOVED,
            'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
           open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 import collections
