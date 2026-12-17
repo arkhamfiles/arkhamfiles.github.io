@@ -6,7 +6,7 @@
  - 챕터 2의 규칙/정오표/FAQ/선택 규칙/개정 재수록 패널(본문+목차)을 시트 내용으로 교체합니다.
  - 시트가 갱신되면 다시 실행하기만 하면 됩니다. (chapters.html은 제자리에서 수정)
 """
-import os, sys, re, html, unicodedata
+import os, sys, re, html, unicodedata, difflib
 import openpyxl
 
 ICON = {
@@ -15,7 +15,7 @@ ICON = {
  'agility':('icon-agility','민첩'), 'wild':('icon-wild','만능'), 'skull':('icon-skull','해골'),
  'cultist':('icon-cultist','추종자'), 'tablet':('icon-tablet','석판'), 'elder_thing':('icon-elder_thing','고대의 것'),
  'elder_sign':('icon-elder_sign','고대 표식'), 'auto_fail':('icon-auto_fail','자동 실패'),
- 'bless':('icon-bless','축복'), 'curse':('icon-curse','저주'), 'unique':('icon-unique','고유'),
+ 'bless':('icon-bless','축복'), 'curse':('icon-curse','저주'), 'blood':('icon-blood','혈액'), 'unique':('icon-unique','고유'),
  'per_investigator':('icon-per_investigator','조사자당'), 'inv':('icon-per_investigator','조사자당'),
  'guardian':('icon-guardian','수호자'), 'seeker':('icon-seeker','탐구자'), 'rogue':('icon-rogue','무법자'),
  'mystic':('icon-mystic','신비주의자'), 'survivor':('icon-survivor','생존자'),
@@ -31,11 +31,76 @@ ICON = {
 }
 DROP_MARKERS = set()
 
+# ── 마도서 버전 표시(시트 I열 '버전', J열 '이전 판 문구') ──────────────────────
+# 바뀐 문단/목록 항목: class="ver" data-ver="1.2". 이전 문구가 있으면 data-prev="vp-N"과
+# 바로 뒤(li는 안쪽)에 <div class="ver-prev" id="vp-N" hidden>(지운 말 del.ver-del),
+# 본문의 새로 들어간 말은 ins.ver-ins. 낱말 단위로 비교해 자동 표시.
+PREV_LABEL = {'1.2': 'v1.1 문구', '1.1': 'v1.0 문구'}
+INS_O, INS_C, DEL_O, DEL_C = '\ue100', '\ue101', '\ue102', '\ue103'
+VMARKS = INS_O + INS_C + DEL_O + DEL_C
+VP = [0]
+
+class VText(str):
+    """버전 정보(ver, prev)를 품은 본문 문자열"""
+    ver = None; prev = None; vp = None
+
+def vwrap(row, text):
+    if not row or not row.get('ver') or not isinstance(text, str): return text
+    t = VText(text); t.ver = row['ver']; t.prev = row.get('prev')
+    return t
+
+def _toks(s):
+    # 모든 낱말이 앞 공백을 갖도록 맨 앞에 공백을 붙여 자름(첫 낱말 삭제도 '삭제'로 잡히게)
+    return re.findall(r'\s+\S+', ' ' + s.strip())
+
+def _lead_trim(s):
+    # 맨 앞에 붙인 공백 제거(표지 문자 안쪽에 있으면 그 안에서)
+    if s.startswith(' '): return s[1:]
+    return re.sub('^([' + VMARKS + ']) ', r'\1', s)
+
+def diff_marks(prev, cur):
+    """(이전 문구, 현재 문구) → 표지 문자를 넣은 두 문자열. 바꾼 말은 앞 공백을 밖에, 지우기/넣기만 한 말은 앞 공백을 안에 둠."""
+    a, b = _toks(prev), _toks(cur)
+    pa, pb = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        A, B = ''.join(a[i1:i2]), ''.join(b[j1:j2])
+        if op == 'equal': pa.append(A); pb.append(B)
+        elif op == 'replace':
+            la, lb = A[:len(A)-len(A.lstrip())], B[:len(B)-len(B.lstrip())]
+            pa.append(la+DEL_O+A.lstrip()+DEL_C); pb.append(lb+INS_O+B.lstrip()+INS_C)
+        elif op == 'delete': pa.append(DEL_O+A+DEL_C)
+        else: pb.append(INS_O+B+INS_C)
+    return _lead_trim(''.join(pa)), _lead_trim(''.join(pb))
+
+def _vtags(h):
+    return (h.replace(INS_O, '<ins class="ver-ins">').replace(INS_C, '</ins>')
+             .replace(DEL_O, '<del class="ver-del">').replace(DEL_C, '</del>'))
+
+def vattr(t, cls=''):
+    """여는 태그 속성: class(+ver), data-ver, data-prev"""
+    ver = getattr(t, 'ver', None)
+    if not ver: return (' class="%s"' % cls) if cls else ''
+    a = ' class="%s" data-ver="%s"' % ((cls+' ' if cls else '')+'ver', ver)
+    if getattr(t, 'prev', None):
+        VP[0] += 1; t.vp = 'vp-%d' % VP[0]; a += ' data-prev="%s"' % t.vp
+    return a
+
+def vbody(t):
+    if getattr(t, 'prev', None): return _vtags(fmt(diff_marks(t.prev, str(t))[1]))
+    return fmt(t)
+
+def vprev(t):
+    if not getattr(t, 'prev', None) or not getattr(t, 'vp', None): return ''
+    return ('<div class="ver-prev" id="%s" hidden><span class="ver-prev-label">%s</span> %s</div>'
+            % (t.vp, PREV_LABEL.get(t.ver, '이전 문구'), _vtags(fmt(diff_marks(t.prev, str(t))[0]))))
+
 def smart_quotes(t):
     """곧은 따옴표를 둥근 따옴표로: 앞이 줄 시작·공백·여는 괄호면 여는 따옴표, 아니면 닫는 따옴표."""
     def rep(m):
         i = m.start(); q = m.group(0)
-        prev = t[i-1] if i else ' '
+        k = i-1
+        while k >= 0 and t[k] in VMARKS: k -= 1
+        prev = t[k] if k >= 0 else ' '
         opening = prev.isspace() or prev in '([{/·“‘—-'
         if q == '"': return '“' if opening else '”'
         return '‘' if opening else '’'
@@ -96,6 +161,8 @@ def parse(xlsx):
     cur_sec = None
     for cr in ws.iter_rows(min_row=2):
         vals = [cell_text(c.value) for c in cr[:6]]
+        ver = cr[8].value if len(cr) > 8 else None
+        prev = cell_text(cr[9].value) if len(cr) > 9 else None
         # 번역(한글) 셀: 셀 전체에 걸린 볼드/이탤릭(런이 아닌 셀 서식)도 마커로 반영
         if len(cr) > 5 and isinstance(vals[5], str) and vals[5].strip():
             f = cr[5].font
@@ -111,7 +178,9 @@ def parse(xlsx):
         sec, et, kt, en, ko = norm(sec), norm(et), norm(kt), norm(en), norm(ko)
         explicit = bool(sec)
         if sec: cur_sec = sec
-        rows.append(dict(sec=cur_sec, et=et, kt=kt, en=en, ko=ko, sec_explicit=explicit))
+        ver = norm(ver); prev = norm(prev)
+        if ver: ver = re.sub(r'^v', '', ver)
+        rows.append(dict(sec=cur_sec, et=et, kt=kt, en=en, ko=ko, sec_explicit=explicit, ver=ver, prev=prev))
     return rows
 
 def sec_key(sec):
@@ -131,6 +200,10 @@ SKIP_SECTIONS = {'cover', 'index', None}
 SKIP_ET = {'(조우 세트 대체표 라벨 — 페이지 상단 파편)', 'Contents', 'Table of Contents'}
 SKIP_KT = {'목차'}
 def classify(row):
+    r = _classify(row)
+    return (r[0], vwrap(row, r[1])) if r else r
+
+def _classify(row):
     ko, en, kt = row['ko'], row['en'], row['kt']
     if not ko: return None
     if kt == '>' or ko.startswith('> '):
@@ -192,7 +265,7 @@ def build_entries(rows):
                     p=classify(row)
                     if p: sub['parts'].append(p)
                 continue
-            e = dict(key='c2-'+k[:4]+'-'+slug(row['et']), et=row['et'], kt=row['kt'] or row['et'], parts=[])
+            e = dict(key='c2-'+k[:4]+'-'+slug(row['et']), et=row['et'], kt=row['kt'] or row['et'], parts=[], ver=row.get('ver'))
             S['entries'].append(e); cur = ('entry', e)
             if row['ko'] and row['ko'] != (row['kt'] or ''):
                 p=classify(row)
@@ -276,7 +349,7 @@ def cont_html(text, cls):
     if rest is not None:
         inner='<span>참조:</span> '+linkify_refs(rest)
         return '<div class="block-refs'+((' '+cls) if cls else '')+'">'+inner+'</div>'
-    return '<p class="'+(cls or 'cont-plain')+'">'+fmt(text)+'</p>'
+    return '<p'+vattr(text, cls or 'cont-plain')+'>'+vbody(text)+'</p>'+vprev(text)
 
 def render_parts(parts):
     out=[]; i=0
@@ -288,7 +361,7 @@ def render_parts(parts):
                 k2,t2=parts[i]; i+=1
                 if k2=='li2': items.append([t2,[]])
                 elif items: items[-1][1].append(t2)
-            lis=''.join('<li>'+fmt(t)+''.join(cont_html(c,'licont') for c in cs)+'</li>' for t,cs in items)
+            lis=''.join('<li'+vattr(t)+'>'+vbody(t)+vprev(t)+''.join(cont_html(c,'licont') for c in cs)+'</li>' for t,cs in items)
             out.append('<ul class="subnum">'+lis+'</ul>'); continue
         if kind in ('li','li2'):
             groups=[]; last=None
@@ -301,10 +374,11 @@ def render_parts(parts):
                 elif last is not None:
                     last['conts'].append(t2)
             def li_html(g):
-                inner=fmt(g['t'])+inline_imgs_html(g['t'])+''.join(cont_html(c,'licont') for c in g['conts'])
+                at=vattr(g['t'])
+                inner=vbody(g['t'])+inline_imgs_html(g['t'])+vprev(g['t'])+''.join(cont_html(c,'licont') for c in g['conts'])
                 if g.get('subs'):
                     inner+='<ul>'+''.join(li_html(sg) for sg in g['subs'])+'</ul>'
-                return '<li>'+inner+'</li>'
+                return '<li'+at+'>'+inner+'</li>'
             out.append('<ul>'+''.join(li_html(g) for g in groups)+'</ul>'); continue
         if kind=='num':
             items=[]
@@ -343,8 +417,8 @@ def render_parts(parts):
             while j>=0 and parts[j][0]=='cont': j-=1
             prev_num = j>=0 and parts[j][0]=='p' and re.match(r'^\d{1,2}\.\s', parts[j][1])
             out.append(cont_html(text, 'cont-num' if prev_num else 'cont-plain')); i+=1; continue
-        cls=' class="numbered"' if re.match(r'^\d{1,2}\.\s', text) else ''
-        out.append('<p'+cls+'>'+fmt(text)+'</p>'); i+=1
+        cls='numbered' if re.match(r'^\d{1,2}\.\s', text) else ''
+        out.append('<p'+vattr(text, cls)+'>'+vbody(text)+'</p>'+vprev(text)); i+=1
         out.append(inline_imgs_html(text))
         # 연속 cont가 번호 문단을 따라오도록 표시 유지
     return ''.join(out)
@@ -388,18 +462,24 @@ def section_html(sec_id, title, intro, entries):
     h = '<section class="ch2-section" id="'+sec_id+'"><h2 class="subsec-title">'+fmt(title)+'</h2>'
     if intro:
         h += '<div class="block-body sec-intro">'+render_parts(intro)+'</div>'
-    h += '</section>\n'
-    h += '\n'.join(entry_html(e) for e in entries)
+    h += '</section>'
+    if entries:   # 항목 없는 절(소제목만 있는 절)은 빈 줄을 남기지 않음
+        h += '\n' + '\n'.join(entry_html(e) for e in entries)
     return h
 
 # 목차에서만 줄여 쓰는 절 제목(본문 제목은 그대로)
-TOC_TITLE = {'c2sec-encounter_set_variation': '조우 세트 변형'}
+TOC_TITLE = {'c2sec-encounter_set_variation': '조우 세트 변형',
+             'c2sec-epic_ultimatums': '서사 캠페인 모드용 최후통첩', 'c2sec-epic_boons': '서사 캠페인 모드용 은총'}
 
 def toc_section(sec_id, title, entries):
     def entry_items(e):
         h=''
         if not e.get('notoc'):
-            h+='<a class="idx-item" href="#'+e["key"]+'" data-title="'+html.escape((e["kt"]+' '+e["et"]).lower(),quote=True)+'">'+fmt(e["kt"])+'</a>'
+            # 목차 표시: 항목 전체가 그 판에서 새로 생긴 경우만(제목 행과 모든 문단이 같은 버전이고 이전 문구가 없음)
+            v=e.get('ver')
+            if v and not all(getattr(t,'ver',None)==v and not getattr(t,'prev',None) for k,t in e.get('parts',[]) if k!='ref'): v=None
+            h+=('<a class="idx-item'+(' ver' if v else '')+'" href="#'+e["key"]+'" data-title="'+html.escape((e["kt"]+' '+e["et"]).lower(),quote=True)+'"'
+                +(' data-ver="'+v+'"' if v else '')+'>'+fmt(e["kt"])+'</a>')
         subcls='idx-item' if e.get('subitems_base') else 'idx-item idx-sub'
         for sid,st in e.get('subitems',[]):
             h+='<a class="'+subcls+'" href="#'+sid+'" data-title="'+html.escape(st.lower(),quote=True)+'">'+fmt(st)+'</a>'
@@ -653,9 +733,14 @@ def assemble(sections):
         ia = opt.index(a)+1 if a in opt else 0
         ib = opt.index(b) if (b and b in opt) else len(opt)
         return opt[ia:ib]
+    # v1.2: 왜곡 뒤의 '서사 캠페인 모드용 최후통첩과 은총'(소제목 Ultimatums/Boons)과 '금단의 최후통첩과 은총'
+    epic_hdr, forb_hdr = find('Ultimatums and Boons for Epic Campaign Mode'), find('Forbidden Ultimatums and Boons')
+    after_epic = opt[opt.index(epic_hdr)+1:] if epic_hdr else []
+    epic_ult = next((e for e in after_epic if e['et']=='Ultimatums'), None)
+    epic_boon = next((e for e in after_epic if e['et']=='Boons'), None)
     ults  = between(ult_hdr, boon_hdr) if ult_hdr else []
     boons = between(boon_hdr, refr_hdr) if boon_hdr else []
-    refrs = between(refr_hdr, None) if refr_hdr else []
+    refrs = between(refr_hdr, epic_hdr) if refr_hdr else []
 
     rules_secs = [
         ('c2sec-overview', S('overview')), ('c2sec-glossary', S('glossary')),
@@ -680,6 +765,13 @@ def assemble(sections):
         ('c2sec-ultimatums', dict(title='최후통첩', intro=(ult_hdr or {}).get('parts',[]), entries=ults)),
         ('c2sec-boons', dict(title='은총', intro=(boon_hdr or {}).get('parts',[]), entries=boons)),
         ('c2sec-refractions', dict(title='왜곡', intro=(refr_hdr or {}).get('parts',[]), entries=refrs)),
+        ('c2sec-epic_ultimatums_and_boons', dict(title=(epic_hdr or {}).get('kt'), intro=(epic_hdr or {}).get('parts',[]), entries=[])),
+        ('c2sec-epic_ultimatums', dict(title=(epic_ult or {}).get('kt'), intro=(epic_ult or {}).get('parts',[]),
+                                       entries=between(epic_ult, epic_boon or forb_hdr) if epic_ult else [])),
+        ('c2sec-epic_boons', dict(title=(epic_boon or {}).get('kt'), intro=(epic_boon or {}).get('parts',[]),
+                                  entries=between(epic_boon, forb_hdr) if epic_boon else [])),
+        ('c2sec-forbidden_ultimatums_and_boons', dict(title=(forb_hdr or {}).get('kt'), intro=(forb_hdr or {}).get('parts',[]),
+                                                      entries=between(forb_hdr, None) if forb_hdr else [])),
         ('c2sec-encounter_set_variation', ev),
     ]
     ult_secs=[(sid,s) for sid,s in ult_secs if s.get('title') or s.get('entries')]
@@ -750,6 +842,7 @@ def main():
         xlsx, target = find_latest_sheet(), os.path.join(here, 'chapters.html')
     print('시트  :', xlsx)
     print('대상  :', target)
+    VP[0] = 0
     rows = parse(xlsx)
     sections, order = build_entries(rows)
     panels = assemble(sections)
@@ -757,7 +850,7 @@ def main():
     header = ('<div class="chapter-header"><h1>챕터 2: 아컴 마도서</h1></div>')
     conf = [
       ('rules','<div class="content-panel grimoire-list" data-sub="rules" data-ch="c2">',header),
-      ('errata','<div class="content-panel grimoire-list" data-sub="errata" data-ch="c2">',None),
+      # errata·taboo: chapters.html의 수기 패널(nativecontent/nativetoc)을 그대로 둠 (대조표에서 생성하지 않음)
       ('modreprints','<div class="content-panel grimoire-list" data-sub="modreprints" data-ch="c2">',None),
       ('faq','<div class="content-panel grimoire-list" data-sub="faq" data-ch="c2">',None),
       ('ultimatums','<div class="content-panel grimoire-list" data-sub="ultimatums" data-ch="c2">',None),
@@ -766,11 +859,13 @@ def main():
         doc = replace_block(doc, tag, ['<div class="content-panel'], panel_content_html(panels[key], hdr))
     for key, tag in [
       ('rules','<div class="toc-panel toc" data-sub="rules" data-ch="c2">'),
-      ('errata','<div class="toc-panel toc" data-sub="errata" data-ch="c2">'),
       ('modreprints','<div class="toc-panel toc" data-sub="modreprints" data-ch="c2">'),
       ('faq','<div class="toc-panel toc" data-sub="faq" data-ch="c2">'),
       ('ultimatums','<div class="toc-panel toc" data-sub="ultimatums" data-ch="c2">')]:
         doc = replace_block(doc, tag, ['<div class="toc-panel'], panel_toc_html(panels[key]))
+    try:  # 챕터 2 FAQ 탭은 룰링 편집기에서 고친 본문이 우선(json/scenario_faq_ko.json의 c2, 사용자 12/12)
+        import hub_c1_tabs; doc = hub_c1_tabs.apply_c2(doc, os.path.join(os.path.dirname(os.path.abspath(target)), 'json', 'scenario_faq_ko.json'))
+    except ImportError: pass
     open(target,'w',encoding='utf-8').write(doc)
     n=sum(len(s['entries']) for s in sections.values())
     print('완료: 섹션 %d개, 엔트리 %d개 반영 -> %s' % (len(sections), n, target))

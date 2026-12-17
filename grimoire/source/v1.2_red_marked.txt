@@ -1,0 +1,191 @@
+# Arkham Grimoire v1.2 — text printed in red (changes/additions since v1.1), extracted from the PDF
+# Page order; within a page, order may differ slightly from the layout.
+
+p1: “Activate Action” (page 4); “Blood Tokens” (page 6); “Heal” (page 13); “Predator” (page 19); 
+p1: “Triggered Abilities” (page 24); Campaign Guide and Card Errata (page 42); The List of Taboos (page 43); 
+p1: Ultimatums and Boons (page 44 and 45); Encounter Set Icon Reference (page 47)
+p4: Activate Action
+p4: an action triggered 
+p4: ability (an ability that specifies one or more [action] icons as part of its ability 
+p4: cost)
+p4: See “Triggered Abilities” on page 24.
+p6: Blood Tokens
+p6: The Children of Blood small campaign expansion introduced a new type of 
+p6: chaos token: the blood ([blood]) token. Throughout the campaign, depending on 
+p6: decisions the investigators make and events that unfold, [blood] tokens may be 
+p6: added to (or removed from) the chaos bag, and when drawn alter the 
+p6: chance of succeeding the tests being performed. The more [blood] tokens added 
+p6: to the chaos bag, the more impactful their effects become.
+p6: The first [blood] token revealed from the chaos bag during a skill test has the 
+p6: following effect: “–1. Reveal another token. If this skill test fails, seal 1 
+p6: [blood] token revealed during this test on the performing investigator.”
+p6:  Each additional [blood] token revealed from the chaos bag during a skill 
+p6: test has the following effect: “–1. Reveal another token.”
+p6: For example: Tommy attacks an enemy with 3 fight, and there are two [blood]
+p6: tokens in the chaos bag. During the attack, Tommy reveals a [blood] token. This 
+p6: reduces his skill value by 1 and causes him to reveal an additional token. 
+p6: The next token he reveals is a –2, resulting in a total of –3, causing Tommy 
+p6: to fail the attack. When resolving the effects of the failed test, Tommy must 
+p6: seal the [blood] token revealed during this test on his investigator card instead of 
+p6: returning it to the chaos bag.
+p6: No more than a total of three [blood] tokens can be sealed on a single 
+p6: investigator at any given time.
+p6: No more than a total of twelve[blood] tokens can be included in the chaos 
+p6: bag and sealed on cards in play at any given time.
+p6: A [blood] token revealed outside of a skill test has no effect unless otherwise 
+p6: specified by a card effect.
+p6: A [blood] token added to the chaos bag remains in the chaos bag from 
+p6: scenario to scenario unless removed by a card or game effect.
+p13: A card at its maximum health and/or sanity cannot be healed. 
+p13: The amount of damage/horror healed is equivalent to the number of 
+p13: damage/horror tokens removed by the effect.
+p19: Predator
+p19: Predator is a keyword ability.
+p19: During the enemy phase (after hunter enemies move and before enemies 
+p19: attack), each ready, unengaged enemy with the predator keyword deals 
+p19: 1 damage to a non-Elite enemy at its location with a fight value lower than 
+p19: its own.
+p19: Given the choice between multiple other enemies, a predator enemy 
+p19: will deal its damage to the enemy with the lowest (or tied for the 
+p19: lowest) remaining health.
+p24: Triggered Abilities
+p24: An investigator is permitted to trigger abilities from the following sources:
+p24: A card in play and under their control. This includes their 
+p24: investigator card.
+p24: A scenario card that is in play and at the same location as the 
+p24: investigator. This includes the location itself, encounter cards placed 
+p24: at that location, and all encounter cards in the threat area of any
+p24: investigator at that location.
+p24: The current act or current agenda card.
+p24: See “Activate Action” on page 4.
+p25:  Once the type of uses on a card is defined, those uses keep that type 
+p25: unless otherwise specified.
+p42: Daniela Reyes ( 1)
+p42: This card’s [elder_sign] ability should read: “+1. You may deal 1 damage to an enemy 
+p42: at your location.”
+p42: token on the owner of Chosen of Zburamoarte.”
+p42: This card’s [fast] ability should read “[fast] Exhaust this card and release 
+p42: 1 [blood] token sealed on you: Deal 1 damage to an enemy at your location and 
+p42: heal 1 damage. If no [blood] tokens are sealed on you, flip this card.”
+p42: Children of Blood page 21, Blood Money, Setup ()
+p42: When gathering encounter sets for this scenario, also gather the Infected
+p42: encounter set.
+p42: Children of Blood page 25, Blood Money, Codex A ()
+p42: The final line of this codex should read “...any investigator may trigger any 
+p42: of these codices again.”
+p42: Hidden Shelter ( 15)
+p42: This card’s [reaction] ability should be Forced.
+p42: Zburamoarte’s Lair ( 51)
+p42: This card’s [action] ability should read “...Fight ([combat]). You attack 
+p42: Zburamoarte...”
+p42: Chosen of Zburamoarte ( 93a)
+p42: This card’s constant ability should read “...After this test resolves, flip the 
+p42: Chosen of Zburamoarte asset to its (Compelled to Feed) side and seal this 
+p42: token on its owner.”
+p42: Chosen of Zburamoarte ( 93b)
+p42: This card’s constant ability should read “...After this test resolves, seal this 
+p42: triggers
+p43: [blood]
+p43: The List of Taboos
+p43: The List of Taboos is an optional set of card adjustments designed to 
+p43: encourage shifts in deckbuilding environments over time, with an 
+p43: intention to enforce a healthy balance between investigator power and 
+p43: scenario difficulty. Investigators are not forced to adhere to the changes 
+p43: on this list, but if an investigator chooses to do so, they must do so in full 
+p43: (an investigator cannot pick and choose which restrictions to use). Each 
+p43: investigator in a playgroup may choose individually whether to abide by 
+p43: the List of Taboos or not.
+p43: Chained / Unchained
+p43: Cards in this section have had their experience cost increased or decreased 
+p43: by the amount listed below. Each card’s level remains the same, only the 
+p43: experience spent to purchase or upgrade from or into the card is altered.
+p43: Scrape By ( 82): +2 experience
+p43: Mutated
+p43: Cards in this section have additional or altered text, cost, or icons, as 
+p43: described below.
+p43: Marcus Sengstacke ( 12,  25)
+p43: This card’s Forced ability now reads “Forced – After you fail a skill test: 
+p43: Either exhaust Marcus Sengstacke or deal 1 horror to him.”
+p43: Out the Door ( 20,  23)
+p43: This card no longer has a [wild] skill icon.
+p43: Glassing ( 13)
+p43: This card no longer has the Fast keyword.
+p43: Chosen of Zburamoarte ( 93)
+p43: Both of this card’s constant abilities now read “...treats each  token 
+p43: revealed during a skill test as “–2. Reveal another token...”
+p43: Forbidden
+p43: Cards in this section cannot be included in your deck.
+p43: No Cards are Currently Forbidden
+p43: You’re safe...for now.
+p45: Ultimatum of Bloodlust
+p45: Children of Blood Campaign
+p45: Each Child of Blood enemy gains the predator keyword.
+p45: Ultimatum of the Social Contract
+p45: Blood Money (Children of Blood Campaign)
+p45: Priscilla Thomas cannot be damaged except via the predator keyword.
+p45: Ultimatums and Boons for Epic Campaign Mode
+p45: When playing Epic Campaign Mode, players may wish to tailor their 
+p45: experience by increasing or decreasing the scaling difficulty of each 
+p45: new campaign or changing which aspects of their investigator carry 
+p45: over between campaigns. The following is a list of Ultimatums and 
+p45: Boons that can be used or combined to customize your Epic Campaign 
+p45: Mode experience.
+p45: Ultimatums
+p45: Ultimatum of Baggage
+p45: When transferring a surviving investigator to a new campaign, increase 
+p45: their minimum deck size by 5.
+p45: Ultimatum of Decay
+p45: At the start of each campaign, reveal chaos tokens from the chaos bag until 
+p45: you reveal a non-symbol token. Replace that token with a chaos token of 
+p45: a value 1 lower for the rest of the campaign. Repeat this process for each 
+p45: campaign you have won during this epic campaign.
+p45: Ultimatum of The Eye
+p45: At the start of each campaign, choose 1 Ultimatum (from either the normal 
+p45: list or the Epic Campaign Mode-specific list) to become active for the rest of 
+p45: this epic campaign.
+p45: Ultimatum of Loss
+p45: At the end of each campaign, each player randomly chooses 1 non-
+p45: weakness, non-signature card from their investigator’s deck. All copies of 
+p45: that card are removed from that player’s collection for the rest of the epic 
+p45: campaign (they cannot be included in any decks built from that collection, or 
+p45: found by any effect that searches that collection).
+p45: Boons
+p45: Boon of Wisdom
+p45: When resetting a surviving investigator’s deck between campaigns, that 
+p45: investigator may retain up to 3 experience for each weakness card in their 
+p45: deck (including signature, basic, and campaign weaknesses).
+p45: Boon of Recovery
+p45: When transferring a surviving investigator to a new campaign, remove up 
+p45: to 2 physical and/or mental trauma from that investigator.
+p45: Forbidden Ultimatums and Boons
+p45: The following Ultimatums and Boons are certain to provide an imbalanced 
+p45: game experience. You have been warned.
+p45: Forbidden Boon of the Immortals
+p45: Do not reset each surviving investigator’s deck between campaigns.
+p45: Designer Note: We recommend using at least two of the Epic Campaign 
+p45: Mode-specific ultimatums, in particular the Ultimatum of Baggage and the 
+p45: Ultimatum of Loss, to bring some of the extreme power of this boon in line.
+p46:  AHC106 Children of Blood
+p46:  AHC107 Traces to Nowhere
+p47: Children of Blood Campaign
+p47: The following are a list of encounter set icons used in the Children of Blood 
+p47: small campaign expansion.
+p47: Afflicted
+p47: Agents of 
+p47: Zburamoarte
+p47: Blood BlightBlood Money
+p47: Blood MoonBloodthirst
+p47: Children of Blood
+p47: Friends in Low 
+p47: Places
+p47: HuntedInfected
+p47: MisinformationMongrels
+p47: New HorizonsPreyed Upon
+p47: River of BloodSanguine Secrets
+p47: StalkedVermin
+p47: Traces to Nowhere Encounter Set Symbols
+p47: Dimensional 
+p47: Madness
+p47: Traces to Nowhere
+p47: Standalone Scenarios
+p47: The following are a list of encounter set icons used in standalone scenarios.
