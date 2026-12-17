@@ -497,7 +497,7 @@ const itemLbl=id=>{const b=String(id).split('#')[0], x=items.find(y=>y.id===b); 
   return `<span class="rid">${esc(sid(b))}</span> ${esc(x.hub?HUBTAB[x.tab][1]:KO[x.id]?.okind&&!x.custom?OKL[KO[x.id].okind]:x.custom?csubName((CUST.find(c=>c.id===x.id)||{}).sub):KIND[x.kind]||'')}${n?' '+n+'번째 문답':''}: ${rowTxt(String(x.q||x.a||'').slice(0,70))}`};
 function sameBox(i){const to=linkOf(i), k=KO[i.id]||{}, own=typeof k.same==='string', inc=items.filter(x=>x.id!==i.id&&linkOf(x).split('#')[0]===i.id);
   return `<div class="ed-box" id="smBox" style="margin-top:.6rem"><h3>같은 판정</h3>`+
-    `<p class="ed-meta" style="margin:0 0 .3rem">같은 판정을 담은 다른 룰링에 이으면 이 항목은 카드 페이지에 따로 안 보이고, 이은 곳이 이 항목의 카드와 실릴 곳을 이어받습니다(출처가 더 높은 쪽에 이으세요). 합치지 않으므로 이 항목은 여기서 계속 고칠 수 있습니다.</p>`+
+    `<p class="ed-meta" style="margin:0 0 .3rem">같은 질문에 같은 답을 하는 룰링이 다른 출처에 또 있을 때, 그 룰링을 골라 이어 두면 같은 말이 카드 페이지에 두 번 나오지 않습니다.<br>① 카드 페이지에는 이은 곳 하나만 나오고, 그 아래 ‘같은 판정: (이 항목의 출처)’ 한 줄이 붙습니다.<br>② 이 항목에 붙은 카드가 있으면 이은 곳도 그 카드 페이지에 실립니다.<br>③ 이 항목은 지워지지 않고 목록에 남아 계속 고칠 수 있고, ‘잇지 않기’로 다시 따로 실을 수 있습니다.<br>출처가 더 믿을 만한 쪽(공식 FAQ, 커뮤니티 룰링, ArkhamDB 순)을 남기도록 이으세요.</p>`+
     (to?`<p style="margin:.2rem 0">이은 곳: <a href="#" data-goto="${esc(to.split('#')[0])}">${itemLbl(to)}</a> <button type="button" id="smOff">잇지 않기</button></p>`:`<p class="ed-meta" style="margin:.2rem 0">이은 곳 없음(이 항목은 따로 실림)</p>`)+
     `<div class="srch"><input id="smIn" placeholder="${to?'다른 곳에 잇기: ':''}이을 룰링 찾기(항목 번호, 문구, 카드 이름)" autocomplete="off"><div class="dd" id="smDd" hidden></div></div>`+
     (own?`<p class="ed-meta" style="margin:.2rem 0">여기서 바꾼 연결입니다. <button type="button" id="smReset">처음 연결로 되돌리기</button>${i.linked?' (처음: '+itemLbl(i.linked)+')':' (처음: 잇지 않음)'}</p>`:'')+
