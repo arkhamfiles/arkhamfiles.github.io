@@ -225,6 +225,7 @@ if os.path.exists(_kor):
                   'q_ko': c.get('q', ''), 'a_ko': c.get('a', ''), 'cards': c.get('cards', []),
                   'scenarios': [c['scen']] if c.get('scen') in scen else [], 'camps': _camps, 'via': []}
             if c.get('src'): it['src'] = c['src']
+            if _k == 'kor': it['sub'] = c.get('sub') or '정오'  # 룰링 모음 출처 순서(정오는 공식 쪽, 디자이너, 번역자 답변은 뒤)
         # 판정, 사유, 코멘트는 다른 항목처럼 scenario_faq_ko.json에서(원문 qe, ae는 편집기 보관용이라 싣지 않음)
         _o = ko_tr.get(c['id']) or {}
         if _o.get('v') or _o.get('cm'): it['ko'] = {**it.get('ko', {}), 'v': _o.get('v', ''), 'why': _o.get('why', ''), 'cm': _o.get('cm', '')}
@@ -267,6 +268,31 @@ _chub = J(f'{SITE}/json/cafe_hub.json') if os.path.exists(f'{SITE}/json/cafe_hub
 _gdup0 = J(f'{SITE}/json/general_cafe_dup.json') if os.path.exists(f'{SITE}/json/general_cafe_dup.json') else {}
 for _g, _c in _gdup0.items():
     if _c in _chub: _ghub.setdefault(_g, _chub[_c])
+# json/same_ruling.json: {항목 id: 같은 판정의 허브 탭 항목 id 또는 룰링 모음 항목 id} (문맥 대조)
+_same = {k: v for k, v in (J(f'{SITE}/json/same_ruling.json') if os.path.exists(f'{SITE}/json/same_ruling.json') else {}).items() if not k.startswith('_')}
+_gdup = dict(_gdup0)
+# 룰링 편집기 ‘같은 판정’ 칸(KO[id].same: 이을 항목 id, 빈 글자=잇지 않음)이 위 연결 파일들보다 우선(사용자 12/17: 같은 판정은 편집기에서 잇고 끊음)
+for _id, _o in ko_tr.items():
+    if not isinstance(_o, dict) or 'same' not in _o: continue
+    for _m in (_ghub, _chub, _same, _gdup): _m.pop(_id, None)
+    if _o['same']: _same[_id] = _o['same']
+_campset = {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'}
+def _place(it, o):  # 편집기 ‘실리는 곳’(KO[id].ocards/olinks/oplaces, 예전 ocamp/oscen)을 항목에 적용
+    if not any(k in o for k in ('ocards', 'olinks', 'oplaces', 'ocamp', 'oscen')): return
+    it.setdefault('orig', {'cards': list(it['cards']), 'camps': list(it['camps']), 'scen': list(it['scenarios'])})  # 편집기의 ‘자동으로 되돌리기’용
+    if isinstance(o.get('ocards'), list): it['cards'] = [c for c in o['ocards'] if c]
+    if isinstance(o.get('olinks'), list):
+        rel = [c for c in o['olinks'] if c and c not in it['cards']]
+        if rel: it['rel'] = rel
+    if isinstance(o.get('oplaces'), list):
+        it['camps'] = [x for x in o['oplaces'] if x in _campset]
+        it['scenarios'] = [x for x in o['oplaces'] if x in scen]
+    else:
+        if o.get('ocamp') in _campset and o['ocamp'] not in it['camps']: it['camps'] = [o['ocamp']]
+        if o.get('oscen') in scen: it['scenarios'] = [o['oscen']]
+LINKED = []  # 같은 판정으로 다른 항목에 이어 따로 싣지 않는 항목(편집기 목록에서 고치고 연결을 바꿀 수 있게 내보냄)
+def _link(i, to):
+    LINKED.append(dict(i, to=to))
 for i in items:
     if i['kind'] == 'general' and _ghub.get(i['id']) in _hn:
         _hubsh.append((_ghub[i['id']], _sh((i.get('q_en') or '') + ' ' + (i.get('a_en') or ''))))
@@ -332,11 +358,13 @@ for i in items:
 
 # 일반 FAQ 중 허브 공식 FAQ 한국어판(json/faq.json)에 같은 문답이 이미 있는 것은 뺌(사용자 결정 2026/12/08: 공식 FAQ 쪽만 남김)
 # (ArkhamDB 문단 중복 제거가 이 항목들과 대조한 뒤에 뺌) json/general_cafe_dup.json: {일반 FAQ 항목 id: 같은 내용의 공식 FAQ 항목 id}
-_gdup = J(f'{SITE}/json/general_cafe_dup.json') if os.path.exists(f'{SITE}/json/general_cafe_dup.json') else {}
+# 같은 판정으로 잇는 항목은 합치기 전에 그 항목의 ‘실리는 곳’부터 적용(이은 쪽이 그 카드, 실릴 곳을 이어받음)
+for i in items:
+    if i['id'] in _same or i['id'] in _gdup or i['id'] in _ghub or i['id'] in _chub: _place(i, ko_tr.get(i['id']) or {})
+for i in items:
+    if i['kind'] == 'general' and i['id'] in _gdup: _link(i, _gdup[i['id']])
 items[:] = [i for i in items if not (i['kind'] == 'general' and i['id'] in _gdup)]
 _hubcamp, _hubscen, _huben, _hubko = {}, {}, {}, {}
-# json/same_ruling.json: {항목 id: 같은 판정의 허브 탭 항목 id 또는 룰링 모음 항목 id} (문맥 대조)
-_same = {k: v for k, v in (J(f'{SITE}/json/same_ruling.json') if os.path.exists(f'{SITE}/json/same_ruling.json') else {}).items() if not k.startswith('_')}
 def _tohub(i):
     _h = (_ghub if i['kind'] == 'general' else _chub if i['kind'] == 'cafe' else {}).get(i['id']) or _same.get(i['id'])
     return _h if _h and _h.split('#')[0] in _hn else None
@@ -351,6 +379,8 @@ for _a, _b in _same.items():
     if B['kind'] not in ('cafe', 'kor') and not (kb.get('a') or '').strip() and (ka.get('a') or '').strip():
         B['ko'] = {**kb, 'q': ka.get('q', ''), 'a': ka['a'], 'tr': ka.get('tr', 'draft')}
     B.setdefault('same', []).append(_a)
+for i in items:
+    if i['id'] in _same and _same[i['id']] in _byid: _link(i, _same[i['id']])
 items[:] = [i for i in items if not (i['id'] in _same and _same[i['id']] in _byid)]
 for i in items:
     _h = _tohub(i)
@@ -363,6 +393,8 @@ for i in items:
     _hubref.setdefault(_h, []).extend(i['cards']); _hubcamp.setdefault(_h, []).extend(i.get('camps') or []); _hubscen.setdefault(_h, []).extend(i.get('scenarios') or [])
     if i['kind'] in ('general', 'faq', 'rules', 'errata', 'mail', 'adb'): _huben.setdefault(_h, []).append({'id': i['id'], 'q': i.get('q_en') or '', 'a': i.get('a_en') or '', 'cite': i.get('cite')})
     else: _huben.setdefault(_h, []).append({'id': i['id'], 'ko': True, 'q': i.get('q_ko') or '', 'a': i.get('a_ko') or ''})
+for i in items:
+    if _tohub(i): _link(i, _tohub(i))
 items[:] = [i for i in items if not _tohub(i)]
 items = [i for i in items if not (i['kind'] == 'adb' and not i['a_en'].strip())]
 if os.environ.get('DUP_REPORT'):
@@ -403,21 +435,9 @@ for _h, _cs in _hubref.items():
 #   ocards: 페이지에 싣는 카드(순서대로, 맨 앞이 대표 카드), olinks: ‘연관된 카드’로만 보일 카드,
 #   oplaces: 실을 곳(캠페인 코드, general_all/general_c1/general_c2, 시나리오 코드) 목록. 자동으로 걸린 캠페인, 시나리오를 대신함
 #   ocamp, oscen: 예전 방식(캠페인 하나, 시나리오 하나). oplaces가 없을 때만 씀
-_campset = {x['code'] for x in camps} | {'general_all', 'general_c1', 'general_c2'}
 for it in items:
-    o = ko_tr.get(it['anchor'] if it['kind'] == 'hub' and it['id'] == 'hub:' + it.get('anchor', '') else it['id']) or {}
-    if not any(k in o for k in ('ocards', 'olinks', 'oplaces', 'ocamp', 'oscen')): continue
-    it['orig'] = {'cards': list(it['cards']), 'camps': list(it['camps']), 'scen': list(it['scenarios'])}  # 편집기의 ‘자동으로 되돌리기’용
-    if isinstance(o.get('ocards'), list): it['cards'] = [c for c in o['ocards'] if c]
-    if isinstance(o.get('olinks'), list):
-        rel = [c for c in o['olinks'] if c and c not in it['cards']]
-        if rel: it['rel'] = rel
-    if isinstance(o.get('oplaces'), list):
-        it['camps'] = [x for x in o['oplaces'] if x in _campset]
-        it['scenarios'] = [x for x in o['oplaces'] if x in scen]
-    else:
-        if o.get('ocamp') in _campset and o['ocamp'] not in it['camps']: it['camps'] = [o['ocamp']]
-        if o.get('oscen') in scen: it['scenarios'] = [o['oscen']]
+    if it.get('orig'): continue  # 합치기 전에 이미 적용
+    _place(it, ko_tr.get(it['anchor'] if it['kind'] == 'hub' and it['id'] == 'hub:' + it.get('anchor', '') else it['id']) or {})
 
 # 카드 → 조우 세트 → 시나리오 연결
 for it in items:
@@ -441,7 +461,7 @@ for it in items:
 items = [i for i in items if i['scenarios'] or i['camps'] or i['pcards']]
 
 # 쓰인 카드만 추려 내보냄. 조우 카드는 이름·특성·유형·세트만(저작권: 시나리오 참조 카드 예외는 본문 미사용)
-used = {c for i in items for c in i['cards'] + i.get('rel', [])}
+used = {c for i in items + LINKED for c in i['cards'] + i.get('rel', [])}
 # 한국어 본문에 [card:번호]나 [이름](/card/번호)로 적은 카드도 이름, 기호를 보이게 함께 내보냄
 for i in items:
     _t = json.dumps([i.get('ko') or {}, i.get('q_ko', ''), i.get('a_ko', '')], ensure_ascii=False)
@@ -593,6 +613,7 @@ for it in items:
         it['ko'].setdefault('v', 'adopt')  # 허브에 이미 실려 있던 한국어라 판정 없으면 채택(다른 종류로 바뀌어도 공개 화면에 남게)
         it.setdefault('q_en', ''); it.setdefault('a_en', '')
     it['kind'] = 'mail' if ok in ('email', 'discord') else 'kor' if ok in ('korr', 'designer') else ok
+    if it['kind'] == 'kor': it['sub'] = {'designer': '디자이너', 'korr': '룰링'}.get(ok, '정오')
     it.pop('ch', None)
     if ok == 'discord': it['ch'] = 'discord'
     if ok in ('notes', 'kor', 'korr', 'designer'):
@@ -600,8 +621,26 @@ for it in items:
         it['q_ko'] = o.get('q') or it.get('q_ko') or ''; it['a_ko'] = o.get('a') or it.get('a_ko') or ''
     else:
         it['cite'] = d
+# 같은 판정으로 이은 항목의 출처를 이은 곳에 ‘같은 판정’ 줄로 남김(사용자 12/17: 합치지 않고 이음, 카드 페이지엔 높은 출처 하나 + 같은 판정 한 줄)
+_LK = {L['id']: L['to'] for L in LINKED}
+_ITM = {i['id']: i for i in items}
+def _final(t, n=0):
+    for c in (t, 'hub:' + t, 'hub:' + t.split('#')[0]):
+        if c in _ITM: return _ITM[c]
+    return _final(_LK[t], n + 1) if t in _LK and n < 9 else None
+_SL = {'general': 'FFG 일반 FAQ', 'faq': 'FFG FAQ', 'errata': 'FFG 캠페인 정오', 'rules': 'FFG 규칙 문의 답변', 'mail': '커뮤니티 룰링', 'adb': 'ArkhamDB 룰링', 'notes': '규칙 보충 해설'}
+for L in LINKED:
+    T = _final(L['to'])
+    if not T: continue
+    _o = ko_tr.get(L['id']) or {}
+    if (_o.get('v') or '') in ('reject', 'na'): continue
+    k = L['kind']
+    lab = ('구 허브 FAQ' if L.get('ocls') == 'unk' else '공식 FAQ 한국어판') if k == 'cafe' else L.get('cite') or '한국어판 룰링' if k == 'kor' else _SL.get(k, k)
+    if k in ('mail', 'adb', 'rules') and L.get('cite'): lab += f" ({str(L['cite']).replace('-', '/')})"
+    elif k in ('general', 'faq') and L.get('cite'): lab += ' ' + re.sub(r'^faq-', '', str(L['cite']))
+    if lab not in T.setdefault('samel', []): T['samel'].append(lab)
 json.dump({'built': __import__('datetime').date.today().isoformat(), 'camps': out_camps, 'scen': out_scen,
-           'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items,
+           'sets': out_sets, 'products': products, 'types': types_ko, 'cards': out_cards, 'items': items, 'linked': LINKED,
            'img': sorted(f[:-4] for f in os.listdir(os.path.join(SITE, "cards")) if f.endswith('.png')) if os.path.isdir(os.path.join(SITE, "cards")) else []},
           open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 import collections

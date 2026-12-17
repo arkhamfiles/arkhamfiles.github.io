@@ -147,13 +147,13 @@ body{margin:0}
 .ed-places .why{display:block;font-size:.74rem;color:var(--muted)}
 .ed-places .x{margin-left:auto;border:0!important;background:none!important;color:var(--muted)!important;padding:.05rem .4rem!important}
 .ed-places .tag{font-size:.66rem;background:var(--crim);color:#fff;border-radius:.2rem;padding:0 .25rem;margin-right:.25rem}
-.ed-places .srch,.lk .srch{position:relative;margin:.4rem 0 .2rem}
-.ed-places .srch input,.lk .srch input{width:100%;box-sizing:border-box;font:inherit;font-size:.84rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:var(--rounded)}
-.ed-places .dd,.lk .dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:.2rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);max-height:17rem;overflow:auto}
+.ed-places .srch,.lk .srch,#smBox .srch{position:relative;margin:.4rem 0 .2rem}
+.ed-places .srch input,.lk .srch input,#smBox .srch input{width:100%;box-sizing:border-box;font:inherit;font-size:.84rem;padding:.4rem .55rem;border:1px solid var(--line);border-radius:var(--rounded)}
+.ed-places .dd,.lk .dd,#smBox .dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:.2rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow-lg);max-height:17rem;overflow:auto}
 .ed-places .dd[hidden],.lk .dd[hidden]{display:none}
 .lk .dd{left:auto;min-width:min(34rem,90vw)}  /* 한국어 칸이 좁아도 결과 줄이 접히지 않게 오른쪽 끝에 맞춰 넓게 */
-.ed-places .dd button,.lk .dd button{display:flex;width:100%;gap:.5rem;align-items:baseline;text-align:left;border:0;border-radius:0;background:none;padding:.4rem .6rem}
-.ed-places .dd button.act,.ed-places .dd button:hover,.lk .dd button.act,.lk .dd button:hover{background:#f6e7e5}
+.ed-places .dd button,.lk .dd button,#smBox .dd button{display:flex;width:100%;gap:.5rem;align-items:baseline;text-align:left;border:0;border-radius:0;background:none;padding:.4rem .6rem}
+.ed-places .dd button.act,.ed-places .dd button:hover,.lk .dd button.act,.lk .dd button:hover,#smBox .dd button:hover{background:#f6e7e5}
 .ed-places .dd .k,.lk .dd .k{font-size:.7rem;color:var(--muted);flex:0 0 3.4rem}.lk .dd .k.c1,.lk .dd .k.c2{flex:0 0 3.4rem;text-align:center;font-weight:700;border-radius:.2rem;padding:0 .3rem;color:#fff;background:#6a5a4a}.lk .dd .k.c2{background:var(--crim)}.ed-places .dd small,.lk .dd small{color:var(--muted);margin-left:auto;text-align:right}
 .ed-badge{font-size:.7rem;border-radius:.2rem;padding:0 .3rem;background:var(--hl);color:#4a3800;font-weight:700;margin-left:.3rem}.ed-badge.auto{background:var(--surface2);color:var(--muted)}
 .ed-prev .rules-block{margin:0}
@@ -380,14 +380,18 @@ addEventListener('pagehide',()=>{if(stash._t) stashNow()});
 function unstash(){try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s){for(const [id,k] of Object.entries(s.KO||{})) if(!KO[id]||(k.at||'')>=(KO[id].at||'')) KO[id]=k; if(s.ADB&&s.ADB._fetched>=(ADB._fetched||'')) ADB=s.ADB; flags=s.flags||{}; if(s.HUBX) for(const [id,x] of Object.entries(s.HUBX)) if(!HUBX[id]||(x.at||'')>=(HUBX[id].at||'')) HUBX[id]=x; if(s.HUBADD) for(const a of s.HUBADD) if(!HUBADD.some(b=>b.node.id===a.node.id)) HUBADD.push(a); if(s.CUST) for(const c of s.CUST){const j=CUST.findIndex(x=>x.id===c.id); if(j<0) CUST.push(c); else if((c.at||'')>(CUST[j].at||'')) CUST[j]=c}}}catch(e){}}
 
 function buildItems(){
-  items=D.items.filter(it=>(it.kind0||it.kind)!=='kor'&&(it.kind0||it.kind)!=='adb'&&it.kind!=='hub'&&!String(it.id).startsWith('kor-')).map(it=>({id:it.id,kind:it.kind0||it.kind,q:(it.kind0||it.kind)==='cafe'?it.q_ko:it.q_en,a:(it.kind0||it.kind)==='cafe'?it.a_ko:it.a_en,cite:it.cite,date:it.date,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:(it.kind0||it.kind)==='cafe'||!!it.ko_html,kohtml:it.ko_html||null,sum:it.sum,links:it.links,adbdup:it.adbdup,ocls:it.ocls}));
+  const mk=it=>({id:it.id,kind:it.kind0||it.kind,q:(it.kind0||it.kind)==='cafe'?it.q_ko:it.q_en,a:(it.kind0||it.kind)==='cafe'?it.a_ko:it.a_en,cite:it.cite,date:it.date,cards:[...new Set(it.cards)],scen:it.scenarios,camps:it.camps,pcards:it.pcards||[],hubko:(it.kind0||it.kind)==='cafe'||!!it.ko_html,kohtml:it.ko_html||null,sum:it.sum,links:it.links,adbdup:it.adbdup,ocls:it.ocls});
+  const keep=it=>(it.kind0||it.kind)!=='kor'&&(it.kind0||it.kind)!=='adb'&&it.kind!=='hub'&&!String(it.id).startsWith('kor-');
+  items=D.items.filter(keep).map(mk);
+  // 같은 판정으로 다른 항목에 이어 따로 싣지 않는 항목도 목록에 둠(사용자 12/17: 합치지 말고 이음, 이은 항목도 고칠 수 있게)
+  for(const it of (D.linked||[])) if(keep(it)) items.push({...mk(it),linked:it.to});
   for(const [code,list] of Object.entries(ADB)){ if(code[0]==='_') continue;
     for(const r of list) items.push({id:r.id,kind:'adb',q:'',a:r.text,cite:(r.updated||'').slice(0,10),cards:[code],scen:[],camps:[],hubko:false});}
   for(const x of (ADB._newOfficial||[])) if(!items.find(i=>i.id===x.id)) items.push(x);
   items.push(...hubItems());
   for(const c of CUST) items.unshift({id:c.id,kind:'kor',q:c.q||'',a:c.a||'',cite:c.src||'',cards:c.cards||[],scen:c.scen?[c.scen]:[],camps:c.camp?[c.camp]:[],hubko:true,custom:true});
   // 귀속: 생성기가 남긴 자동값(orig)과 이 브라우저에서 고친 값(KO[id].ocards/olinks/oplaces)
-  const DI=new Map(D.items.map(x=>[x.id,x]));
+  const DI=new Map([...(D.linked||[]),...D.items].map(x=>[x.id,x]));
   for(const i of items){const it=DI.get(i.hub?'hub:'+i.id:i.id); const o=it&&it.orig, via=new Set(((it&&it.via)||[]).map(v=>v[0]));
     if(i.kind==='adb') i.off=!it;
     i.cards0=o?o.cards:i.cards; i.places0=o?[...o.camps,...o.scen]:i.hub?(HUBREF[i.id]?[...HUBREF[i.id].camps,...HUBREF[i.id].scenarios]:[]):[...i.camps,...i.scen.filter(x=>!via.has(x))]; i.rel=(it&&it.rel)||[];
@@ -486,6 +490,21 @@ function colsBox(o,kq,cardsTxt){  // o: {qId,aId,q,a,ro,note}, kq: {qId,aId,q,a,
    `<div class="pc en"><span class="lbl">답변</span>${ta(o.aId,'a',o.a,o.ro,'en')}</div><div class="pc ko"><span class="lbl">${kq.aLabel||'답변'}</span>${ta(kq.aId,'a',kq.a,kq.ro)}</div>`+
    `<div class="pc en ft">${o.note?`<p class="ed-meta" style="margin:.3rem 0 0">${o.note}</p>`:''}<p class="ed-cards">카드: ${cardsTxt||'없음'}</p></div><div class="pc ko ft">${trH}${kq.note?`<p class="ed-meta" style="margin:.4rem 0 0">${kq.note}</p>`:''}${FMTNOTE}${LKBOX}</div>`+
    `</div>`)}
+// 같은 판정(사용자 12/17): 같은 판정의 룰링은 합치지 않고 잇기만 함. 이은 항목은 카드 페이지에 따로 안 보이고, 이은 곳이 그 카드, 실릴 곳을 이어받음.
+// 모든 항목에 같은 칸. KO[id].same = 이을 항목 번호(허브 탭 항목은 그 id), 빈 글자 = 잇지 않음. 없으면 생성기의 기본 연결(general_hub, cafe_hub, same_ruling 등)
+const linkOf=x=>{const k=KO[x.id]; return k&&typeof k.same==='string'?k.same:(x.linked||'')};
+const itemLbl=id=>{const b=String(id).split('#')[0], x=items.find(y=>y.id===b); if(!x) return esc(id); const n=String(id).split('#')[1];
+  return `<span class="rid">${esc(sid(b))}</span> ${esc(x.hub?HUBTAB[x.tab][1]:KO[x.id]?.okind&&!x.custom?OKL[KO[x.id].okind]:x.custom?csubName((CUST.find(c=>c.id===x.id)||{}).sub):KIND[x.kind]||'')}${n?' '+n+'번째 문답':''}: ${rowTxt(String(x.q||x.a||'').slice(0,70))}`};
+function sameBox(i){const to=linkOf(i), k=KO[i.id]||{}, own=typeof k.same==='string', inc=items.filter(x=>x.id!==i.id&&linkOf(x).split('#')[0]===i.id);
+  return `<div class="ed-box" id="smBox" style="margin-top:.6rem"><h3>같은 판정</h3>`+
+    `<p class="ed-meta" style="margin:0 0 .3rem">같은 판정을 담은 다른 룰링에 이으면 이 항목은 카드 페이지에 따로 안 보이고, 이은 곳이 이 항목의 카드와 실릴 곳을 이어받습니다(출처가 더 높은 쪽에 이으세요). 합치지 않으므로 이 항목은 여기서 계속 고칠 수 있습니다.</p>`+
+    (to?`<p style="margin:.2rem 0">이은 곳: <a href="#" data-goto="${esc(to.split('#')[0])}">${itemLbl(to)}</a> <button type="button" id="smOff">잇지 않기</button></p>`:`<p class="ed-meta" style="margin:.2rem 0">이은 곳 없음(이 항목은 따로 실림)</p>`)+
+    `<div class="srch"><input id="smIn" placeholder="${to?'다른 곳에 잇기: ':''}이을 룰링 찾기(항목 번호, 문구, 카드 이름)" autocomplete="off"><div class="dd" id="smDd" hidden></div></div>`+
+    (own?`<p class="ed-meta" style="margin:.2rem 0">여기서 바꾼 연결입니다. <button type="button" id="smReset">처음 연결로 되돌리기</button>${i.linked?' (처음: '+itemLbl(i.linked)+')':' (처음: 잇지 않음)'}</p>`:'')+
+    (inc.length?`<p style="margin:.5rem 0 .2rem">이 항목에 이은 룰링 ${inc.length}건(카드 페이지에 따로 안 보임):</p><ul style="margin:0;padding-left:1.2rem">${inc.map(x=>`<li><a href="#" data-goto="${esc(x.id)}">${itemLbl(x.id)}</a></li>`).join('')}</ul>`:'')+`</div>`}
+function smFind(q){q=q.trim().toLowerCase(); if(!q) return []; const out=[];
+  for(const x of items){ if(x.id===cur||x.off) continue; const d=sid(x.id).toLowerCase(), r=d===q||x.id.toLowerCase()===q?0:d.startsWith(q)?1:[x.id,x.q,x.a,KO[x.id]?.q,KO[x.id]?.a,...x.cards.map(cname)].join(' ').toLowerCase().includes(q)?2:-1; if(r>=0) out.push([r,x])}
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,12).map(a=>a[1])}
 function refBox(parts){const h=parts.filter(Boolean).join('');
   return SEC('ref','참고 자료와 대조',h||`<div class="ed-box"><p class="ed-meta" style="margin:0">이 항목에는 따로 볼 자료가 없습니다.</p></div>`)+`</div><div class="uf-side">`}
 function manBox(a){  // a: {add, del, delLabel, delTitle, reset}
@@ -507,14 +526,13 @@ function pane(){
     :c?{qId:'cQ',aId:'cA',q:c.q,a:c.a,tr:'reviewed',trRo:true}
     :cafe?{qId:'tq',aId:'ta',q:((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?(k.q||''):i.q||'',a:((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?k.a:i.a||'',tr:'reviewed',trRo:true,note:((has(k,'a')&&k.a.trim())||(has(k,'q')&&k.q.trim()))?'허브 수록 문구를 고친 상태입니다(되돌리려면 아래 ‘고친 것 되돌리기’).':''}
     :{qId:'tq',aId:'ta',q:k.q||'',a:k.a||'',tr:k.tr||'none'};
-  const same=(D.items.find(x=>x.id===i.id)||{}).same;
   const src=c?csubName(c.sub):(k.okind?OKL[k.okind]+'(원래 '+(KIND0L[i.kind]||KIND[i.kind])+')':KIND[i.kind]);
   $('#pane').innerHTML=`<h2>${esc(i.cards.slice(0,3).map(cname).join(', ')||(c?'새 항목':'시나리오 전반'))}</h2>`+
     `<p class="ed-meta">${idTag(i.id)}${c?'직접 추가한 항목, ':''}${esc(src)}${!c&&i.cite?' ('+esc(i.cite)+')':''}${where.length?', 걸린 곳: '+esc(where.slice(0,4).join(', '))+(where.length>4?' 외':''):''}</p>`+
     verBox(i,k)+clsBox(i,k,c,null)+cmBox(k)+colsBox(o,kq,cardsLink(i.cards))+
     refBox([
       ...Object.entries(HUBMAP).filter(([h,l])=>l.includes(i.id)).map(([h])=>`<p class="ed-meta">허브 FAQ 탭 대응 항목: <a href="#" data-goto="${esc(h)}">${esc(hubTitle(h)||h)}</a></p>`),
-      same?`<p class="ed-meta" style="background:#eef3e8;padding:.35rem .6rem;border-radius:var(--rounded)">같은 판정이라 이 항목으로 합친 것: ${same.map(esc).join(', ')} (따로 싣지 않고 목록에서도 뺐습니다. 한국어가 없을 때는 합친 항목의 번역을 씁니다.)</p>`:'',
+      sameBox(i),
       mailBox(i,k), ctxBox(i), dupBox(i)])+
     prevGrid+
     manBox({del:!!c,delTitle:c?'':'출처에서 받은 항목은 지울 수 없습니다. 룰링 모음에 싣지 않으려면 ‘기각’을 누르세요.',reset:!c,resetTitle:c?'직접 추가한 항목은 고친 내용이 곧 항목입니다.':'판정, 번역, 분류 등 이 항목에서 고친 것을 모두 지웁니다.'});
@@ -536,9 +554,9 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
    refBox([
      splitBox(n),
      `<p class="ed-meta" style="margin:0 0 .3rem">허브 chapters.html의 이 탭은 이 편집 내용으로 다시 만들어집니다(병합할 때). 아이콘은 [action], 확장 기호는 [sym:tdl]처럼 적습니다. 그 밖의 HTML은 그대로 둡니다.</p>`,
-     en.length?`<div class="ed-box"><h3>합친 영문 원문(FFG FAQ, 커뮤니티 룰링 등. 이 항목으로 합쳐 따로 싣지 않음)</h3>${en.map(x=>`<div lang="en" style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.cite||'')} ${esc(x.id)}</p></div>`).join('')}</div>`:'',
+     sameBox(i),
      ctxBox({cards:[...new Set([...(r?r.cards:[]),...[...linkCards(hubArticle(n)).matchAll(/data-code="([^"]+)"/g)].map(m=>m[1])])]}),
-     ko.length?`<div class="ed-box" style="margin-top:.6rem"><h3>합친 공식 FAQ 한국어판 항목(같은 판정이라 따로 싣지 않음)</h3>${ko.map(x=>`<div style="font-size:.86rem;border-top:1px dashed var(--line);padding:.3rem 0">${x.q?fmt(x.q,'question'):''}${fmt(x.a||'','answer')}<p class="ed-meta" style="margin:0">${esc(x.id)}</p></div>`).join('')}</div>`:''])+
+])+
    prevGrid+
    manBox({addTitle:'이 항목 뒤에 새 항목을 넣습니다',del:true,delLabel:del?'빼기 취소':isNew?'새 항목 지우기':'허브에서 빼기',reset:!isNew,resetTitle:'이 항목에서 고친 것을 모두 되돌립니다'});
   hubPrev(); places(); growAll(); loadIdx(); ufDecor()}
@@ -647,7 +665,8 @@ function lkInsert(x){const ta=lastTA&&document.body.contains(lastTA)?lastTA:($('
   const a=ta.selectionStart??ta.value.length, b=ta.selectionEnd??a, sel=ta.value.slice(a,b).trim();
   const txt=x.t==='hub'?`[${sel||x.l}](#${x.v})`:x.t==='sym'?`[sym:${x.v}]`:(sel?`[card:${x.v}|${sel}]`:`[card:${x.v}${x.al?'+':''}]`);
   ta.focus(); ta.setRangeText(txt,a,b,'end'); ta.dispatchEvent(new Event('input',{bubbles:true}))}
-document.addEventListener('input',e=>{if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'); inp._act=0; lkDraw(inp,dd)});
+document.addEventListener('input',e=>{
+  if(e.target.id==='smIn'){const dd=$('#smDd'), L=smFind(e.target.value); dd.hidden=!L.length; dd.innerHTML=L.map(x=>`<button type="button" data-smto="${esc(x.id)}">${itemLbl(x.id)}</button>`).join(''); return}if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'); inp._act=0; lkDraw(inp,dd)});
 function lkDraw(inp,dd){const R=inp._R=lkSearch(inp.value), act=inp._act||0; dd.hidden=!inp.value;
   dd.innerHTML=R.length?R.map((x,n)=>`<button type="button" data-li="${n}" class="${n===act?'act':''}"><span class="k${x.ch==='챕터 2'?' c2':x.ch?' c1':''}">${x.t==='card'?'카드':x.t==='sym'?'기호':x.ch}</span>${x.t==='sym'?symTok(x.v)+' ':''}${esc(x.l)}${x.sr?' ('+x.sr+')':''}<small>${esc(x.s)}</small></button>`).join(''):(inp.value?`<p class="ed-meta" style="padding:.5rem .6rem;margin:0">${HA?'찾는 것이 없습니다.':'허브 항목 목록을 읽는 중입니다.'}</p>`:'')}
 document.addEventListener('keydown',e=>{if(e.target.id!=='lkIn') return; const inp=e.target, dd=$('#lkDd'), R=inp._R||[];
@@ -773,6 +792,9 @@ document.addEventListener('change',e=>{
   if(e.target.id==='cScen'){editC(c=>c.scen=e.target.value||undefined)}
 });
 document.addEventListener('click',e=>{
+  {const b=e.target.closest('[data-smto]'); if(b){const t=b.dataset.smto; if(linkOf(items.find(x=>x.id===t)||{id:t}).split('#')[0]===cur){$('#smDd').innerHTML='<p class="ed-meta" style="margin:.4rem .6rem">그 항목이 이미 이 항목에 이어져 있어 서로 이을 수 없습니다.</p>';return} edit(k=>k.same=t); refresh(); return}
+   if(e.target.id==='smOff'){edit(k=>k.same=''); refresh(); return}
+   if(e.target.id==='smReset'){edit(k=>{delete k.same}); refresh(); return}}
   const it=e.target.closest('.ed-item'); if(it){cur=it.dataset.id; document.querySelectorAll('.ed-item.on').forEach(x=>x.classList.remove('on')); it.classList.add('on'); pane(); return}
   if(e.target.id==='koReset'){edit(k=>{delete k.q; delete k.a}); pane(); return}
   if(e.target.id==='cDel'){ if(!confirm('직접 추가한 이 항목을 지울까요?')) return; CUST=CUST.filter(x=>x.id!==cur); cur=null; setDirty(true); stash(); buildItems(); refresh(); return}
