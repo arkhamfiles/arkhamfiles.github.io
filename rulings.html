@@ -222,7 +222,7 @@ const unesc=t=>String(t||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replac
 // 본문 링크 [보이는 글](#허브 항목 id): 허브 chapters.html의 마도서, 참조 안내서, FAQ 등 항목으로(id 앞부분으로 챕터와 하위 탭을 정함)
 const HUBSUB=[[/^rules-/,'chapter_1','rules'],[/^notes-/,'chapter_1','notes'],[/^faq-/,'chapter_1','faq'],[/^taboo-/,'chapter_1','taboo'],[/^ultimatums-/,'chapter_1','ultimatums'],[/^starter-/,'chapter_1','starter'],[/^errata-/,'chapter_1','errata'],[/^c2starter-/,'chapter_2','starter'],[/^chg-|^c2sec-changes/,'chapter_2','changes'],[/^c2-faq|^c2sec-frequently/,'chapter_2','faq'],[/^c2-erra|^c2sec-notes/,'chapter_2','errata'],[/^c2sec-modified/,'chapter_2','modreprints'],[/^c2-opti|^c2-encv|^c2-ulti|^c2-boon|^c2-refr|^c2sec-(optional|ultimatums|boons|refractions|encounter)/,'chapter_2','ultimatums'],[/^c2/,'chapter_2','rules']];
 const hubHref=(id,base)=>{const m=HUBSUB.find(r=>r[0].test(id)); return m?`${base}?tab=${m[1]}&sub=${m[2]}#${id}`:`${base}#${id}`};
-function fmt(t,cls){
+function fmt(t,cls,lists){  // lists=0: 카드 문구 등(글머리표 목록으로 바꾸지 않음)
   const h=esc(t).replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,SITE),t))
     .replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,SITE)}">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,(m,n,c)=>`<a class="card-link" data-code="${c}" href="https://ko.arkhamdb.com/card/${c}" target="_blank" rel="noopener">${n}</a>`)
     .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):undefined,!l&&p&&D.cards[c]?D.cards[c].sub:''))
@@ -230,8 +230,16 @@ function fmt(t,cls){
     .replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>')
     .replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m)
     .replace(/&lt;\/?small&gt;/g,'').replace(/&lt;i data-icon=&#39;([a-z0-9_]+)&#39;&gt;/g,(m,k)=>ICONSYM[k]?`<span class="sym2-${ICONSYM[k]}"></span>`:'');
-  return h.split(/\n+/).filter(p=>p.trim()).map(p=>`<p class="${cls}">${p}</p>`).join('');
+  return blocks(h,cls,lists);
 }
+// 본문 줄 → 문단. 줄 맨 앞이 ‘- ’(하이픈+공백)인 이어진 줄은 글머리표 목록, 앞에 공백 두 칸마다 한 단계 들여 쓴 하위 목록(사용자 12/19). 줄 중간의 ‘ - ’는 그대로
+function blocks(h,cls,lists){const o=[]; let n=0; const C=cls?` class="${cls}"`:'';
+  for(const p of String(h).split('\n')){ if(!p.trim()) continue; const m=lists===0?null:p.match(/^([ \t]*)-\s+(\S.*)$/);
+    if(!m){for(;n;n--) o.push('</li></ul>'); o.push(`<p class="${cls}">${p}</p>`); continue}
+    const L=Math.min(Math.floor(m[1].replace(/\t/g,'  ').length/2),n)+1;
+    if(L>n){o.push(n?'<ul>':`<ul${C}>`); n=L} else {for(;n>L;n--) o.push('</li></ul>'); o.push('</li>')}
+    o.push('<li>'+m[2])}
+  for(;n;n--) o.push('</li></ul>'); return o.join('')}
 const sName=s=>D.scen[s]?.ko||D.scen[s]?.en||s;
 const setName=e=>D.sets[e]?.ko||D.sets[e]?.en||e;
 function campList(){
@@ -357,12 +365,12 @@ function cardBlock(code,its){
   const tyKo=TYPE[d.t]||D.types[d.t]||'';
   const fac=enc?'':(d.f?`<span class="icon-${esc(d.f)}" title="${FAC[d.f]||''}"></span> ${FAC[d.f]||''}`:'');
   const line=enc?[tyKo,d.tr?esc(d.tr):''].filter(Boolean).join(', '):[(FAC[d.f]||'')+(tyKo?' '+tyKo:''),d.tr?esc(d.tr):''].filter(x=>x.trim()).join(', ');
-  const txt=(enc&&d.t==='scenario')?`<div class="tx"><p class="sub" style="margin:.2rem 0">앞면</p>${fmt(d.x||'','')}<p class="sub" style="margin:.6rem 0 .2rem">뒷면</p>${fmt(d.xb||'','')}</div>`:enc?(d.xk?`<div class="tx">${fmt(d.xk,'')}</div>`:d.xe?`<div class="tx" lang="en">${fmt(d.xe,'')}</div>`:'<div class="tx"></div>'):`<div class="tx">${d.x?fmt(d.x,''):''}</div>`;
+  const txt=(enc&&d.t==='scenario')?`<div class="tx"><p class="sub" style="margin:.2rem 0">앞면</p>${fmt(d.x||'','',0)}<p class="sub" style="margin:.6rem 0 .2rem">뒷면</p>${fmt(d.xb||'','',0)}</div>`:enc?(d.xk?`<div class="tx">${fmt(d.xk,'',0)}</div>`:d.xe?`<div class="tx" lang="en">${fmt(d.xe,'',0)}</div>`:'<div class="tx"></div>'):`<div class="tx">${d.x?fmt(d.x,'',0):''}</div>`;
   return `<article class="rules-block cvB cvE" id="c-${esc(code)}"><div class="cvB-card"><details class="cvE-fold" open><summary>`+
     (has?`<span class="th" data-probe="${src}" style="${bg(artCss(k,1))}"></span>`:'')+`<span class="nm"><b>${esc(d.n)}</b><small>${line} ${its.length}건</small></span></summary>`+
     (has?`<a class="cvE-art" data-probe="${src}" data-bar="fac-${enc?'enc':esc(d.f||'neutral')}" href="${src}" target="_blank" rel="noopener" style="${bg(artCss(k,1.6))}" aria-label="${esc(d.n)} 카드 전체 그림 보기"><span>카드 전체</span></a>`:`<div class="cvB-bar fac-${enc?'enc':esc(d.f||'neutral')}"></div>`)+
     `<h3>${cardRef(code)}</h3>${d.sub?`<p class="sub">${esc(d.sub)}</p>`:''}`+
-    `${enc?'':`<p class="ty">${fac} ${tyKo}</p>`}${d.tr?`<p class="tr"><b><i>${esc(d.tr)}</i></b></p>`:''}${txt}${d.fl?`<div class="fl"${enc?' lang="en"':''}>${fmt(d.fl,'')}</div>`:''}`+
+    `${enc?'':`<p class="ty">${fac} ${tyKo}</p>`}${d.tr?`<p class="tr"><b><i>${esc(d.tr)}</i></b></p>`:''}${txt}${d.fl?`<div class="fl"${enc?' lang="en"':''}>${fmt(d.fl,'',0)}</div>`:''}`+
     `<p class="lk"><a href="https://ko.arkhamdb.com/card/${esc(code)}" target="_blank" rel="noopener">ArkhamDB에서 보기 ↗</a></p></details></div>`+
     `<div class="cvB-qa block-body">${its.map(it=>pEntry(it,code)).join('<hr class="sf-hr">')}</div></article>`;
 }
@@ -440,7 +448,7 @@ function render(code){
     `<div class="sf-sets">${s.sets.map((e,i)=>`<span${i===0?' class="own"':''} title="${esc(D.sets[e]?.en||e)}">${ICON_SETS.has(e)?`<i style="--m:url(images/encounter/${e}.svg)"></i>`:''}${esc(setName(e))}</span>`).join('')}</div>`+
     `<p class="sf-admsum">관리: 공식 판정 ${off.length}건 중 한글 번역 ${off.filter(i=>i.ko).length}건. 번역은 json/scenario_faq_ko.json에 항목 번호로 넣고 생성기를 돌리면 반영됩니다.</p></div></section>`;
   const refHit=s.ref&&all.some(i=>i.cards.includes(s.ref.code)||/\[(skull|cultist|tablet|elder_thing)\]|reference card|참조 카드/i.test([i.q_en,i.a_en,i.q_ko,i.a_ko].join(' ')));
-  if(refHit) h+=`<details class="rules-block sf-refbox" id="sf-ref"><summary class="block-title">시나리오 참조 카드: ${cardRef(s.ref.code,s.ref.n)}</summary><div class="block-body sf-ref"><div><h4>앞면</h4>${fmt(s.ref.x,'')}</div><div><h4>뒷면</h4>${fmt(s.ref.b,'')}</div></div></details>`;
+  if(refHit) h+=`<details class="rules-block sf-refbox" id="sf-ref"><summary class="block-title">시나리오 참조 카드: ${cardRef(s.ref.code,s.ref.n)}</summary><div class="block-body sf-ref"><div><h4>앞면</h4>${fmt(s.ref.x,'',0)}</div><div><h4>뒷면</h4>${fmt(s.ref.b,'',0)}</div></div></details>`;
   if(all.length>1) h+=`<div class="sf-filter" role="group" aria-label="종류">`+[['all','전체',all.length],...ORDER.filter(k=>kc[k]).map(k=>[k,KIND[k],kc[k]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l} ${n}</button>`).join('')+`</div>`;
   h+=scenBlocks(g.direct.filter(show),s);
   const cv=g.camp.filter(show);
@@ -471,7 +479,7 @@ function go(){const hs=location.hash||'';
 const pop=$('#card-pop'); let pt=null;
 function popHtml(code){const d=D.cards[code]; if(!d) return '';
   let h=`<div class="cp-head"><div><div class="cp-name">${esc(d.n)}</div>${d.sub?`<div class="cp-sub">${esc(d.sub)}</div>`:''}<div class="cp-meta">${esc(D.types[d.t]||d.t||'')}${d.xp?', 레벨 '+d.xp:''}${d.e?', '+esc(setName(d.e)):''}</div>${d.tr?`<div class="cp-traits">${esc(d.tr)}</div>`:''}</div></div>`;
-  if(!d.e&&d.x) h+=`<div class="cp-text">${fmt(d.x,'').replace(/<\/?p[^>]*>/g,m=>m[1]==='/'?'<br>':'')}</div>`;
+  if(!d.e&&d.x) h+=`<div class="cp-text">${fmt(d.x,'',0).replace(/<\/?p[^>]*>/g,m=>m[1]==='/'?'<br>':'')}</div>`;
   return h+`<div class="cp-foot">${d.e?'조우 카드는 이름과 특성만 표시합니다. ':''}ArkhamDB</div>`}
 function place(e){let x=e.clientX+16,y=e.clientY+18,w=pop.offsetWidth,hh=pop.offsetHeight;
   if(x+w>innerWidth-8)x=Math.max(8,e.clientX-w-16); if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8); pop.style.left=x+'px';pop.style.top=y+'px'}
