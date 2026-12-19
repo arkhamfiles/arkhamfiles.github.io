@@ -238,21 +238,21 @@
        "id": "faq-FHVP6",
        "cls": "subcard",
        "title": "보충: 적혀있는 이용물을 초과하여 놓을 수 없음",
-       "body": "<p class=\"question\">보충이란 무슨 뜻인가요?</p><p class=\"answer\">자산에 이용물을 보충하기 위한 조건이 충족되었을 때, 해당 자산에 명시된 만큼의 이용물을 놓습니다. 단, 이용물을 보충하는 과정에는 해당 자산의 ‘이용물(X개)’ 값을 넘어서는 이용물을 갖도록 놓을 수는 없습니다.</p><p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>"
+       "body": "<p class=\"question\">보충이란 무슨 뜻인가요?</p><p class=\"answer\">자산에 이용물을 보충하기 위한 조건이 충족되었을 때, 해당 자산에 명시된 만큼의 이용물을 놓습니다. 단, 이용물을 보충하는 과정에는 해당 자산의 ‘이용물(X개)’ 값을 넘어서는 이용물을 갖도록 놓을 수는 없습니다.</p><p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>"
       },
       "\n",
       {
        "id": "faq-FHVP7",
        "cls": "subcard",
        "title": "<span title=\"축복\" class=\"icon-bless\"></span>/<span title=\"저주\" class=\"icon-curse\"></span> 토큰은 기호 토큰",
-       "body": "<p class=\"question\">카드의 효과를 해결하는 목적에서, <span title=\"축복\" class=\"icon-bless\"></span> 와 <span title=\"저주\" class=\"icon-curse\"></span> 토큰은 “기호 토큰(기호를 가진 토큰)”인가요?</p><p class=\"answer\">그렇습니다. 기호 토큰입니다.</p><p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>"
+       "body": "<p class=\"question\">카드의 효과를 해결하는 목적에서, <span title=\"축복\" class=\"icon-bless\"></span> 와 <span title=\"저주\" class=\"icon-curse\"></span> 토큰은 “기호 토큰(기호를 가진 토큰)”인가요?</p><p class=\"answer\">그렇습니다. 기호 토큰입니다.</p><p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>"
       },
       "\n",
       {
        "id": "faq-FHVP8",
        "cls": "subcard",
        "title": "카드 맞바꾸기는 슬롯 관점에서 동시에 맞바꿈",
-       "body": "<p class=\"question\">‘발루시아의 눈’과 ‘요스의 칼’을 맞바꿀 때, 순간적으로 이 자산은 마법 슬롯 2칸과 손 슬롯 2칸을 동시에 차지하나요?</p><p class=\"answer\">‘발루시아의 눈’과 ‘요스의 칼’은 동시에 맞바꿉니다. 따라서 이 과정을 처리하는 동안, 마법 슬롯 1칸과 손 슬롯 1칸만을 차지하는 상태입니다.</p><p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>"
+       "body": "<p class=\"question\">‘발루시아의 눈’과 ‘요스의 칼’을 맞바꿀 때, 순간적으로 이 자산은 마법 슬롯 2칸과 손 슬롯 2칸을 동시에 차지하나요?</p><p class=\"answer\">‘발루시아의 눈’과 ‘요스의 칼’은 동시에 맞바꿉니다. 따라서 이 과정을 처리하는 동안, 마법 슬롯 1칸과 손 슬롯 1칸만을 차지하는 상태입니다.</p><p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>"
       },
       "\n"
      ]
@@ -262,7 +262,7 @@
      "id": "faq-FAQ100",
      "cls": "subcard V1_7",
      "title": "“<span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않고”는 하나의 <span title=\"행동 격발\" class=\"icon-action\"></span> 비용만 면제",
-     "body": "\n  <p class=\"question\">‘눈손협응 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 30)’과 같이 “<span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않고”라고 지시하는 경우 모든 <span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않아도 되나요?</p>\n  <p class=\"answer\">기능으로 하여금 “<span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않고”라고 지시하는 경우, 오직 첫번째 “<span title=\"행동 격발\" class=\"icon-action\"></span>” 비용만을 무시합니다. 그 이후의 추가적인 “<span title=\"행동 격발\" class=\"icon-action\"></span>” 비용은 지불해야 합니다. 또한, <span title=\"행동 격발\" class=\"icon-action\"></span>이 아닌 다른 비용 역시 지불해야 합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
+     "body": "\n  <p class=\"question\">‘눈손협응 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 30)’과 같이 “<span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않고”라고 지시하는 경우 모든 <span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않아도 되나요?</p>\n  <p class=\"answer\">기능으로 하여금 “<span title=\"행동 격발\" class=\"icon-action\"></span> 비용을 지불하지 않고”라고 지시하는 경우, 오직 첫번째 “<span title=\"행동 격발\" class=\"icon-action\"></span>” 비용만을 무시합니다. 그 이후의 추가적인 “<span title=\"행동 격발\" class=\"icon-action\"></span>” 비용은 지불해야 합니다. 또한, <span title=\"행동 격발\" class=\"icon-action\"></span>이 아닌 다른 비용 역시 지불해야 합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
      "tdt": "&quot; 비용을 지불하지 않고&quot;는 하나의 비용만 면제"
     },
     "\n",
@@ -270,21 +270,21 @@
      "id": "faq-FAQ101",
      "cls": "subcard V1_7",
      "title": "부착형 이벤트는 부착이 된 후에 이벤트 해결이 완료 된 것으로 간주",
-     "body": "\n  <p class=\"question\">‘섬뜩한 언어 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 128)’을 사용하여 ‘구슬리기(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 10)’와 같이 다른 카드에 부착되는 이벤트를 플레이한 경우, 언제 해당 카드가 제거되나요?</p>\n  <p class=\"answer\">다른 카드에 부착되는 이벤트는 (부착 효과를 포함한 플레이 영역에 들어오는 효과 등) 그 자체로 격발되는 모든 기능/효과가 격발 된 후에 “해결된” 것으로 봅니다. ‘구슬리기’를 ‘섬뜩한 언어’로 플레이하는 경우, ‘구슬리기’가 적에 부착된 후, 즉시 게임에서 제거됩니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
+     "body": "\n  <p class=\"question\">‘섬뜩한 언어 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 128)’을 사용하여 ‘구슬리기(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 10)’와 같이 다른 카드에 부착되는 이벤트를 플레이한 경우, 언제 해당 카드가 제거되나요?</p>\n  <p class=\"answer\">다른 카드에 부착되는 이벤트는 (부착 효과를 포함한 플레이 영역에 들어오는 효과 등) 그 자체로 격발되는 모든 기능/효과가 격발 된 후에 “해결된” 것으로 봅니다. ‘구슬리기’를 ‘섬뜩한 언어’로 플레이하는 경우, ‘구슬리기’가 적에 부착된 후, 즉시 게임에서 제거됩니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
     },
     "\n",
     {
      "id": "faq-FAQ103",
      "cls": "subcard V1_7",
      "title": "피해/공포 이동은 체력/정신력 값이 있는 카드에만 가능",
-     "body": "\n  <p class=\"question\">피해/공포를 다른 카드로 이동시키는 카드를 이용하여 체력/정신력 값이 없는 카드로 이동시킬 수 있나요?</p>\n  <p class=\"answer\">안됩니다. ‘솟아날 구멍은 있다 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 115)’와 같이 피해/공포를 “이동”시키는 효과는 (각각) 체력/정신력 값이 있는 카드로 이동시켜야 합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
+     "body": "\n  <p class=\"question\">피해/공포를 다른 카드로 이동시키는 카드를 이용하여 체력/정신력 값이 없는 카드로 이동시킬 수 있나요?</p>\n  <p class=\"answer\">안됩니다. ‘솟아날 구멍은 있다 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 115)’와 같이 피해/공포를 “이동”시키는 효과는 (각각) 체력/정신력 값이 있는 카드로 이동시켜야 합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
     },
     "\n",
     {
      "id": "faq-FAQ108",
      "cls": "subcard V1_8",
      "title": "주요사건/주요목적으로 인한 새로운 장소 놓기/공개하기는 모든 조사자가 함께 수행",
-     "body": "\n  <p class=\"question\">주요사건이나 주요목적으로 하여금 조사자들이 장소를 공개하거나 새로운 장소를 플레이 영역 놓으라 지시하는 경우, ‘쥐 가면(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 43)’이나 ‘휘튼 그린(<span title=\"하비 월터스\" class=\"symbol-hw\"></span> 13)’등의 “장소를 공개하거나 새로운 장소를 플레이 영역에 둔 후”의 격발 조건을 판단하는 목적에서 어느 조사자가 해당 행위를 수행한 것인가요?</p>\n  <p class=\"answer\">주요사건이나 주요목적의 경우 플레이어가 그룹으로 진행하기에, 모든 조사자가 해당 장소를 공개하거나 플레이 영역에 놓은 것으로 간주합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
+     "body": "\n  <p class=\"question\">주요사건이나 주요목적으로 하여금 조사자들이 장소를 공개하거나 새로운 장소를 플레이 영역 놓으라 지시하는 경우, ‘쥐 가면(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 43)’이나 ‘휘튼 그린(<span title=\"하비 월터스\" class=\"symbol-hw\"></span> 13)’등의 “장소를 공개하거나 새로운 장소를 플레이 영역에 둔 후”의 격발 조건을 판단하는 목적에서 어느 조사자가 해당 행위를 수행한 것인가요?</p>\n  <p class=\"answer\">주요사건이나 주요목적의 경우 플레이어가 그룹으로 진행하기에, 모든 조사자가 해당 장소를 공개하거나 플레이 영역에 놓은 것으로 간주합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
     },
     "\n",
     {
@@ -305,7 +305,7 @@
      "id": "faq-FAQ110",
      "cls": "subcard V1_8",
      "title": "<span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능으로 해결한 혼돈 토큰은 공개/해결 한 것으로 간주",
-     "body": "\n  <p class=\"question\">평행 ‘마테오 신부(<span title=\"평행 조사자\" class=\"symbol-par\"></span> 81)’의 <span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능은 어떻게 사용하나요?</p>\n  <p class=\"answer\"><span title=\"축복\" class=\"icon-bless\"></span> 토큰이 봉인된 조사자가 어떠한 이유로든 혼돈 토큰을 공개하려 할 때 (능력 테스트 또는 ‘면죄(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 24)’와 같은 카드의 능력 해결 등), ‘마테오 신부’의 <span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능을 격발하여 해당 조사자로 하여금 조사자 카드에 봉인된 <span title=\"축복\" class=\"icon-bless\"></span>를 해결하게 할 수 있습니다. 이는 기능을 해결하는 측면에서 해당 토큰을 “공개”하거나 “해결”한 것으로 칩니다.\n    <br />\n  이 해석은 ‘파도에 떠밀려온 징표(<span title=\"평행 조사자\" class=\"symbol-par\"></span> 38)’이나 ‘현존신화서(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 13)’와 같은 카드에도 동일하게 적용됩니다.\n  </p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
+     "body": "\n  <p class=\"question\">평행 ‘마테오 신부(<span title=\"평행 조사자\" class=\"symbol-par\"></span> 81)’의 <span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능은 어떻게 사용하나요?</p>\n  <p class=\"answer\"><span title=\"축복\" class=\"icon-bless\"></span> 토큰이 봉인된 조사자가 어떠한 이유로든 혼돈 토큰을 공개하려 할 때 (능력 테스트 또는 ‘면죄(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 24)’와 같은 카드의 능력 해결 등), ‘마테오 신부’의 <span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능을 격발하여 해당 조사자로 하여금 조사자 카드에 봉인된 <span title=\"축복\" class=\"icon-bless\"></span>를 해결하게 할 수 있습니다. 이는 기능을 해결하는 측면에서 해당 토큰을 “공개”하거나 “해결”한 것으로 칩니다.\n    <br />\n  이 해석은 ‘파도에 떠밀려온 징표(<span title=\"평행 조사자\" class=\"symbol-par\"></span> 38)’이나 ‘현존신화서(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 13)’와 같은 카드에도 동일하게 적용됩니다.\n  </p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
     },
     "\n",
     {
@@ -866,65 +866,65 @@
     {
      "id": "faq-Cards_FHV",
      "cls": "subcard",
-     "title": "햄록 베일의 축일 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span>)",
+     "title": "헴록 베일의 축일 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span>)",
      "parts": [
       {
        "id": "faq-FHVP1",
        "cls": "subcard",
-       "title": "케이트 윈스롭(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 4): 자산 위 단서 소비 가능",
-       "body": "<p class=\"question\">‘케이트 윈스롭’은 자신의 자산에 놓인 단서를 소비할 수 있나요?</p><p class=\"answer\">그렇습니다. ‘케이트 윈스롭’은 자신의 자산에 놓인 모든 단서를 조종하며, 이에 따라 다른 조사자와 마찬가지로 이렇게 자산에 놓인 단서를 소비하거나 제거해도 됩니다. 예를 들어, ‘케이트 윈스롭’은 주요목적 덱을 진행하기 위해 자신의 자산에 놓인 단서를 소비할 수 있으며, 전용 약점인 ‘실험 실패’의 폭로 기능을 해결할 때 자산에 놓인 단서를 자신이 위치한 장소에 놓을 수 있습니다. ‘케이트 윈스롭’의 강제 기능으로 인해, ‘케이트 윈스롭’이 조종하는 자산이 플레이 영역에서 나갈 때 해당 자산에 놓인 단서를 ‘케이트 윈스롭’이 위치한 장소에 놓아야 한다는 점을 염두에 두세요.</p><p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>"
+       "title": "케이트 윈스롭(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 4): 자산 위 단서 소비 가능",
+       "body": "<p class=\"question\">‘케이트 윈스롭’은 자신의 자산에 놓인 단서를 소비할 수 있나요?</p><p class=\"answer\">그렇습니다. ‘케이트 윈스롭’은 자신의 자산에 놓인 모든 단서를 조종하며, 이에 따라 다른 조사자와 마찬가지로 이렇게 자산에 놓인 단서를 소비하거나 제거해도 됩니다. 예를 들어, ‘케이트 윈스롭’은 주요목적 덱을 진행하기 위해 자신의 자산에 놓인 단서를 소비할 수 있으며, 전용 약점인 ‘실험 실패’의 폭로 기능을 해결할 때 자산에 놓인 단서를 자신이 위치한 장소에 놓을 수 있습니다. ‘케이트 윈스롭’의 강제 기능으로 인해, ‘케이트 윈스롭’이 조종하는 자산이 플레이 영역에서 나갈 때 해당 자산에 놓인 단서를 ‘케이트 윈스롭’이 위치한 장소에 놓아야 한다는 점을 염두에 두세요.</p><p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>"
       },
       "\n",
       {
        "id": "faq-FAQ93",
        "cls": "subcard V1_6 fhvp",
-       "title": "구슬리기(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 10): 언제나 협상 행동이며, 틈새 공격 유발 안함",
-       "body": "\n  <p class=\"question\">‘알레산드라 초르치’가 ‘구슬리기’의 협상 행동을 해결할 때, 조사 또는 회피 행동에 ‘빼어난 옷매무새’를 소모하더라도 ‘빼어난 옷매무새’는 <span title=\"만능\" class=\"icon-wild\"></span><span title=\"만능\" class=\"icon-wild\"></span><span title=\"만능\" class=\"icon-wild\"></span>을 획득하나요?</p>\n  <p class=\"answer\">그렇습니다. 해당 행동은 카드 효과를 해결하는 목적에서 여전히 협상으로 간주합니다.</p>\n  <p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>\n  <p class=\"question\">‘구슬리기(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 10)’에 있는 <span title=\"행동 격발\" class=\"icon-action\"></span> 기능을 활성화하여 조사를 하는 경우 틈새 공격을 유발하게 되나요?</p>\n  <p class=\"answer\">유발하지 않습니다. ‘구슬리기’의 <span title=\"행동 격발\" class=\"icon-action\"></span> 기능은 동시에 여러가지 행동 종류를 갖는 복합 행동입니다. 언제나 “협상” 행동이자 활성화 행동이며, 경우에 따라 조사/회피 행동일 수도 있습니다. 그러나 어떠한 경우에도 “협상” 행동이므로, 어떤 선택을 하건 간에 틈새 공격은 격발하지 않습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
+       "title": "구슬리기(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 10): 언제나 협상 행동이며, 틈새 공격 유발 안함",
+       "body": "\n  <p class=\"question\">‘알레산드라 초르치’가 ‘구슬리기’의 협상 행동을 해결할 때, 조사 또는 회피 행동에 ‘빼어난 옷매무새’를 소모하더라도 ‘빼어난 옷매무새’는 <span title=\"만능\" class=\"icon-wild\"></span><span title=\"만능\" class=\"icon-wild\"></span><span title=\"만능\" class=\"icon-wild\"></span>을 획득하나요?</p>\n  <p class=\"answer\">그렇습니다. 해당 행동은 카드 효과를 해결하는 목적에서 여전히 협상으로 간주합니다.</p>\n  <p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>\n  <p class=\"question\">‘구슬리기(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 10)’에 있는 <span title=\"행동 격발\" class=\"icon-action\"></span> 기능을 활성화하여 조사를 하는 경우 틈새 공격을 유발하게 되나요?</p>\n  <p class=\"answer\">유발하지 않습니다. ‘구슬리기’의 <span title=\"행동 격발\" class=\"icon-action\"></span> 기능은 동시에 여러가지 행동 종류를 갖는 복합 행동입니다. 언제나 “협상” 행동이자 활성화 행동이며, 경우에 따라 조사/회피 행동일 수도 있습니다. 그러나 어떠한 경우에도 “협상” 행동이므로, 어떤 선택을 하건 간에 틈새 공격은 격발하지 않습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
        "tcls": "fhvp V1_6"
       },
       "\n",
       {
        "id": "faq-FAQ94",
        "cls": "subcard V1_6 fhvp",
-       "title": "구슬리기(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 10): 해당 적이 있는 장소의 아무 적이나 선택하여 회피 가능",
-       "body": "\n  <p class=\"question\">다른 장소에 있는 적에게 부착된 ‘구슬리기(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 10)’를 격발하여 회피하고자 합니다. 어떻게 처리하나요?</p>\n  <p class=\"answer\">‘구슬리기’가 부착된 적을 포함하여, 해당 적이 위치한 장소에 있는 아무 적을 하나 선택합니다. 선택한 적의 회피값을 기준으로 회피 테스트를 수행합니다. 성공하면, 해당 적을 소진시키고 모든 조사자로부터 교전을 풉니다. (물론 실패하면, 방금 격발한 ‘구슬리기’는 버려집니다.) <span class=\"V1_8\">해당 적이 ‘경계’ 키워드를 가지고 있으면서 실패한 경우, 해당 적은 같은 장소에 있지 않더라도 당신을 공격합니다.</span></p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
+       "title": "구슬리기(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 10): 해당 적이 있는 장소의 아무 적이나 선택하여 회피 가능",
+       "body": "\n  <p class=\"question\">다른 장소에 있는 적에게 부착된 ‘구슬리기(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 10)’를 격발하여 회피하고자 합니다. 어떻게 처리하나요?</p>\n  <p class=\"answer\">‘구슬리기’가 부착된 적을 포함하여, 해당 적이 위치한 장소에 있는 아무 적을 하나 선택합니다. 선택한 적의 회피값을 기준으로 회피 테스트를 수행합니다. 성공하면, 해당 적을 소진시키고 모든 조사자로부터 교전을 풉니다. (물론 실패하면, 방금 격발한 ‘구슬리기’는 버려집니다.) <span class=\"V1_8\">해당 적이 ‘경계’ 키워드를 가지고 있으면서 실패한 경우, 해당 적은 같은 장소에 있지 않더라도 당신을 공격합니다.</span></p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
        "tcls": "fhvp V1_8"
       },
       "\n",
       {
        "id": "faq-FHVP3",
        "cls": "subcard",
-       "title": "행크 샘슨(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 15): 피해/공포 이외의 쓰러지는 경우 결연한 교체 불가",
-       "body": "<p class=\"question\">“모든 조사자는 쓰러집니다” 또는 ‘지옥에서 만나자!(진실의 망령, 189)’을 플레이하는 경우와 같이, 직접적으로 조사자를 쓰러뜨리는 효과를 해결할 때도 ‘행크 샘슨’의 <span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능을 격발할 수 있나요?</p><p class=\"answer\">아닙니다. ‘행크 샘슨’의 기능은 오직 피해 또는 공포로 인해 쓰러지려 할 때만 격발됩니다.</p><p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>"
+       "title": "행크 샘슨(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 15): 피해/공포 이외의 쓰러지는 경우 결연한 교체 불가",
+       "body": "<p class=\"question\">“모든 조사자는 쓰러집니다” 또는 ‘지옥에서 만나자!(진실의 망령, 189)’을 플레이하는 경우와 같이, 직접적으로 조사자를 쓰러뜨리는 효과를 해결할 때도 ‘행크 샘슨’의 <span title=\"반응 격발\" class=\"icon-reaction\"></span> 기능을 격발할 수 있나요?</p><p class=\"answer\">아닙니다. ‘행크 샘슨’의 기능은 오직 피해 또는 공포로 인해 쓰러지려 할 때만 격발됩니다.</p><p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>"
       },
       "\n",
       {
        "id": "faq-FHVP4",
        "cls": "subcard",
-       "title": "행크 샘슨(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 15): 결연한 교체 시 트라우마 피해/공포 할당하지 않음",
-       "body": "<p class=\"question\">‘행크 샘슨’을 결연한 버전의 결속 ‘행크 샘슨’ 조사자 카드와 맞바꿀 때, 결연한 버전의 조사자 카드는 육체적 그리고 정신적 트라우마를 적용한 상태로 플레이 영역에 들어오나요?</p><p class=\"answer\">아닙니다. 육체적/정신적 트라우마는 게임 준비 2단계 동안에만 피해/공포로 할당됩니다.</p><p class=\"cite\">출처 - 햄록 베일의 축일 조사자 확장 규칙서</p>"
+       "title": "행크 샘슨(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 15): 결연한 교체 시 트라우마 피해/공포 할당하지 않음",
+       "body": "<p class=\"question\">‘행크 샘슨’을 결연한 버전의 결속 ‘행크 샘슨’ 조사자 카드와 맞바꿀 때, 결연한 버전의 조사자 카드는 육체적 그리고 정신적 트라우마를 적용한 상태로 플레이 영역에 들어오나요?</p><p class=\"answer\">아닙니다. 육체적/정신적 트라우마는 게임 준비 2단계 동안에만 피해/공포로 할당됩니다.</p><p class=\"cite\">출처 - 헴록 베일의 축일 조사자 확장 규칙서</p>"
       },
       "\n",
       {
        "id": "faq-FAQ119",
        "cls": "subcard V1_9 fhvp",
-       "title": "전력을 다한 연구 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 47): 실패하면 더이상 조사 불가",
-       "body": "\n  <p class=\"question\">‘전력을 다한 연구(<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 47)’을 플레이할 때, 한번이라도 조사를 실패하면 조사가 끝나나요 아니면 모든 적합한 장소에 대한 조사를 성공/실패하면 조사가 끝나나요?</p>\n  <p class=\"answer\">전자입니다. 모든 적합한 장소에 조사하기 전이라도, 한번이라도 조사에 실패하면 더 이상 다른 장소를 조사하지 않습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
+       "title": "전력을 다한 연구 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 47): 실패하면 더이상 조사 불가",
+       "body": "\n  <p class=\"question\">‘전력을 다한 연구(<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 47)’을 플레이할 때, 한번이라도 조사를 실패하면 조사가 끝나나요 아니면 모든 적합한 장소에 대한 조사를 성공/실패하면 조사가 끝나나요?</p>\n  <p class=\"answer\">전자입니다. 모든 적합한 장소에 조사하기 전이라도, 한번이라도 조사에 실패하면 더 이상 다른 장소를 조사하지 않습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
        "tcls": "fhvp V1_9"
       },
       "\n",
       {
        "id": "faq-FAQ125",
        "cls": "subcard V1_9",
-       "title": "여우 가면 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 67): 적이 남아있어야만 공물 충전 가능",
-       "body": "\n  <p class=\"question\">(적과 교전 중인 상태에서 이동하는 등의 방법으로) 적과 같이 이동하는 경우에도 ‘여우 가면 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 67)’에 공물을 보충할 수 있나요?</p>\n  <p class=\"answer\">안됩니다. 여우 가면에 공물을 보충하기 위해서는, 이동해 나온 장소에 적이 남아있어야 합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
+       "title": "여우 가면 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 67): 적이 남아있어야만 공물 충전 가능",
+       "body": "\n  <p class=\"question\">(적과 교전 중인 상태에서 이동하는 등의 방법으로) 적과 같이 이동하는 경우에도 ‘여우 가면 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 67)’에 공물을 보충할 수 있나요?</p>\n  <p class=\"answer\">안됩니다. 여우 가면에 공물을 보충하기 위해서는, 이동해 나온 장소에 적이 남아있어야 합니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n"
       },
       "\n",
       {
        "id": "faq-FAQ102",
        "cls": "subcard V1_7 fhvp",
-       "title": "카나마고스의 지팡이 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 85): 공개한 토큰은 능력 테스트 도중 공개한 토큰으로 간주",
-       "body": "\n  <p class=\"question\">능력 테스트 도중에 있는 ‘<span title=\"자유 격발\" class=\"icon-free\"></span> 플레이어의 행동 기회’동안 ‘카나마고스의 지팡이 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 85)’의 기능을 사용하는 경우, 공개된 혼돈 토큰은 테스트 “동안” 공개한 걸로 치나요?</p>\n  <p class=\"answer\">네, ‘카나마고스의 지팡이’를 이용하여 공개한 토큰 역시 테스트 “동안” 공개한 것입니다. 즉, ‘육감 (<span title=\"끝맺지 못한 의식\" class=\"symbol-tcu\"></span> 158)’, ‘고대 문명의 봉인 (<span title=\"햄록 베일의 축일\" class=\"symbol-fhvp\"></span> 107)’의 기능을 격발할 수 있습니다. 그러나, 이렇게 공개한 토큰은 능력을 넘어서서 효과가 있지는 않으며, 이번 테스트의 다른 측면에서는 무시됩니다. 보정값도 적용하지 않고, 자동성공/자동실패 등의 효과도 적용하지 않습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
+       "title": "카나마고스의 지팡이 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 85): 공개한 토큰은 능력 테스트 도중 공개한 토큰으로 간주",
+       "body": "\n  <p class=\"question\">능력 테스트 도중에 있는 ‘<span title=\"자유 격발\" class=\"icon-free\"></span> 플레이어의 행동 기회’동안 ‘카나마고스의 지팡이 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 85)’의 기능을 사용하는 경우, 공개된 혼돈 토큰은 테스트 “동안” 공개한 걸로 치나요?</p>\n  <p class=\"answer\">네, ‘카나마고스의 지팡이’를 이용하여 공개한 토큰 역시 테스트 “동안” 공개한 것입니다. 즉, ‘육감 (<span title=\"끝맺지 못한 의식\" class=\"symbol-tcu\"></span> 158)’, ‘고대 문명의 봉인 (<span title=\"헴록 베일의 축일\" class=\"symbol-fhvp\"></span> 107)’의 기능을 격발할 수 있습니다. 그러나, 이렇게 공개한 토큰은 능력을 넘어서서 효과가 있지는 않으며, 이번 테스트의 다른 측면에서는 무시됩니다. 보정값도 적용하지 않고, 자동성공/자동실패 등의 효과도 적용하지 않습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n",
        "tcls": "fhvp V1_7"
       },
       "\n"
@@ -1368,9 +1368,9 @@
     {
      "id": "faq-FAQ_FHV",
      "cls": "subcard V1_7 fhvc",
-     "title": "햄록 베일의 축일 (<span title=\"햄록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span>)",
+     "title": "헴록 베일의 축일 (<span title=\"헴록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span>)",
      "parts": [
-      "\n  <p>아래의 질문은 &lt;햄록 베일의 축일&gt;에 대한 약한 스포일러를 가지고 있습니다.</p>\n",
+      "\n  <p>아래의 질문은 &lt;헴록 베일의 축일&gt;에 대한 약한 스포일러를 가지고 있습니다.</p>\n",
       {
        "h4": true,
        "id": "faq-FAQ_FHV1",
@@ -1381,8 +1381,8 @@
       {
        "h4": true,
        "id": "faq-FAQ_FHV2",
-       "title": "석회화 (<span title=\"햄록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 223)/향정신성 포자 (<span title=\"햄록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 240)",
-       "body": "\n  <p class=\"question\">‘석회화 (<span title=\"햄록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 223)’ 나 ‘향정신성 포자 (<span title=\"햄록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 240)’와 같은 폭로 효과를 해결하는 과정에서, 언제 피해/공포를 받아 자동 성공 할 수 있나요?</p>\n  <p class=\"answer\">이러한 기능을 해결하는 과정에서, 조사자는 테스트를 시작하기 전에 효과를 처리하여 테스트 동안의 혼돈 토큰 공개 과정을 넘길 수 있습니다. 또는, 테스트를 시도한 후에 실패하려 한 경우에, 게임 효과를 해결해 성공으로 만들 수 있습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n  ",
+       "title": "석회화 (<span title=\"헴록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 223)/향정신성 포자 (<span title=\"헴록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 240)",
+       "body": "\n  <p class=\"question\">‘석회화 (<span title=\"헴록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 223)’ 나 ‘향정신성 포자 (<span title=\"헴록 베일의 축일 캠페인 확장\" class=\"symbol-fhvc\"></span> 240)’와 같은 폭로 효과를 해결하는 과정에서, 언제 피해/공포를 받아 자동 성공 할 수 있나요?</p>\n  <p class=\"answer\">이러한 기능을 해결하는 과정에서, 조사자는 테스트를 시작하기 전에 효과를 처리하여 테스트 동안의 혼돈 토큰 공개 과정을 넘길 수 있습니다. 또는, 테스트를 시도한 후에 실패하려 한 경우에, 게임 효과를 해결해 성공으로 만들 수 있습니다.</p>\n  <p class=\"cite\">출처 - 공식 FAQ</p>\n  ",
        "tcls": "fhvc V1_7"
       }
      ],
