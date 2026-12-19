@@ -339,14 +339,14 @@ const hubA=(h,t)=>{const m=h.match(/chapters\.html[^#"]*#([A-Za-z0-9_\-]+)$/); r
 // 확장 기호 표(허브 rulings.html과 같음)
 const SYM={'01':['symbol-core','기본판'],'02':['symbol-tdl','던위치의 유산'],'03':['symbol-tpc','카르코사로 가는 길'],'04':['symbol-tfa','잊힌 시대'],
   '05':['symbol-tcu','끝맺지 못한 의식'],'06':['symbol-tde','꿈을 먹는 자'],'07':['symbol-tic','인스머스에 드리운 음모'],
-  '08':['symbol-eoep','지구의 끝자락'],'09':['symbol-tskp','진홍색 열쇠'],'10':['symbol-fhvp','햄록 베일의 축일'],'11':['symbol-tdcp','수몰된 도시'],
+  '08':['symbol-eoep','지구의 끝자락'],'09':['symbol-tskp','진홍색 열쇠'],'10':['symbol-fhvp','헴록 베일의 축일'],'11':['symbol-tdcp','수몰된 도시'],
   '50':['symbol-rcore','돌아온 광신도의 밤'],'51':['symbol-rtdl','돌아온 던위치의 유산'],'52':['symbol-rtpc','돌아온 카르코사로 가는 길'],'53':['symbol-rtfa','돌아온 잊힌 시대'],
   '54':['symbol-rtcu','돌아온 끝맺지 못한 의식'],'90':['symbol-par','평행 조사자'],'12':['sym2-core26','기본판(2026)']};
 const PACKSYM={nat:['symbol-nc','너새니얼 조',60100],har:['symbol-hw','하비 월터스',60200],win:['symbol-wh','위니프레드 해버먹',60300],
   jac:['symbol-jf','재클린 파인',60400],ste:['symbol-sc','스텔라 클라크',60500],tom:['sym2-tommy','토미 멀둔',60150],car:['sym2-carolyn','캐롤린 펀',60250],
   and:['sym2-andre','앙드레 파텔',60350],mar:['sym2-marie','마리 램부',60450],mig:['sym2-miguel','미겔 데 라 크루스',60550],
   blbe:['symbol-tbaee','(그거 빼고) 모든 것을 집어삼킨 멍울',89000]};
-const CAMPX={eoec:['symbol-eoec','지구의 끝자락 캠페인 확장'],tskc:['symbol-tskc','진홍색 열쇠 캠페인 확장'],fhvc:['symbol-fhvc','햄록 베일의 축일 캠페인 확장'],tdcc:['symbol-tdcc','수몰된 도시 캠페인 확장']};
+const CAMPX={eoec:['symbol-eoec','지구의 끝자락 캠페인 확장'],tskc:['symbol-tskc','진홍색 열쇠 캠페인 확장'],fhvc:['symbol-fhvc','헴록 베일의 축일 캠페인 확장'],tdcc:['symbol-tdcc','수몰된 도시 캠페인 확장']};
 function symRef(code){
   const d=D.cards[code]; const base=code.replace(/[ab]$/,'');
   const ps=d&&PACKSYM[d.p]; if(ps) return `<span title="${ps[1]}" class="${ps[0]}"></span> ${parseInt(base,10)-ps[2]}`;
