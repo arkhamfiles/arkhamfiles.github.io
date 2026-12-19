@@ -52,6 +52,8 @@ img{max-width:100%;}
 .block-body p:last-child{margin-bottom:0;}
 .block-body p.question{border-left:3px solid var(--crim);padding-left:.75em;font-weight:600;color:#43382b;}
 .block-body p.answer{padding-left:calc(.75em + 3px);}
+.block-body ul.answer{padding-left:calc(.75em + 3px + 1.7em);}
+.block-body ul.question{border-left:3px solid var(--crim);padding-left:calc(.75em + 1.7em);font-weight:600;color:#43382b;margin-left:0;}
 a.card-link,a.rule-link,a.ext-link{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#9a8a70;text-underline-offset:2px;}
 a.card-link:hover,a.rule-link:hover,a.ext-link:hover{color:var(--crim);text-decoration-color:var(--crim);}
 .ed-dup .dp{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem .2rem;border-bottom:1px dashed var(--line);font-size:.86rem;line-height:1.5;cursor:pointer}
@@ -374,8 +376,16 @@ const unesc=t=>String(t||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replac
 // 본문 링크 [보이는 글](#허브 항목 id): 허브 chapters.html의 마도서, 참조 안내서, FAQ 등 항목으로(id 앞부분으로 챕터와 하위 탭을 정함)
 const HUBSUB=[[/^rules-/,'chapter_1','rules'],[/^notes-/,'chapter_1','notes'],[/^faq-/,'chapter_1','faq'],[/^taboo-/,'chapter_1','taboo'],[/^ultimatums-/,'chapter_1','ultimatums'],[/^starter-/,'chapter_1','starter'],[/^errata-/,'chapter_1','errata'],[/^c2starter-/,'chapter_2','starter'],[/^chg-|^c2sec-changes/,'chapter_2','changes'],[/^c2-faq|^c2sec-frequently/,'chapter_2','faq'],[/^c2-erra|^c2sec-notes/,'chapter_2','errata'],[/^c2sec-modified/,'chapter_2','modreprints'],[/^c2-opti|^c2-encv|^c2-ulti|^c2-boon|^c2-refr|^c2sec-(optional|ultimatums|boons|refractions|encounter)/,'chapter_2','ultimatums'],[/^c2/,'chapter_2','rules']];
 const hubHref=(id,base)=>{const m=HUBSUB.find(r=>r[0].test(id)); return m?`${base}?tab=${m[1]}&sub=${m[2]}#${id}`:`${base}#${id}`};
-function fmt(t,cls){return esc(t).replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]\[]+)\]\(\/rules[^)]*\)/g,'$1').replace(/^&gt;\s?/gm,'').replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,'https://arkhamfiles.github.io/chapters.html'),t)).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,'<a class="card-link" data-code="$2" href="https://ko.arkhamdb.com/card/$2" target="_blank" rel="noopener">$1</a>')
-  .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):undefined,!l&&p?csub(c):'')).replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m).replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>').replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m).split(/\n+/).filter(p=>p.trim()).map(p=>`<p class="${cls}">${p}</p>`).join('')}
+function fmt(t,cls,lists){return blocks(esc(t).replace(/\*\*([^*\n]+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]\[]+)\]\(\/rules[^)]*\)/g,'$1').replace(/^&gt;\s?/gm,'').replace(/&lt;(\/?)(b|i|em|strong|u|cite|s)&gt;/g,'<$1$2>').replace(/&lt;a href=&quot;([^&]*?)&quot;&gt;(.*?)&lt;\/a&gt;/g,(m,u,t)=>hubA(LEGACY(u,'https://arkhamfiles.github.io/chapters.html'),t)).replace(/\[([^\]\[]+)\]\(#([A-Za-z0-9_\-]+)\)/g,(m,n,id)=>`<a class="rule-link" data-id="${id}" href="${hubHref(id,'https://arkhamfiles.github.io/chapters.html')}" target="_blank" rel="noopener">${n}</a>`).replace(/\[([^\]\[]+)\]\(\/card\/([0-9a-z]+)\)/g,'<a class="card-link" data-code="$2" href="https://ko.arkhamdb.com/card/$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\[card:([0-9a-z]+)(\+)?(?:\|([^\]]+))?\]/g,(m,c,p,l)=>cardRef(c,l?unesc(l):undefined,!l&&p?csub(c):'')).replace(/\[sym:([a-z0-9_]+)\]/g,(m,k)=>symTok(k)||m).replace(/\[\[([^\]]+)\]\]/g,'<b><i>$1</i></b>').replace(/\[([a-z_]+)\]/g,(m,k)=>icon(k)||m).replace(/\n+/g,'\n'),cls,lists)}
+// 본문 줄 → 문단. 줄 맨 앞이 ‘- ’(하이픈+공백)인 이어진 줄은 글머리표 목록, 앞에 공백 두 칸마다 한 단계 들여 쓴 하위 목록(사용자 12/19). 줄 중간의 ‘ - ’는 그대로
+function blocks(h,cls,lists){const o=[]; let n=0; const C=cls?` class="${cls}"`:'';
+  for(const p of String(h).split('\n')){ if(!p.trim()) continue; const m=lists===0?null:p.match(/^([ \t]*)-\s+(\S.*)$/);
+    if(!m){for(;n;n--) o.push('</li></ul>'); o.push(`<p class="${cls}">${p}</p>`); continue}
+    const L=Math.min(Math.floor(m[1].replace(/\t/g,'  ').length/2),n)+1;
+    if(L>n){o.push(n?'<ul>':`<ul${C}>`); n=L} else {for(;n>L;n--) o.push('</li></ul>'); o.push('</li>')}
+    o.push('<li>'+m[2])}
+  for(;n;n--) o.push('</li></ul>'); return o.join('')}
 const cname=c=>D.cards[c]?.n||(IDX&&IDX[c]&&(IDX[c][0]||IDX[c][1]))||c;
 const csub=c=>D.cards[c]?.sub||(IDX&&IDX[c]&&IDX[c][6])||'';
 // [card:코드+] 처럼 + 를 붙이면 별칭(부제)도 함께 보임: ‘아컴 사학회(역사 전시실)’, 본문에서는 괄호 부분을 기울임
@@ -592,7 +602,7 @@ function paneHub(i){const n=hubNode(i.id); if(!n){$('#pane').innerHTML='<p class
   const kq=n.parts?{qId:'',aId:'hL',q:'',a:toEd(hubVal(n,'lead')||''),qRo:true,qLabel:'질문(묶음 항목에는 없음)',aLabel:'묶음 머리글(묶음 제목 바로 아래, 하위 항목보다 먼저 보이는 글. HTML)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
     :qa?{qId:'hQ',aId:'hA',q:qa.q,a:qa.a,qLabel:'질문(줄마다 문단 하나)',aLabel:'답변(줄마다 문단 하나)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
     :n.h2?{qId:'',aId:'',q:'',a:'',ro:true,qLabel:'질문(단원 제목에는 없음)',aLabel:'본문(단원 제목에는 본문이 없습니다. 제목은 위 ‘단원 제목’ 칸에서 고칩니다)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
-    :lineSplit(body)!=null?{qId:'',aId:'hP',q:'',a:lineSplit(body),qRo:true,qLabel:'질문(이 항목은 본문 칸 하나로 고칩니다)',aLabel:'본문(줄마다 문단 하나. 줄 앞에 예시&gt; 질문&gt; 답변&gt; 출처&gt; 알아두기&gt;를 붙이면 그 모양, - 로 시작하면 목록)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
+    :lineSplit(body)!=null?{qId:'',aId:'hP',q:'',a:lineSplit(body),qRo:true,qLabel:'질문(이 항목은 본문 칸 하나로 고칩니다)',aLabel:'본문(줄마다 문단 하나. 줄 앞에 예시&gt; 질문&gt; 답변&gt; 출처&gt; 알아두기&gt;를 붙이면 그 모양, - 로 시작하면 글머리표 목록, 앞에 공백 두 칸을 넣으면 하위 목록)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'}
     :{qId:'',aId:'hB',q:'',a:toEd(body),qRo:true,qLabel:'질문(이 항목은 본문을 HTML로 고칩니다)',aLabel:'본문(HTML, &lt;p&gt; 문단 그대로)',tr:'reviewed',trRo:true,trNote:'허브 탭 문구라 번역 상태를 따로 두지 않습니다'};
   const en=r?(r.en||[]).filter(x=>!x.ko):[], ko=r?(r.en||[]).filter(x=>x.ko):[];
   $('#pane').innerHTML=`<h2>${hubVal(n,'title')||esc(i.id)}</h2>`+
@@ -779,7 +789,7 @@ function ctxBox(i){const cs=[...new Set([...(i.cards||[]),...(i.rel||[])])].filt
    cs.map(c=>{const d=D.cards[c], o=KO['card:'+c]||{}, enc=!!d.e, scen=d.t==='scenario';
      const base=f=>f==='x'&&enc&&!scen?'':(d.o&&f in d.o?d.o[f]:d[f])||'';
      const fl=CTXF.filter(([f])=>f!=='xb'||scen);
-     const en=enc&&!scen?`<div lang="en" style="font-size:.85rem">${d.ne?'<b>'+esc(d.ne)+'</b>':''}${fmt(d.xe||'(영문 문구 없음)','')}</div>`:`<div class="ed-meta" style="font-size:.82rem">${scen?'시나리오 참조 카드(한국어 앞뒷면 게시)':'플레이어 카드'}: 원래 문구는 ArkhamDB 한국어판이고, 여기서 고친 문구가 우선합니다.</div>`;
+     const en=enc&&!scen?`<div lang="en" style="font-size:.85rem">${d.ne?'<b>'+esc(d.ne)+'</b>':''}${fmt(d.xe||'(영문 문구 없음)','',0)}</div>`:`<div class="ed-meta" style="font-size:.82rem">${scen?'시나리오 참조 카드(한국어 앞뒷면 게시)':'플레이어 카드'}: 원래 문구는 ArkhamDB 한국어판이고, 여기서 고친 문구가 우선합니다.</div>`;
      const chg=Object.keys(o).some(f=>f!=='at'&&f!=='src'); return `<details style="border-top:1px dashed var(--line);padding-top:.4rem;margin-top:.4rem"${chg||cs.length===1?' open':''}><summary style="cursor:pointer"><b>${esc(cname(c))}</b> <span class="ed-meta">${esc(c)}${enc?', 조우 카드':''}${chg?', <b>고침</b>':''}</span> <span class="cx cx-${ctxState(c)[0]}">${esc(ctxState(c)[1])}</span></summary><div class="ed-cols" style="margin-top:.3rem">${en}<div>`+
        fl.map(([f,l,big])=>{const v=f in o?o[f]:base(f); return `<span class="lbl">${l}${f==='x'&&enc&&!scen?'(비워 두면 영문 원문)':''}</span>`+(big?`<textarea class="a" data-ctx="${esc(c)}" data-cf="${f}" style="min-height:${f==='x'?6:4}rem" placeholder="한국어 카드 문구(인쇄본 표기 기준)">\n${esc(v)}</textarea>`:`<input class="ed-why" data-ctx="${esc(c)}" data-cf="${f}" value="${esc(v)}">`)}).join('')+`</div></div></details>`}).join('')+`</div>`}
 function ctxSet(c,f,v){const id='card:'+c, d=D.cards[c]||{}, enc=!!d.e, scen=d.t==='scenario', o={...(KO[id]||{})};
@@ -888,19 +898,30 @@ function c2Ed(i){const P=qaSplit(i.kohtml.body)||{q:'',a:toEd(i.kohtml.body)}; c
   return {q:cv(P.q),a:cv(P.a)}}
 const strip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 // 질문/답변/출처만으로 된 본문은 칸을 나눠 고침
-function qaSplit(body){const P=[...String(body).matchAll(/<p class="(question|answer|cite)">([\s\S]*?)<\/p>/g)]; const rest=String(body).replace(/<p class="(question|answer|cite)">[\s\S]*?<\/p>/g,'').replace(/<!--[\s\S]*?-->/g,'').trim(); if(!P.length||rest||/<!--/.test(String(body))||!/^q*a*c?$/.test(P.map(m=>m[1][0]).join(''))||P.some(m=>/\n/.test(m[2]))) return null;  // 질문들, 답변들, 출처 한 줄 순서가 아니거나 문단 안에 줄바꿈, 작성용 주석이 있으면 칸을 나누면 모양이 바뀌므로(<!-- last FAQ: 117 --> 등)은 무시. 문답 꼴이 아니면 null → 본문(HTML) 칸으로 고침
-  const g=k=>P.filter(m=>m[1]===k).map(m=>toEd(m[2])); return {q:g('question').join('\n'),a:g('answer').join('\n'),c:g('cite').join('\n')}}
+function qaSplit(body){const B=String(body), RE=/<p class="(question|answer|cite)">([\s\S]*?)<\/p>|<ul class="(question|answer)">([\s\S]*?<\/ul>)(?=\s*(?:<p[ >]|<ul class=|$))/g, P=[...B.matchAll(RE)].map(m=>m[3]?{k:m[3],ul:m[0]}:{k:m[1],t:m[2]}); const rest=B.replace(RE,'').replace(/<!--[\s\S]*?-->/g,'').trim(); if(!P.length||rest||/<!--/.test(B)||!/^q*a*c?$/.test(P.map(m=>m.k[0]).join(''))||P.some(m=>m.t!=null&&/\n/.test(m.t))) return null;  // 질문들, 답변들, 출처 한 줄 순서가 아니거나 문단 안에 줄바꿈, 작성용 주석이 있으면 칸을 나누면 모양이 바뀌므로(<!-- last FAQ: 117 --> 등)은 무시. 문답 꼴이 아니면 null → 본문(HTML) 칸으로 고침. 글머리표 목록(ul.question, ul.answer)은 ‘- ’ 줄로
+  const L=[]; for(const m of P){ if(m.ul==null){L.push([m.k,toEd(m.t)]); continue} const u=ulEd(m.ul); if(u==null) return null; for(const x of u) L.push([m.k,x])}
+  const g=k=>L.filter(m=>m[0]===k).map(m=>m[1]); return {q:g('question').join('\n'),a:g('answer').join('\n'),c:g('cite').join('\n')}}
+// 글머리표 목록 HTML(<ul><li>…, 안에 든 <ul>은 하위 목록) → 편집 칸 줄(‘- ’, 하위는 앞에 공백 두 칸씩). 모양이 다르면 null
+function ulEd(h){const L=[]; let d=0, cur=-1; for(const t of String(h).split(/(<ul(?: class="[^"]*")?>|<\/ul>|<li>|<\/li>)/)){
+    if(/^<ul/.test(t)){d++; continue} if(t==='</ul>'){d--; continue} if(t==='<li>'){cur=L.push('  '.repeat(Math.max(d-1,0))+'- ')-1; continue} if(t==='</li>'){cur=-1; continue}
+    if(!t.trim()) continue; if(cur<0||/<\/?(p|div|ul|li)\b/.test(t)) return null; L[cur]+=toEd(t.trim())}
+  return d===0&&L.length&&L.every(x=>/^\s*- \S/.test(x))?L:null}
+// 편집 칸 줄 → 문단(cls)과 글머리표 목록. 목록 없는 줄은 예전과 글자 하나까지 같게
+const edBlocks=(t,cls)=>{const o=[]; let g=[]; const fl=()=>{if(g.length){o.push(blocks(g.join('\n'),cls)); g=[]}};
+  for(const x of String(t).split('\n')){ if(!x.trim()) continue; const m=x.match(/^([ \t]*-\s+)(\S.*)$/); if(m) g.push(m[1]+fromEd(m[2])); else {fl(); o.push(`<p class="${cls}">${fromEd(x)}</p>`)}}
+  fl(); return o};
 // 문단(<p>, 예시, 질문, 답변, 출처, 알아두기)과 목록(<ul><li>)만으로 된 본문은 HTML 대신 줄마다 문단 하나로 고침(사용자 12/16: HTML이 그대로 보여 고치기 어려움)
 const LP={example:'예시>',question:'질문>',answer:'답변>',cite:'출처>',note:'알아두기>'};
 function lineSplit(body){const b=String(body); if(/<!--/.test(b)) return null; const L=[]; let rest=b;
-  const re=/^\s*(?:<p(?: class="(example|question|answer|cite|note)")?>([^\n]*?)<\/p>|<ul>((?:\s*<li>[^\n]*?<\/li>)+)\s*<\/ul>)/;
-  while(rest.trim()){const m=rest.match(re); if(!m) return null; if(m[3]!=null){for(const li of m[3].matchAll(/<li>([^\n]*?)<\/li>/g)){ if(/<\/?(p|ul|li|div)\b/.test(li[1])) return null; L.push('- '+toEd(li[1]))}} else { if(/<\/?(p|ul|li|div)\b/.test(m[2])) return null; L.push((m[1]?LP[m[1]]+' ':'')+toEd(m[2]))} rest=rest.slice(m[0].length)}
+  const re=/^\s*<p(?: class="(example|question|answer|cite|note)")?>([^\n]*?)<\/p>/;
+  while(rest.trim()){ if(/^\s*<ul>/.test(rest)){let d=0, e=-1; for(const m of rest.matchAll(/<ul\b[^>]*>|<\/ul>/g)){d+=m[0]==='</ul>'?-1:1; if(!d){e=m.index+5; break}} if(e<0) return null; const u=ulEd(rest.slice(0,e).trim()); if(u==null) return null; L.push(...u); rest=rest.slice(e); continue}
+    const m=rest.match(re); if(!m) return null; if(/<\/?(p|ul|li|div)\b/.test(m[2])) return null; L.push((m[1]?LP[m[1]]+' ':'')+toEd(m[2])); rest=rest.slice(m[0].length)}
   return L.length?L.join('\n'):null}
-function lineJoin(t){const o=[]; let ul=null; for(const ln of String(t).split('\n')){ if(!ln.trim()) continue; const li=ln.match(/^\s*-\s+(.*)$/);
-    if(li){ if(!ul){ul=[]; o.push(ul)} ul.push(`<li>${fromEd(li[1])}</li>`); continue} ul=null;
+function lineJoin(t){const o=[]; let ul=null; for(const ln of String(t).split('\n')){ if(!ln.trim()) continue; const li=ln.match(/^([ \t]*-\s+)(\S.*)$/);
+    if(li){ if(!ul){ul=[]; o.push(ul)} ul.push(li[1]+fromEd(li[2])); continue} ul=null;
     const k=Object.keys(LP).find(k=>ln.trimStart().startsWith(LP[k])); o.push(k?`<p class="${k}">${fromEd(ln.trimStart().slice(LP[k].length).trim())}</p>`:`<p>${fromEd(ln.trim())}</p>`)}
-  return '\n'+o.map(x=>Array.isArray(x)?'<ul>\n'+x.join('\n')+'\n</ul>':x).join('\n')+'\n'}
-const qaJoin=(q,a,c)=>'\n'+[...q.split('\n').filter(x=>x.trim()).map(x=>`<p class="question">${fromEd(x)}</p>`),...a.split('\n').filter(x=>x.trim()).map(x=>`<p class="answer">${fromEd(x)}</p>`),...c.split('\n').filter(x=>x.trim()).map(x=>`<p class="cite">${fromEd(x)}</p>`)].join('\n')+'\n';
+  return '\n'+o.map(x=>Array.isArray(x)?blocks(x.join('\n'),'').replace(/<li>/g,'\n<li>').replace(/<\/ul>/g,'\n</ul>'):x).join('\n')+'\n'}
+const qaJoin=(q,a,c)=>'\n'+[...edBlocks(q,'question'),...edBlocks(a,'answer'),...c.split('\n').filter(x=>x.trim()).map(x=>`<p class="cite">${fromEd(x)}</p>`)].join('\n')+'\n';
 const hubNode=id=>{for(const a of HUBADD) if(a.node.id===id) return a.node; let r=null; for(const t in HUB) hubWalk(HUB[t].parts,[],p=>{if(p.id===id) r=p}); return r};
 const hubLead0=n=>n.parts?n.parts.filter(x=>typeof x==='string').join(''):'';  // 묶음 머리글(하위 항목 앞뒤의 글)
 const hubVal=(n,f)=>(HUBX[n.id]&&f in HUBX[n.id])?HUBX[n.id][f]:f==='lead'?hubLead0(n):f==='title'&&n.h2?n.h2:n[f];
@@ -1174,7 +1195,7 @@ const pop=$('#card-pop'); let pt=null;
 function popHtml(code){const d=D&&D.cards[code], x=IDX&&IDX[code]; if(!d&&!x){if(!IDX) loadIdx().catch(()=>{}); return ''}
   const n=d?d.n:(x[0]||x[1]), ty=d?(D.types?.[d.t]||d.t||''):(D.types?.[x[2]]||x[2]||''), e=d?d.e:x[5];
   let h=`<div class="cp-name">${esc(n)}</div>${d&&d.sub?`<div class="cp-sub">${esc(d.sub)}</div>`:''}<div class="cp-meta">${esc(ty)}${d&&d.xp?', 레벨 '+d.xp:''}${e?', '+esc(D.sets?.[e]?.ko||D.sets?.[e]?.en||e):''}</div>${d&&d.tr?`<div class="cp-traits">${esc(d.tr)}</div>`:''}`;
-  if(d&&!d.e&&d.x) h+=`<div class="cp-text">${fmt(d.x,'').replace(/<\/?p[^>]*>/g,m=>m[1]==='/'?'<br>':'')}</div>`;
+  if(d&&!d.e&&d.x) h+=`<div class="cp-text">${fmt(d.x,'',0).replace(/<\/?p[^>]*>/g,m=>m[1]==='/'?'<br>':'')}</div>`;
   return h+`<div class="cp-foot">${e?'조우 카드는 이름과 특성만 표시합니다. ':''}ArkhamDB ${esc(code)}</div>`}
 function place(e){let x=e.clientX+16,y=e.clientY+18,w=pop.offsetWidth,hh=pop.offsetHeight;
   if(x+w>innerWidth-8)x=Math.max(8,e.clientX-w-16); if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8); pop.style.left=x+'px';pop.style.top=y+'px'}

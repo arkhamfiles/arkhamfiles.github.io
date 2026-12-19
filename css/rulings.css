@@ -206,6 +206,8 @@ body:not([data-chapter="c2"]) .subtab.c2only{display:none;}
 /* FAQ: 질문은 왼쪽 크림슨 라인으로 구분 (제목은 요약구, p.question이 실제 질문) */
 .block-body p.question{border-left:3px solid var(--crim);padding-left:.75em;font-weight:600;color:#43382b;}
 .block-body p.answer{padding-left:calc(.75em + 3px);}
+.block-body ul.answer{padding-left:calc(.75em + 3px + 1.7em);}
+.block-body ul.question{border-left:3px solid var(--crim);padding-left:calc(.75em + 1.7em);font-weight:600;color:#43382b;margin-left:0;}
 /* 단계 카드 내부의 과정 소제목 */
 .block-body h4.fw-step{margin:1.1rem 0 .45rem;font-size:.98rem;color:var(--crim2);scroll-margin-top:9rem;}
 .block-body h4.fw-step:first-child{margin-top:.1rem;}
