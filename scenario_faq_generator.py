@@ -545,6 +545,9 @@ for code, s in scen.items():
     if ref and re.search('[가-힣]', ref[0].get('text', '') or ''):
         c = sorted(ref, key=lambda c: c['code'])[0]
         out_scen[code]['ref'] = {'code': c['code'], 'n': c['name'], 'x': c.get('text', ''), 'b': c.get('back_text', '')}
+        # 메타 자료에 한글 시나리오명이 없으면(영문 그대로, 예: 수몰된 도시) 시나리오 참조 카드의 한글 이름으로(12/19 사용자 지적)
+        _o = out_scen[code]
+        if (not _o['ko'] or _o['ko'] == _o['en']) and re.search('[가-힣]', c['name']): _o['ko'] = c['name']
 packs = {p['code']: p for p in J(f'{ADB}/packs.json')}
 packs_ko = {p['code']: p['name'] for p in J(f'{ADB}/translations/ko/packs.json')}
 CYC_KO = {'core': '기본판', 'dwl': '던위치의 유산', 'ptc': '카르코사로 가는 길', 'tfa': '잊힌 시대', 'tcu': '끝맺지 못한 의식',
