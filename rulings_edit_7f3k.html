@@ -162,6 +162,8 @@ body{margin:0}
 #putBox .put1 .ed-meta{display:block;font-size:.74rem;margin:0}
 #putBox .put-pos{margin-top:.5rem;border-top:1px dashed var(--line);padding-top:.4rem;font-size:.86rem}
 #putBox .put-w{color:#a46500;margin:.35rem 0 0}
+#putBox .put-toc{margin:.45rem 0 0}#putBox .put-toc-h{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}#putBox .put-toc-h button{font:inherit;font-size:.84rem;padding:.15rem .6rem;border:1px solid var(--crim);background:#fff;color:var(--crim);border-radius:var(--rounded,6px);cursor:pointer}#putBox .put-toc-h button:disabled{opacity:.35;cursor:default}#putBox .put-toc-l{max-height:13em;overflow:auto;margin:.3rem 0 0;padding:.3rem .4rem .3rem 2.2em;border:1px solid var(--line);border-radius:var(--rounded,6px);background:#fff;font-size:.84rem}#putBox .put-toc-l li{margin:.1rem 0;color:var(--muted,#666)}#putBox .put-toc-l li.me{color:var(--crim);font-weight:700;background:#fbeeee}
+#putBox .put-swap{margin:.4rem 0 0;line-height:1.9}#putBox .put-swap button{font:inherit;font-size:.84rem;padding:.15rem .6rem;border:1px solid var(--crim);background:#fff;color:var(--crim);border-radius:var(--rounded,6px);cursor:pointer}#putBox .put-swap button:hover{background:var(--crim);color:#fff}
 #putBox .srch{position:relative;margin:.3rem 0}
 #putBox .dd button.act{background:#f6e7e5}
 @media (max-width:48rem){#putBox .put3{grid-template-columns:1fr}}
@@ -954,8 +956,8 @@ function hubOut(t){const D=JSON.parse(JSON.stringify(HUB[t])); hubVid(t,D.parts)
   D.parts=fix(D.parts);
   // 자리 옮긴 항목(HUBX mv), 다른 항목을 이 탭에 실은 것(KO tabs). 옮길 자리가 아직 안 놓인 항목이면 한 번 더 돎
   const has=id=>{let f=false; hubWalk(D.parts,[],p=>{if(p.id===id) f=true}); return f};
-  for(let pass=0;pass<3&&MV.length;pass++) for(const m of MV.splice(0)){const tg=m[1].after||m[1].first; if(pass<2&&tg&&!has(tg)) MV.push(m); else hubPlace(D.parts,m[0],m[1])}
-  for(const i of items){ if(!i||i.gone||homeTab(i)===t||offAll(i)) continue; const k=KO[i.id]; if(!k||!k.tabs||!k.tabs[t]) continue; hubPlace(D.parts,genNode(i,t),k.tabs[t])}
+  for(const i of items){ if(!i||i.gone||homeTab(i)===t||offAll(i)) continue; const k=KO[i.id]; if(!k||!k.tabs||!k.tabs[t]) continue; MV.push([genNode(i,t),k.tabs[t]])}  // 다른 항목을 이 탭에 실은 것도 같은 대기열(그 항목 다음 자리를 고른 항목이 있을 수 있음)
+  for(let pass=0;pass<4&&MV.length;pass++) for(const m of MV.splice(0)){const tg=m[1].after||m[1].first; if(pass<3&&tg&&!has(tg)) MV.push(m); else hubPlace(D.parts,m[0],m[1])}
   return D}
 // ── 실을 곳(사용자 12/17: 허브 FAQ 탭, 허브 규칙 보충 해설 탭, 룰링 모음 중 어디에 실을지 체크 상자로. 모든 항목에 같은 칸) ──
 // 허브 탭 항목(원래 그 탭에 있던 것): 그 탭 체크 = HUBX[id].del 아님, 자리 = HUBX[id].mv {after|first}
@@ -991,7 +993,7 @@ function putBox(i){const k=KO[i.id]||{}, off=offAll(i), src=i.custom?(CUST.find(
   else{ for(const t of ['faq','notes']) if(tabOn(i,t)){const p=tabPos(i,t), gen=homeTab(i)!==t;
       h+=`<div class="put-pos"><b>${TABL[t]} 자리</b> <span>${esc(posLbl(t,p))}</span><div class="srch"><input data-posin="${t}" placeholder="자리 바꾸기: 누르면 묶음 목록, 글자를 치면 앞에 올 항목 찾기" autocomplete="off"><div class="dd" data-posdd="${t}" hidden></div></div>`+
         (gen?`<span class="lbl">이 탭에 보일 제목</span><input class="ed-why" data-puttitle="${t}" value="${esc(toEd(genNode(i,t).title))}">`+(i.hub?'':(itemKo(i).a.trim()?'':`<p class="ed-meta put-w">한국어 답변이 아직 없어 탭에 빈 문답이 실립니다.</p>`)):'')+
-        (t==='faq'&&!official?`<p class="ed-meta put-w">출처가 공식 FAQ가 아닙니다. 허브 FAQ 탭에는 공식 FAQ만 싣기로 했습니다(12/17).</p>`:'')+`</div>`}
+        (t==='faq'&&!official?`<p class="ed-meta put-w">출처가 공식 FAQ가 아닙니다. 허브 FAQ 탭에는 공식 FAQ만 싣기로 했습니다(12/17).</p>`:'')+tocBox(i,t)+swapBtns(i,t)+`</div>`} else {const sb=swapBtns(i,t); if(sb) h+=`<div class="put-pos">${sb}</div>`}
     if(!tabOn(i,'faq')&&!tabOn(i,'notes')&&!rmOn(i)) h+=`<p class="ed-meta put-w">지금은 아무 데도 실리지 않습니다.</p>`}
   return SEC('put','어디에 실을까요',`<div class="ed-box" id="putBox">${h}</div>`)}
 function posFind(t,q){q=q.trim().toLowerCase(); const out=[];
@@ -999,6 +1001,45 @@ function posFind(t,q){q=q.trim().toLowerCase(); const out=[];
     if(x.grp) out.push({pos:{first:x.id},l:`${x.path.length?x.path.join(' › ')+' › ':''}‘${x.label}’ 맨 앞`}); if(!q) continue; out.push({pos:{after:x.id},l:`${x.path.length?x.path.slice(-1)[0]+' › ':''}‘${x.label}’ 다음`}); if(out.length>=14) break}
   if(!q) return out.slice(0,60);
   return out}
+// 목차에서 옮기기(사용자 12/20 선택): 저장될 탭 모습(hubOut)에서 이 항목과 같은 묶음의 항목을 펼쳐 보이고 ↑↓로 한 칸씩 옮김
+const nodeItem=(t,n)=>n.src||n.id;  // 탭 마디 → 편집기 항목 번호(다른 항목에서 만든 마디는 src)
+function tabSibs(t,iid){const D=hubOut(t), nid=items.find(x=>x.id===iid)&&homeTab(items.find(x=>x.id===iid))===t?iid:genId(t,iid); let r=null;
+  const w=(ps,parent)=>{const objs=ps.filter(p=>p&&typeof p==='object'); const k=objs.findIndex(p=>p.id===nid);
+    if(k>=0){ if(objs.some(p=>p.h2)){let a=k; while(a>0&&!objs[a-1].h2) a--; let b=k; while(b<objs.length-1&&!objs[b+1].h2) b++; r={sib:objs.slice(a,b+1),parent:a>0?objs[a-1].id:'',nid}} else r={sib:objs,parent,nid}; return true}
+    for(const p of objs) if(p.parts&&w(p.parts,p.id)) return true; return false};
+  w(D.parts,''); if(r) r.plabel=r.parent?(()=>{let l=''; hubWalk(D.parts,[],p=>{if(p.id===r.parent) l=cleanT(strip(p.h2||p.title||''))}); return l})():''; return r}
+const nodeLbl=n=>cleanT(strip(n.h2||n.title||''))||cleanT(strip(n.body||(n.parts||[]).filter(x=>typeof x==='string').join(''))).slice(0,50)||'(제목 없는 글)';
+function posSet(iid,t,pos){const it=items.find(x=>x.id===iid); if(!it) return; const now=new Date().toISOString();
+  if(homeTab(it)===t){HUBX[iid]=HUBX[iid]||{}; const p0=natPos(t,iid); if(p0&&JSON.stringify(p0)===JSON.stringify(pos)) delete HUBX[iid].mv; else HUBX[iid].mv=pos; HUBX[iid].at=now; if(!Object.keys(HUBX[iid]).some(f=>f!=='at')) delete HUBX[iid]}
+  else {const k=KO[iid]=KO[iid]||{}; k.tabs={...(k.tabs||{})}; const o={...(k.tabs[t]||{})}; delete o.after; delete o.first; k.tabs[t]={...o,...pos}; k.at=now}}
+function tocMove(t,iid,dir){const S=tabSibs(t,iid); if(!S) return; const L=S.sib, k=L.findIndex(p=>p.id===S.nid), j=k+dir; if(k<0||j<0||j>=L.length) return;
+  const old=tabPos(items.find(x=>x.id===iid),t)||(k>0?{after:L[k-1].id}:{first:S.parent});
+  // 이 항목 바로 다음 자리를 고른 항목은 이 항목을 따라가지 않고 제자리에(그 자리를 이 항목이 있던 자리로)
+  for(const x of L) if(x.id!==S.nid){const xi=nodeItem(t,x), p=tabPos(items.find(y=>y.id===xi)||{},t); if(p&&p.after===S.nid&&(HUBX[xi]&&HUBX[xi].mv||!(homeTab(items.find(y=>y.id===xi)||{})===t))) posSet(xi,t,old)}
+  if(dir>0){const nxt=L[j], ni=nodeItem(t,nxt), np=tabPos(items.find(y=>y.id===ni)||{},t); if(np&&np.after===S.nid) posSet(ni,t,old); posSet(iid,t,{after:nxt.id})}
+  else posSet(iid,t,j>0?{after:L[j-1].id}:{first:S.parent});
+  setDirty(true); stash()}
+function tocBox(i,t){const S=tabSibs(t,i.id); if(!S) return ''; const k=S.sib.findIndex(p=>p.id===S.nid);
+  return `<div class="put-toc"><div class="put-toc-h"><span class="ed-meta">${S.plabel?'‘'+esc(S.plabel)+'’ 묶음':'맨 위 단계'} 안 순서(${k+1}/${S.sib.length})</span> <button type="button" data-tocmv="${t}|-1"${k<=0?' disabled':''}>↑ 위로</button> <button type="button" data-tocmv="${t}|1"${k>=S.sib.length-1?' disabled':''}>↓ 아래로</button></div><ol class="put-toc-l">`+
+    S.sib.map((p,n)=>`<li${n===k?' class="me"':''}>${esc(nodeLbl(p))}</li>`).join('')+`</ol></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tocmv]'); if(!b||b.disabled) return; const [t,d]=b.dataset.tocmv.split('|'); if(!cur) return; tocMove(t,cur,+d); putRe(); prev();
+  const me=document.querySelector('#putBox .put-toc-l .me'); if(me) me.scrollIntoView({block:'nearest'})});
+// 허브 탭 자리 넘기기(사용자 12/20: 이어진 공식 FAQ만 남기고 허브 수록 항목을 정리할 때 순서가 곤란) — H(허브 탭 항목) 자리에 L(이어진 항목)을 싣고 H는 탭에서 뺌. H 다음 자리를 고른 항목들은 L 다음으로
+function seatSwap(H,L,t){const pos=tabPos(H,t); if(!pos) return; const now=new Date().toISOString(), nid=genId(t,L.id);
+  KO[L.id]=KO[L.id]||{}; KO[L.id].tabs={...(KO[L.id].tabs||{}),[t]:{...(((KO[L.id].tabs||{})[t])||{}),...pos}}; delete KO[L.id].tabs[t][pos.after?'first':'after']; KO[L.id].at=now;
+  if(homeTab(H)===t){HUBX[H.id]={...(HUBX[H.id]||{}),del:true,at:now}; delete HUBX[H.id].mv} else if(KO[H.id]&&KO[H.id].tabs){delete KO[H.id].tabs[t]; if(!Object.keys(KO[H.id].tabs).length) delete KO[H.id].tabs; KO[H.id].at=now}
+  const hid=homeTab(H)===t?H.id:genId(t,H.id);
+  for(const x of Object.values(HUBX)) if(x&&x.mv&&x.mv.after===hid){x.mv={after:nid}; x.at=now}
+  for(const [id,k] of Object.entries(KO)) if(id!==L.id&&k&&k.tabs&&k.tabs[t]&&k.tabs[t].after===hid){k.tabs[t]={...k.tabs[t],after:nid}; k.at=now}
+  for(const a of HUBADD) if(a.tab===t&&a.after===hid) a.after=nid;
+  setDirty(true); stash()}
+// 자리 넘기기 단추: 허브 탭 항목에는 이 항목에 이어진 룰링마다, 이어진 룰링에는 이은 곳이 탭에 실린 허브 항목일 때
+const swapLbl=x=>{const q=strip(String(itemKo(x).q||x.q||x.a||'').replace(/\[card:[^\]]*\]/g,'…').replace(/\[([^\]\[]+)\]\([^)]*\)/g,'$1').replace(/\[[a-z_]+\]/g,'')); return sid(x.id)+' '+(q.length>36?q.slice(0,36)+'…':q)};
+function swapBtns(i,t){ if(!tabOn(i,t)){const to=items.find(y=>y.id===linkOf(i).split('#')[0]); return to&&!to.gone&&tabOn(to,t)?`<p class="put-swap"><button type="button" data-swap="${esc(to.id)}|${esc(i.id)}|${t}">이은 곳 ‘${esc(swapLbl(to))}’ 자리에 대신 싣기</button> <span class="ed-meta">그 항목은 ${TABL[t]}에서 빠지고, 이 항목이 그 자리에 들어갑니다.</span></p>`:''}
+  const inc=incoming(i.id).filter(x=>!tabOn(x,t)&&!offAll(x)); if(!inc.length) return '';
+  return `<p class="put-swap"><span class="ed-meta">이 항목에 이어진 룰링을 이 자리에 대신 싣기(이 항목은 ${TABL[t]}에서 빠짐):</span><br>`+inc.map(x=>`<button type="button" data-swap="${esc(i.id)}|${esc(x.id)}|${t}" title="${esc(strip(itemLbl(x.id)))}">‘${esc(swapLbl(x))}’로 바꾸기</button>`).join(' ')+`</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-swap]'); if(!b) return; const [h,l,t]=b.dataset.swap.split('|'), H=items.find(x=>x.id===h), L=items.find(x=>x.id===l); if(!H||!L) return;
+  const u=snap(); seatSwap(H,L,t); buildItems(); refresh(); toast(`${TABL[t]}의 그 자리에 ${sid(L.id)} 항목을 실었습니다`,u)});
 function putRe(){const pb=$('#putBox'), i=items.find(x=>x.id===cur); if(pb&&i) pb.closest('.uf-sec').outerHTML=putBox(i)}
 function putSet(i,t,on){ if(homeTab(i)===t){HUBX[i.id]=HUBX[i.id]||{}; if(on) delete HUBX[i.id].del; else HUBX[i.id].del=true; HUBX[i.id].at=new Date().toISOString(); if(!Object.keys(HUBX[i.id]).some(f=>f!=='at')) delete HUBX[i.id]; setDirty(true); stash()}
   else edit(k=>{k.tabs={...(k.tabs||{})}; if(on){const N=tabNodes(t); k.tabs[t]={after:(N.slice(-1)[0]||{}).id}} else delete k.tabs[t]; if(!Object.keys(k.tabs).length) delete k.tabs})}
