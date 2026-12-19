@@ -42,7 +42,8 @@ PRINT_KO = {'core_ch2': '잿불 결사단', 'core': '기본판(광신도의 밤)
             # 사용자 제공 공식 한글명(12/05)
             'the_blob_that_ate_everything': '모든 것을 집어삼켜버린 멍울', 'war_of_the_outer_gods': '이계신의 전쟁',
             'carnevale_of_horrors': '공포의 사육제', 'curse_of_the_rougarou': '루가루의 저주',
-            'the_midwinter_gala': '한겨울밤의 축연', 'film_fatale': '필름 파탈', 'traces_to_nowhere': '증발해버린 흔적'}
+            'the_midwinter_gala': '한겨울밤의 축연', 'film_fatale': '필름 파탈', 'traces_to_nowhere': '증발해버린 흔적',
+            'fhv': '헴록 베일의 축일'}  # 표기 ‘헴록’(사용자 12/20, ArkhamDB·메타의 ‘햄록’ 대신)
 camp_of = {}
 EXTRA = [('side_stories', 'Side Stories', '독립 시나리오 팩'), ('parallel', 'Parallel', '평행 조사자'),
          ('scenario_packs_ch2', 'Scenario Packs', '시나리오 팩'),
@@ -549,10 +550,10 @@ for code, s in scen.items():
         _o = out_scen[code]
         if (not _o['ko'] or _o['ko'] == _o['en']) and re.search('[가-힣]', c['name']): _o['ko'] = c['name']
 packs = {p['code']: p for p in J(f'{ADB}/packs.json')}
-packs_ko = {p['code']: p['name'] for p in J(f'{ADB}/translations/ko/packs.json')}
+packs_ko = {p['code']: p['name'].replace('햄록', '헴록') for p in J(f'{ADB}/translations/ko/packs.json')}  # 표기 ‘헴록’(사용자 12/20)
 CYC_KO = {'core': '기본판', 'dwl': '던위치의 유산', 'ptc': '카르코사로 가는 길', 'tfa': '잊힌 시대', 'tcu': '끝맺지 못한 의식',
           'tde': '꿈을 먹는 자', 'tic': '인스머스에 드리운 음모', 'eoe': '지구의 끝자락', 'tsk': '진홍색 열쇠',
-          'fhv': '햄록 베일의 축일', 'tdc': '수몰된 도시', 'core_ch2': '기본판 (2026)'}  # 허브 제품 기호 표기
+          'fhv': '헴록 베일의 축일', 'tdc': '수몰된 도시', 'core_ch2': '기본판 (2026)'}  # 허브 제품 기호 표기
 CYC2CAMP = {'core': 'core', 'dwl': 'dwl', 'ptc': 'ptc', 'tfa': 'tfa', 'tcu': 'tcu', 'tde': 'tde_a', 'tic': 'tic', 'eoe': 'eoe',
             'tsk': 'tsk', 'fhv': 'fhv', 'tdc': 'tdc', 'core_ch2': 'core_ch2', 'parallel': 'parallel', 'side_stories': 'side_stories',
             'investigator': 'investigator', 'investigator_decks_ch2': 'investigator_decks_ch2', 'promotional': 'promotional',
