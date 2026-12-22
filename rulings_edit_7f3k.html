@@ -162,7 +162,7 @@ body{margin:0}
 #putBox .put1 .ed-meta{display:block;font-size:.74rem;margin:0}
 #putBox .put-pos{margin-top:.5rem;border-top:1px dashed var(--line);padding-top:.4rem;font-size:.86rem}
 #putBox .put-w{color:#a46500;margin:.35rem 0 0}
-#putBox .put-toc{margin:.45rem 0 0}#putBox .put-toc-h{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}#putBox .put-toc-h button{font:inherit;font-size:.84rem;padding:.15rem .6rem;border:1px solid var(--crim);background:#fff;color:var(--crim);border-radius:var(--rounded,6px);cursor:pointer}#putBox .put-toc-h button:disabled{opacity:.35;cursor:default}#putBox .put-toc-l{max-height:13em;overflow:auto;margin:.3rem 0 0;padding:.3rem .4rem .3rem 2.2em;border:1px solid var(--line);border-radius:var(--rounded,6px);background:#fff;font-size:.84rem}#putBox .put-toc-l li{margin:.1rem 0;color:var(--muted,#666)}#putBox .put-toc-l li.me{color:var(--crim);font-weight:700;background:#fbeeee}
+#putBox .put-toc{margin:.45rem 0 0}#putBox .put-toc-h{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}#putBox .put-toc-h button{font:inherit;font-size:.84rem;padding:.15rem .6rem;border:1px solid var(--crim);background:#fff;color:var(--crim);border-radius:var(--rounded,6px);cursor:pointer}#putBox .put-toc-h button:disabled{opacity:.35;cursor:default}#putBox .put-toc-l{max-height:13em;overflow:auto;margin:.3rem 0 0;padding:.3rem .4rem .3rem 2.2em;border:1px solid var(--line);border-radius:var(--rounded,6px);background:#fff;font-size:.84rem}#putBox .put-toc-l li{margin:.1rem 0;color:var(--muted,#666)}#putBox .put-toc-l li.lead{list-style:none;margin-left:-1.6em;font-style:italic;font-size:.8rem}#putBox .put-toc-l li.me{color:var(--crim);font-weight:700;background:#fbeeee}
 #putBox .put-swap{margin:.4rem 0 0;line-height:1.9}#putBox .put-swap button{font:inherit;font-size:.84rem;padding:.15rem .6rem;border:1px solid var(--crim);background:#fff;color:var(--crim);border-radius:var(--rounded,6px);cursor:pointer}#putBox .put-swap button:hover{background:var(--crim);color:#fff}
 #putBox .srch{position:relative;margin:.3rem 0}
 #putBox .dd button.act{background:#f6e7e5}
@@ -1005,7 +1005,7 @@ function posFind(t,q){q=q.trim().toLowerCase(); const out=[];
 const nodeItem=(t,n)=>n.src||n.id;  // 탭 마디 → 편집기 항목 번호(다른 항목에서 만든 마디는 src)
 function tabSibs(t,iid){const D=hubOut(t), nid=items.find(x=>x.id===iid)&&homeTab(items.find(x=>x.id===iid))===t?iid:genId(t,iid); let r=null;
   const w=(ps,parent)=>{const objs=ps.filter(p=>p&&typeof p==='object'); const k=objs.findIndex(p=>p.id===nid);
-    if(k>=0){ if(objs.some(p=>p.h2)){let a=k; while(a>0&&!objs[a-1].h2) a--; let b=k; while(b<objs.length-1&&!objs[b+1].h2) b++; r={sib:objs.slice(a,b+1),parent:a>0?objs[a-1].id:'',nid}} else r={sib:objs,parent,nid}; return true}
+    if(k>=0){ const k0=ps.findIndex(p=>p&&typeof p==='object'), lead=k0>0?cleanT(strip(ps.slice(0,k0).filter(y=>typeof y==='string').join(' '))):''; if(objs.some(p=>p.h2)){let a=k; while(a>0&&!objs[a-1].h2) a--; let b=k; while(b<objs.length-1&&!objs[b+1].h2) b++; r={sib:objs.slice(a,b+1),parent:a>0?objs[a-1].id:'',nid}} else r={sib:objs,parent,nid,lead}; return true}
     for(const p of objs) if(p.parts&&w(p.parts,p.id)) return true; return false};
   w(D.parts,''); if(r) r.plabel=r.parent?(()=>{let l=''; hubWalk(D.parts,[],p=>{if(p.id===r.parent) l=cleanT(strip(p.h2||p.title||''))}); return l})():''; return r}
 const nodeLbl=n=>cleanT(strip(n.h2||n.title||''))||cleanT(strip(n.body||(n.parts||[]).filter(x=>typeof x==='string').join(''))).slice(0,50)||'(제목 없는 글)';
@@ -1020,7 +1020,7 @@ function tocMove(t,iid,dir){const S=tabSibs(t,iid); if(!S) return; const L=S.sib
   else posSet(iid,t,j>0?{after:L[j-1].id}:{first:S.parent});
   setDirty(true); stash()}
 function tocBox(i,t){const S=tabSibs(t,i.id); if(!S) return ''; const k=S.sib.findIndex(p=>p.id===S.nid);
-  return `<div class="put-toc"><div class="put-toc-h"><span class="ed-meta">${S.plabel?'‘'+esc(S.plabel)+'’ 묶음':'맨 위 단계'} 안 순서(${k+1}/${S.sib.length})</span> <button type="button" data-tocmv="${t}|-1"${k<=0?' disabled':''}>↑ 위로</button> <button type="button" data-tocmv="${t}|1"${k>=S.sib.length-1?' disabled':''}>↓ 아래로</button></div><ol class="put-toc-l">`+
+  return `<div class="put-toc"><div class="put-toc-h"><span class="ed-meta">${S.plabel?'‘'+esc(S.plabel)+'’ 묶음':'맨 위 단계'} 안 순서(${k+1}/${S.sib.length})</span> <button type="button" data-tocmv="${t}|-1"${k<=0?' disabled':''}>↑ 위로</button> <button type="button" data-tocmv="${t}|1"${k>=S.sib.length-1?' disabled':''}>↓ 아래로</button></div><ol class="put-toc-l">`+(S.lead?`<li class="lead" value="0">묶음 머리글: ${esc(S.lead.slice(0,60))}${S.lead.length>60?'…':''}</li>`:'')+
     S.sib.map((p,n)=>`<li${n===k?' class="me"':''}>${esc(nodeLbl(p))}</li>`).join('')+`</ol></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tocmv]'); if(!b||b.disabled) return; const [t,d]=b.dataset.tocmv.split('|'); if(!cur) return; tocMove(t,cur,+d); putRe(); prev();
   const me=document.querySelector('#putBox .put-toc-l .me'); if(me) me.scrollIntoView({block:'nearest'})});
@@ -1061,7 +1061,7 @@ document.addEventListener('input',e=>{const t=e.target.dataset&&e.target.dataset
 document.addEventListener('click',e=>{const b=e.target.closest('[data-posto]'); if(!b) return; const t=b.dataset.posto, inp=document.querySelector(`[data-posin="${t}"]`), r=inp&&inp._R&&inp._R[+b.dataset.pn]; if(!r) return; const i=items.find(x=>x.id===cur); putPos(i,t,r.pos); refresh(); toast(TABL[t]+' 자리를 바꿨습니다')});
 // 저장할 때 허브 탭 JSON에 자리 옮김(mv)과 다른 항목에서 만든 허브 항목(src)을 넣음
 function hubPlace(parts,node,pos){const find=(ps)=>{for(let j=0;j<ps.length;j++){const p=ps[j]; if(!p||typeof p!=='object') continue;
-      if(pos.after&&p.id===pos.after){ps.splice(j+1,0,'\n',node); return true} if(pos.first&&p.id===pos.first&&p.parts){p.parts.unshift(node,'\n'); return true}
+      if(pos.after&&p.id===pos.after){ps.splice(j+1,0,'\n',node); return true} if(pos.first&&p.id===pos.first&&p.parts){const k=p.parts.findIndex(y=>y&&typeof y==='object'); if(k<0) p.parts.push('\n',node); else p.parts.splice(k,0,node,'\n'); return true}  // 맨 앞 = 묶음 머리글(스포일러 안내 등) 다음, 첫 항목 앞(12/22 사용자 지적: 표시 목록과 실제 자리가 달랐음)
       if(pos.first&&p.id===pos.first&&p.h2){ps.splice(j+1,0,'\n',node); return true} if(p.parts&&find(p.parts)) return true} return false};
   if(!pos||!find(parts)) parts.push('\n',node)}
 window.__ed={get KO(){return KO},get HUBX(){return HUBX},get CUST(){return CUST},get items(){return items},hubOut:t=>hubOut(t),hubWalk:(a,b,c)=>hubWalk(a,b,c),OUTS:()=>OUTS()};  // 자동 점검용
