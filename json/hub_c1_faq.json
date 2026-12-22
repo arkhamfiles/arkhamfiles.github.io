@@ -70,7 +70,9 @@
      "id": "faq-FAQ9",
      "cls": "subcard",
      "title": "혼돈 토큰 공개에 따른 효과 해결 시점",
-     "body": "<p class=\"question\">‘쭈그러뜨리기(<span title=\"기본판\" class=\"symbol-core\"></span> 60)’로 공격하고 <span title=\"해골\" class=\"icon-skull\"></span>/<span title=\"추종자\" class=\"icon-cultist\"></span>/<span title=\"석판\" class=\"icon-tablet\"></span>/<span title=\"옛것\" class=\"icon-elder_thing\"></span>/<span title=\"자동 실패\" class=\"icon-auto_fail\"></span> 문양이 공개되었을 때, 언제 1 공포를 받나요?</p><p class=\"answer\">“<a href=\"rule_reference.html#_ST_3\">3단계 혼돈 토큰을 공개합니다.</a>”에서 이러한 문양을 공개하는 즉시 공포 1을 받습니다. 해당 공포를 받음으로써 격발되는 반응이 있을 경우(애그니스 베이커의 조사자 기능과 같이), 그때 해당 기능을 격발하고, 그런 다음에 남은 공격을 해결해 나갑니다.</p><p class=\"cite\">출처 - 공식 FAQ</p>"
+     "body": "\n<p class=\"question\">‘쭈그러뜨리기(<span title=\"기본판\" class=\"symbol-core\"></span> 60)’로 공격하고 <span title=\"해골\" class=\"icon-skull\"></span>/<span title=\"추종자\" class=\"icon-cultist\"></span>/<span title=\"석판\" class=\"icon-tablet\"></span>/<span title=\"옛것\" class=\"icon-elder_thing\"></span>/<span title=\"자동 실패\" class=\"icon-auto_fail\"></span> 문양이 공개되었을 때, 언제 1 공포를 받나요?</p>\n<p class=\"answer\"><a href=\"#rules-_ST_3\">3단계. 혼돈 토큰을 공개합니다.</a>에서 이러한 문양을 공개하는 즉시 공포 1을 받습니다. 해당 공포를 받음으로써 격발되는 반응이 있을 경우(‘애그니스 베이커(<span title=\"기본판\" class=\"symbol-core\"></span> 4)’의 조사자 기능과 같이), 그때 해당 기능을 격발하고, 그런 다음에 남은 공격을 해결해 나갑니다.</p>\n<p class=\"cite\">출처 - 공식 FAQ</p>\n",
+     "en_q": "When I attack using [Shrivelling](/card/01060) and reveal a [skull], [cultist], [tablet], [elder_thing], or [auto_fail] symbol, when do I take horror?",
+     "en_a": "You would take horror immediately as you reveal the symbol, during \"ST.3 Reveal chaos token\" (\"Skill Test Timing, Rules Reference). If you had any reactions to taking that horror (such as [Agnes Baker](/card/01004)'s ability), you would trigger it then, before resolving the rest of the attack."
     },
     "\n",
     {
