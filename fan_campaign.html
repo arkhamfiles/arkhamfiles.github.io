@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<title>팬메이드 캠페인 안내서: 아컴호러 카드게임</title>
+<link rel="icon" sizes="192x192" href="icon-192.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Amiri:400,400italic,700,700italic|Open+Sans:400,400italic,700,700italic" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="css/icons.css">
+<style>
+/* 허브(chapters.html)와 같은 색·글꼴·모서리. 허브가 유틸리티 iframe 에 덧씌우는 테마보다 우선하도록 #dcm 으로 한정합니다. */
+:root{--paper:#f4f3ef;--surface:#ffffff;--surface2:#ebeae4;--line:#d8d4ca;--ink:#2c2620;--muted:#665f50;
+  --crim:#7a1c1c;--crim2:#9a4a1a;--link:#1f5fa5;--rounded:.3rem;
+  --shadow:0 1px 2px rgb(60 40 20/.08),0 1px 3px rgb(60 40 20/.07);--shadow-lg:0 6px 16px rgb(60 40 20/.16);
+  /* 예전 이름 */ --bg:var(--paper);--card:var(--surface);--mute:var(--muted);--teal:var(--crim);--red:#b3261e;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans KR","Open Sans","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+html body#dcm-body{padding:0}
+#dcm button,#dcm input,#dcm select,#dcm textarea{font:inherit;color:inherit}
+#dcm{max-width:64rem;margin:0 auto;padding:0 1.2rem}
+@media(max-width:40rem){#dcm{padding:0 .9rem}}
+
+#dcm header{position:sticky;top:0;z-index:5;background:var(--paper);padding-top:.9rem;border-bottom:1px solid var(--line)}
+#dcm .bar{display:flex;align-items:flex-end;gap:.6rem;border-bottom:2px solid var(--crim);padding-bottom:.4rem}
+#dcm .bar h1{flex:1;margin:0;padding:0;border:0;font-size:1.3rem;font-weight:700;color:var(--crim);line-height:1.3;text-align:left}
+#dcm .bar h1 small{display:block;font-size:.78rem;font-weight:400;color:var(--muted)}
+#dcm button.ghost{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--crim);
+  font-size:.78rem;font-weight:600;padding:.3rem .7rem;border-radius:var(--rounded);cursor:pointer;transition:background .15s}
+#dcm button.ghost:hover{background:var(--surface2)}
+#dcm nav{display:flex;flex-wrap:wrap;gap:.3rem;padding:.5rem 0}
+#dcm nav button{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);
+  font-size:.88rem;font-weight:600;padding:.34rem .85rem;border-radius:1rem;cursor:pointer;transition:background .15s,color .15s}
+#dcm nav button:hover{background:var(--surface2);color:var(--crim)}
+#dcm nav button[aria-selected=true]{background:var(--crim);color:#fff}
+
+#dcm main{padding:1.1rem 0 7rem}
+#dcm .crumb{font-size:.8rem;color:var(--muted);margin:0 0 .3rem;font-weight:600}
+#dcm h2{font-size:1.2rem;line-height:1.35;margin:0 0 .9rem;color:var(--crim);font-weight:700;border:0;padding:0}
+#dcm h3{font-size:1rem;margin:1.3rem 0 .5rem;color:var(--crim2);font-weight:700}
+#dcm p{margin:0 0 .8rem}
+#dcm .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rounded);box-shadow:var(--shadow);padding:1rem 1.15rem;margin:0 0 1.1rem}
+#dcm .narr{font-family:"Amiri","Noto Serif KR","Noto Sans KR",serif;font-style:italic;white-space:pre-wrap;background:#fbfaf7;border-left:3px solid var(--crim2);font-size:1.04rem;line-height:1.75}
+html[lang=ko] #dcm .narr{font-family:inherit;font-size:1rem}
+#dcm .slot{border:1px dashed var(--line);border-radius:var(--rounded);padding:.7rem .9rem;color:var(--muted);font-size:.88rem;margin:0 0 1.1rem}
+#dcm ul.steps{list-style:none;margin:0;padding:0}
+#dcm ul.steps>li{position:relative;padding:.45rem 0 .45rem 1.25rem;border-bottom:1px solid var(--surface2)}
+#dcm ul.steps>li:last-child{border-bottom:0}
+#dcm ul.steps>li::before{content:"";position:absolute;left:.2rem;top:1.05rem;width:.4rem;height:.4rem;border-radius:50%;background:var(--crim)}
+#dcm ul.steps ul{margin:.25rem 0 0;padding-left:1.1rem}
+#dcm .chk{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;min-height:44px;cursor:pointer}
+#dcm .chk input{width:1.2rem;height:1.2rem;margin-top:.2rem;flex:none;accent-color:var(--crim)}
+#dcm .rec{font-weight:700;font-style:italic}
+#dcm .tok{display:inline-block;font-size:.8rem;font-weight:600;line-height:1.7;padding:0 .6rem;border-radius:1rem;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+#dcm .ctok{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;padding:0 .2em;border-radius:50%;
+  background:var(--ink);color:#fff;font-size:.9em;line-height:1;vertical-align:middle;position:relative;top:-.08em;margin:0 .1em}
+#dcm .ctok i{display:block;font-size:1em;line-height:1;vertical-align:0}
+#dcm [hidden]{display:none!important}
+#dcm .ctok.num{font-weight:700;font-size:.78em;min-width:1.75em;height:1.75em;font-variant-numeric:tabular-nums}
+#dcm [class^="icon-"]{font-size:1.05em;vertical-align:-.08em}
+#dcm .opts{display:grid;gap:.5rem;margin-top:.6rem}
+#dcm button.opt{appearance:none;display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:var(--rounded);box-shadow:var(--shadow);padding:.75rem .95rem;cursor:pointer;min-height:48px;font-size:1rem;font-weight:400;transition:background .15s}
+#dcm button.opt:hover{background:#fbfaf7}
+#dcm button.opt[aria-pressed=true]{border-color:var(--crim);box-shadow:inset 0 0 0 1px var(--crim);background:#fbf3f1}
+#dcm button.opt b{color:var(--crim)}
+#dcm .field{display:flex;align-items:center;gap:.6rem;margin:.5rem 0;flex-wrap:wrap}
+#dcm .field label{min-width:5.8rem;font-size:.9rem;color:var(--muted)}
+#dcm .field input[type=text],#dcm .field input[type=number],#dcm .field select{flex:1;min-width:7.5rem;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:.95rem;padding:.45rem .6rem;border-radius:var(--rounded)}
+#dcm .field input[type=number]{max-width:6.8rem;flex:none}
+#dcm footer{position:fixed;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgb(60 40 20/.08);
+  padding:.6rem 1.2rem calc(.6rem + env(safe-area-inset-bottom,0px))}
+#dcm footer div{max-width:64rem;margin:0 auto;display:flex;gap:.6rem}
+#dcm button.btn{appearance:none;flex:1;border:1px solid #6a3030;border-radius:var(--rounded);padding:.65rem 1rem;font-size:.95rem;font-weight:600;cursor:pointer;background:var(--crim);color:#fff;min-height:46px;transition:background .15s}
+#dcm button.btn:hover{background:#9a2a2a}
+#dcm button.btn.sec{flex:0 0 auto;background:var(--surface);color:var(--crim);border:1px solid var(--line)}
+#dcm button.btn.sec:hover{background:var(--surface2)}
+#dcm button.btn:disabled{opacity:.4;cursor:default}
+#dcm .warn{border-left:4px solid var(--crim);text-align:center}
+#dcm table{width:100%;border-collapse:collapse;font-size:.94rem}
+#dcm td,#dcm th{padding:.45rem .4rem;border-bottom:1px solid var(--surface2);text-align:left}
+#dcm th{color:var(--muted);font-size:.82rem}
+#dcm td.n,#dcm th.n{text-align:center;width:5.2rem;padding-left:0;padding-right:0;font-variant-numeric:tabular-nums}
+#dcm td:first-child{word-break:keep-all}
+#dcm .step{display:inline-flex;align-items:center;gap:.3rem}
+#dcm .step button{appearance:none;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--crim);font-weight:700;cursor:pointer}
+#dcm .step button:hover{background:var(--surface2)}
+#dcm .bagrow{display:flex;flex-wrap:wrap;gap:.4rem}
+#dcm .draw{font-size:2.6rem;font-weight:700;text-align:center;padding:1rem 0;color:var(--crim);min-height:6.2rem;line-height:1.2}
+#dcm .draw small{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-top:.2rem}
+#dcm textarea{width:100%;min-height:5.5rem;background:#fff;border:1px solid var(--line);border-radius:var(--rounded);padding:.5rem .6rem;font:12.5px/1.4 ui-monospace,monospace}
+#dcm .mute{color:var(--muted);font-size:.88rem}
+#dcm #toast{position:fixed;left:50%;bottom:5.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.45rem .9rem;border-radius:1rem;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s}
+#dcm #toast.on{opacity:.95}
+#dcm :focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body id="dcm-body">
+<div id="dcm">
+<header>
+ <div class="bar">
+  <h1><span id="t-title">팬메이드 캠페인 안내서</span><small id="t-sub" hidden></small></h1>
+  <button class="ghost" id="home" hidden></button>
+  <button class="ghost" id="lang" aria-label="Language">EN</button>
+ </div>
+ <nav role="tablist">
+  <button role="tab" data-tab="guide" aria-selected="true"></button>
+  <button role="tab" data-tab="log" aria-selected="false"></button>
+  <button role="tab" data-tab="bag" aria-selected="false"></button>
+  <button role="tab" data-tab="more" aria-selected="false"></button>
+ </nav>
+</header>
+<main id="main"></main>
+<footer id="foot"><div><button class="btn sec" id="back"></button><button class="btn" id="next"></button></div></footer>
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+'use strict';
+/* ───────────── text helpers ───────────── */
+const L = (ko, en) => ({ko, en});
+let S;                                    // campaign state (plain JSON)
+const tr = v => v == null ? '' : typeof v === 'string' ? v : (v[S.lang] ?? v.ko);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TOKENS = {
+  skull: L('해골','Skull'), cultist: L('추종자','Cultist'), tablet: L('석판','Tablet'), elderthing: L('옛것','Elder Thing'),
+  autofail: L('자동 실패','Auto-fail'), eldersign: L('고대 표식','Elder Sign')
+};
+const ICON = {"skull": "skull", "cultist": "cultist", "tablet": "tablet", "elderthing": "elder_thing", "autofail": "auto_fail", "eldersign": "elder_sign"};
+const tok = k => ICON[k] ? `<span class="ctok" role="img" aria-label="${esc(tr(TOKENS[k]))}" title="${esc(tr(TOKENS[k]))}"><i class="icon-${ICON[k]}" aria-hidden="true"></i></span>` : `<span class="ctok num">${esc(String(k).replace('-','−'))}</span>`;
+// inline markup in data strings: {tok:skull} {rec:key} {per}
+const fmt = s => esc(tr(s)).replace(/\{tok:(\w+)\}/g, (_, k) => tok(k))
+  .replace(/\{rec:(\w+)\}/g, (_, k) => `<span class="rec">${esc(tr(S.logText[k] || RECORDS[k]))}</span>`)
+  .replace(/\{per\}/g, () => PERI())
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+
+/* ───────────── campaign data ───────────── */
+const UI = {
+  tabs: {guide: L('안내서','Guide'), log: L('기록지','Log'), bag: L('혼돈 주머니','Chaos Bag'), more: L('설정','Settings')},
+  next: L('다음','Next'), back: L('이전','Back'),
+  slot: L('서사 칸: “{k}” — 아직 채워지지 않았습니다. 설정 탭에서 조판 소스의 안내서 HTML을 불러오면 표시됩니다.', 'Narrative slot: “{k}” — not filled in yet. Load your typeset guide HTML in Settings to show it.')
+};
+const DIFF = {
+  easy: {name: L('쉬움','Easy'), bag: ['+1','+1','0','0','0','-1','-1','-1','-2','-2']},
+  standard: {name: L('보통','Standard'), bag: ['+1','0','0','-1','-1','-1','-2','-2','-3','-4']},
+  hard: {name: L('어려움','Hard'), bag: ['0','0','0','-1','-1','-2','-2','-3','-3','-4','-5']},
+  expert: {name: L('전문가','Expert'), bag: ['0','-1','-1','-2','-2','-3','-3','-4','-4','-5','-6','-8']}
+};
+const BASE_SYMBOLS = ['skull','skull','cultist','autofail','eldersign'];
+const RECORDS = {
+  rice_kidnapped: L('워렌 라이스 교수가 납치되었다','Professor Warren Rice was kidnapped'),
+  rice_rescued: L('조사자들이 워렌 라이스 교수를 구출했다','the investigators rescued Professor Warren Rice'),
+  students_failed: L('조사자들이 학생들을 구하지 못했다','the investigators failed to save the students'),
+  students_rescued: L('학생들을 구해냈다','the students were rescued'),
+  experiment_defeated: L('실험체를 쓰러뜨렸다','the Experiment was defeated'),
+  unconscious: L('조사자들이 몇 시간 동안 의식을 잃었다','the investigators were unconscious for several hours'),
+  obannion_grudge: L('오베니언 갱이 조사자들에게 앙심을 품었다','the O’Bannion gang has a bone to pick with the investigators'),
+  morgan_kidnapped: L('프랜시스 모건 박사가 납치되었다','Dr. Francis Morgan was kidnapped'),
+  morgan_rescued: L('조사자들이 프랜시스 모건 박사를 구출했다','the investigators rescued Dr. Francis Morgan'),
+  naomi_back: L('나오미가 조사자들의 뒤를 맡았다','Naomi has the investigators’ backs'),
+  armitage_kidnapped: L('헨리 아미티지 박사가 납치되었다','Dr. Henry Armitage was kidnapped'),
+  armitage_rescued: L('조사자들이 헨리 아미티지 박사를 구출했다','the investigators rescued Dr. Henry Armitage')
+};
+const PARTNERS = {
+  rice: L('워렌 라이스 교수','Professor Warren Rice'), amy: L('에이미 박','Amy Park'), morgan: L('프랜시스 모건 박사','Dr. Francis Morgan'),
+  naomi: L('나오미 오베니언','Naomi O’Bannion'), armitage: L('헨리 아미티지 박사','Dr. Henry Armitage'),
+  harold: L('해럴드 월스테드','Harold Walsted'), adam: L('애덤 린치','Adam Lynch'), necro: L('네크로노미콘 (올라우스 워미우스 번역본)','The Necronomicon (Olaus Wormius Translation)'),
+  zebulon: L('지블런 웨이틀리','Zebulon Whateley'), earl: L('얼 소여','Earl Sawyer')
+};
+const NAMES = {
+  prologue: L('서막','Prologue'), ia: L('시나리오 I–A: 과외 활동','Scenario I–A: Extracurricular Activity'),
+  ib: L('시나리오 I–B: 도박장은 언제나 이긴다','Scenario I–B: The House Always Wins'),
+  int1: L('막간 I: 아미티지의 운명','Interlude I: Armitage’s Fate'), ii: L('시나리오 II: 미스캐토닉 박물관','Scenario II: The Miskatonic Museum'), iii: L('시나리오 III: 에식스 카운티 특급열차','Scenario III: The Essex County Express'),
+  iv: L('시나리오 IV: 제단에 흘린 피','Scenario IV: Blood on the Altar'), int2: L('막간 II: 생존자들','Interlude II: The Survivors'),
+  v: L('시나리오 V: 차원 너머의 보이지 않는 존재','Scenario V: Undimensioned and Unseen'), vi: L('시나리오 VI: 파멸이 기다리는 곳','Scenario VI: Where Doom Awaits'),
+  vii: L('시나리오 VII: 시공간을 헤매다','Scenario VII: Lost in Time and Space'), epi: L('후일담','Epilogue')
+};
+// effect constructors
+const rec = k => ({t:'rec', k}), partner = k => ({t:'partner', k}), addTok = k => ({t:'tok', k});
+const xp = (bonus = 0, why) => ({t:'xp', bonus, why}), trauma = k => ({t:'trauma', k}), note = text => ({t:'note', text});
+const firstOr = (a, b) => ({t:'goto', to: s => s.done.length === 0 ? a : b});
+const go = a => ({t:'goto', to: () => a});
+const first = s => s.done.length === 0;
+const GUILT = L('당신은 죄책감에 사로잡힙니다.','You are consumed by guilt.');
+const REFLECT = L('그날 밤 사건을 곱씹어 봄에 따라','as they reflect on the night’s events');
+const PARTNER_SETUP = L('조사자마다 각자 사용 가능한 동행 하나씩을 선택해도 됩니다(조사자 수보다 사용 가능한 동행 수가 적다면, 선택할 수 있는 데까지만 선택합니다). 각자 본인이 선택한 동행을 자신의 플레이 영역에 둡니다.',
+  'Each investigator may choose one available Partner. (If there are fewer available Partners than investigators, choose as many as you are able.) Each investigator puts their chosen Partner into play in their play area.');
+const SHUFFLE = L('남은 조우 카드를 함께 섞어, 조우 덱을 만듭니다.','Shuffle the remainder of the encounter cards to build the encounter deck.');
+const AMY = L('교수실을 수색하던 도중 복도를 내달리는 다급한 발걸음 소리가 울려 퍼집니다. 곧이어 교수실 문이 쾅 하고 열리더니 얼굴 높이까지 될법한 높이의 책더미를 껴안은 여학생이 들어옵니다. “라이스 교수님, 오른 도서관에서 대여 인가가 났어요. 저번에 말씀하셨던…” 학생은 교수가 아니라 외부인이 있다는 것을 이제야 알아차리더니 휘둥그레진 눈으로 묻습니다. “혹시 어떻게 오셨나요? 오늘 저희 교수님과 약속을 잡으셨나요?” 라이스 교수가 납치되었을 가능성이 높다고 밝히자, 책이 바닥으로 후드득 떨어집니다. 학생은 한참을 울먹이더니 이렇게 말합니다. “며칠 전, 교수님께서 뉴잉글랜드 사교 종파에 대한 민담 채록을 모아 달라고 하셨어요. 뭔가 심상치 않은 사교의 움직임이 벌어지고 있다면서요. 그게 교수님 당신께 생길 일이라고는 생각지 못했던 거죠. 아무래도 저도 따라가야겠어요. 교수님에게는 제가 필요해요. 제게도 교수님이 필요하고요.”',
+  'As you search the faculty offices, hurried footsteps echo down the hallway. A moment later the office door bursts open, and a young woman comes in hugging a stack of books piled nearly as high as her face. “Professor Rice, the Orne Library approved the loan. The one you mentioned last time—” Only then does she notice that the person in the room is a stranger, not the professor. Wide-eyed, she asks, “Can I help you? Did you have an appointment with the professor today?” When you tell her that Professor Rice has most likely been abducted, her books tumble to the floor. She fights back tears for a long while before she speaks. “A few days ago, the professor asked me to gather folklore records on the cults of New England. He said something ominous was stirring among them. He never imagined it would come for him. I think I have to come with you. The professor needs me. And I need him.”');
+
+const SCEN = {
+  ia: {
+    intro: L('I-A 도입부','I-A Intro'),
+    setup: [
+      {x: L('다음 조우 세트의 모든 카드를 모읍니다. 과외 활동, 쏙독새, 돌아온 과외 활동, 문턱 저 너머, 되살아난 악, 비밀 문, 요그 소토스의 특사, 과외 활동(도전 모드), 뒤틀린 마술, 아포고몬의 종복.',
+            'Gather all cards from the following encounter sets: Extracurricular Activity, Whippoorwills, Return to Extracurricular Activity, Beyond the Threshold, Resurgent Evils, Secret Doors, Yog-Sothoth’s Emissaries, Extracurricular Activity (Challenge Mode), Twisted Sorcery, and Thralls of Aforgomon.')},
+      {x: L('과외 활동 조우 세트의 시나리오 참조 카드를 게임에서 제거하고, 과외 활동(도전 모드) 조우 세트의 시나리오 참조 카드를 사용합니다.',
+            'Remove the scenario reference card in the Extracurricular Activity encounter set from the game. Use the scenario reference card in the Extracurricular Activity (Challenge Mode) encounter set instead.')},
+      {when: first, x: L('“과외 활동”이 캠페인의 첫 번째 시나리오라면, ‘교수실(아직 이른 밤)’을 사용합니다. 이 카드를 비플레이 상태로 치워 둡니다. ‘교수실(시간이 늦었다)’을 게임에서 제거합니다.',
+            'If “Extracurricular Activity” is the first scenario of the campaign, use Faculty Offices (The Night is Still Young). Set this card aside, out of play. Remove Faculty Offices (The Hour is Late) from the game.')},
+      {when: s => !first(s), x: L('“도박장은 언제나 이긴다”를 완료했다면, ‘교수실(시간이 늦었다)’을 사용합니다. 이 카드를 비플레이 상태로 치워 둡니다. ‘교수실(아직 이른 밤)’을 게임에서 제거합니다.',
+            'If you have already completed “The House Always Wins,” use Faculty Offices (The Hour is Late). Set this card aside, out of play. Remove Faculty Offices (The Night is Still Young) from the game.')},
+      {x: L('‘연금술 혼합물’, ‘실험체’, ‘기숙사’, ‘연금술 실험실’을 비플레이 상태로 치워 둡니다.','Set the following cards aside, out of play: Alchemical Concoction, The Experiment, Dormitories, and Alchemy Labs.')},
+      {x: L('‘죽음을 열망하다’ 음모 사본 2장과 과외 활동 조우 세트의 ‘워렌 라이스 교수’ 이야기 자산을 게임에서 제거합니다.','Remove both copies of the Eager for Death treachery and the Professor Warren Rice story asset in the Extracurricular Activity encounter set from the game.')},
+      {x: L('과외 활동(도전 모드) 조우 세트의 (‘동행’ 키워드를 가진) ‘워렌 라이스 교수’, ‘에이미 박’ 이야기 자산을 게임에서 제거합니다. (결말에서 사용합니다.)','Remove the Professor Warren Rice and Amy Park story assets in the Extracurricular Activity (Challenge Mode) encounter set (the versions with the Partner keyword) from the game. (These cards are used during the resolution.)')},
+      {x: L('과외 활동 조우 세트의 ‘재즈 멀리건’ 이야기 자산을 게임에서 제거합니다. 도전 모드 세트의 ‘재즈 멀리건(부상당한 관리실장)’과 ‘재즈 멀리건(적대적인 관리실장)’ 이야기 자산을 비플레이 상태로 치워 둡니다. 주요목적 1b/2a에서 언급하는 ‘재즈 멀리건’은 ‘재즈 멀리건(적대적인 관리실장)’을 뜻합니다.',
+            'Remove the “Jazz” Mulligan story asset in the Extracurricular Activity encounter set from the game. Set the “Jazz” Mulligan (Injured Head Janitor) and “Jazz” Mulligan (Hostile Head Janitor) story assets in the Challenge Mode set aside, out of play. Any reference to “Jazz” Mulligan on Act 1b/2a refers to “Jazz” Mulligan (Hostile Head Janitor).')},
+      {when: s => s.inv.length <= 2, x: L('2명 이하로 게임을 하고 있다면, ‘재즈 멀리건(부상당한 관리실장)’은 a면이 보이도록 치워 둡니다.','If there are 2 or fewer investigators in the game, set “Jazz” Mulligan (Injured Head Janitor) aside with side a faceup.')},
+      {when: s => s.inv.length >= 3, x: L('3명 이상이 게임을 하고 있다면, ‘재즈 멀리건(부상당한 관리실장)’은 b면이 보이도록 치워 둡니다.','If there are 3 or more investigators in the game, set “Jazz” Mulligan (Injured Head Janitor) aside with side b faceup.')},
+      {x: L('‘미스캐토닉 대학 안마당’, ‘인문관’, ‘학생회관’, ‘과학관’, ‘행정관’ 장소를 플레이 영역에 둡니다. ‘오른 도서관’과 ‘워렌 천문대’ 중 무작위로 하나를 플레이 영역에 두고 다른 하나는 게임에서 제거합니다. 모든 조사자는 ‘미스캐토닉 대학 안마당’에서 시작합니다.',
+            'Put Miskatonic Quad, Humanities Building, Student Union, Science Building, and Administration Building into play. Randomly choose either Orne Library or Warren Observatory; put it into play and remove the other from the game. Each investigator begins play at Miskatonic Quad.')},
+      {x: s => L(`‘모여드는 안개’ 음모 카드를 ‘행정관’에 부착하고 그 위에 자원을 ${s.inv.length}개 놓습니다.`, `Attach the Gathering Mist treachery to Administration Building and place ${s.inv.length} resources on it.`)},
+      {when: s => s.diff === 'hard', x: L('어려움 난이도로 게임을 즐긴다면, 주요사건 1a에 파멸을 1개 놓습니다.','If you are playing on Hard difficulty, place 1 doom on Agenda 1a.')},
+      {when: s => s.diff === 'expert', x: L('전문가 난이도로 게임을 즐긴다면, 주요사건 1a에 파멸을 2개 놓습니다.','If you are playing on Expert difficulty, place 2 doom on Agenda 1a.')},
+      {when: s => s.done.includes('ib'), fx: [addTok('elderthing')], x: L('도박장은 언제나 이긴다(도전 모드)를 완료했다면, 혼돈 주머니에 {tok:elderthing} 토큰을 1개 추가합니다. 돌아온 과외 활동 조우 세트에서 ‘종복이 된 경비원’ 사본을 1장 찾아 ‘행정관’에 출현시킵니다.',
+            'If you have already completed The House Always Wins (Challenge Mode), add 1 {tok:elderthing} token to the chaos bag. Search the Return to Extracurricular Activity encounter set for 1 copy of Enthralled Security Guard and spawn it at Administration Building.')},
+      {x: SHUFFLE}
+    ],
+    res: [
+      {id:'none', name: L('아무 결말에도 도달하지 못했다 (모든 조사자가 후퇴했거나 쓰러졌다)','No resolution was reached (each investigator resigned or was defeated)'), slot: L('I-A 결말 없음','I-A No resolution'),
+       fx: [rec('rice_kidnapped'), rec('students_failed'), note(GUILT), addTok('tablet'), xp(1, REFLECT), firstOr('ib','int1')]},
+      {id:'r1', name: L('결말 1','Resolution 1'), slot: L('I-A 결말 1','I-A Resolution 1'),
+       fx: [rec('rice_rescued'), partner('rice'), rec('students_failed'), note(GUILT), addTok('tablet'), xp(), go('ib')]},
+      {id:'r2', name: L('결말 2','Resolution 2'), slot: L('I-A 결말 2','I-A Resolution 2'),
+       fx: [rec('rice_kidnapped'), rec('students_rescued'), {t:'if', when: s => s.done.length === 1, fx: [partner('amy'), {t:'narr', text: AMY}]}, xp(), firstOr('ib','int1')]},
+      {id:'r3', name: L('결말 3','Resolution 3'), slot: L('I-A 결말 3','I-A Resolution 3'),
+       fx: [rec('rice_kidnapped'), rec('experiment_defeated'), xp(), firstOr('ib','int1')]},
+      {id:'r4', name: L('결말 4','Resolution 4'), slot: L('I-A 결말 4','I-A Resolution 4'),
+       fx: [rec('unconscious'), rec('rice_kidnapped'), xp(1, REFLECT), rec('students_failed'), note(GUILT), addTok('tablet'), firstOr('ib','int1')]}
+    ]
+  },
+  ib: {
+    intro: L('I-B 도입부','I-B Intro'),
+    setup: [
+      {x: L('다음 조우 세트의 모든 카드를 모읍니다. 도박장은 언제나 이긴다, 나오미 일당, 돌아온 도박장은 언제나 이긴다, 도박장은 언제나 이긴다(도전 모드), 끔찍한 운.','Gather all cards from the following encounter sets: The House Always Wins, Naomi’s Crew, Return to The House Always Wins, The House Always Wins (Challenge Mode), and Terrible Luck.')},
+      {x: L('공포의 흉물, 던위치의 공포 조우 세트를 비플레이 상태로 치워 둡니다. 시나리오 도중 치워 두었던 끔찍한 흉물, 엄습하는 공포 조우 세트를 언급할 때, 그 대신 이 두 세트를 사용합니다.','Set the Dreadful Abominations and Dunwich Horrors encounter sets aside, out of play. Whenever the scenario refers to the set-aside Hideous Abominations and Striking Fear encounter sets, use these two sets instead.')},
+      {x: L('도박장은 언제나 이긴다 조우 세트의 시나리오 참조 카드를 게임에서 제거하고, 도전 모드 세트의 시나리오 참조 카드를 사용합니다.','Remove the scenario reference card in the The House Always Wins encounter set from the game. Use the scenario reference card in the Challenge Mode set instead.')},
+      {x: L('‘클로버 클럽 무대’를 비플레이 상태로 치워 둡니다. ‘클로버 클럽 라운지’ 장소 2장 중 무작위로 하나를 플레이 영역에 두고 다른 하나는 게임에서 제거합니다. ‘클로버 클럽 바’, ‘클로버 클럽 카드게임방’, ‘라 벨라 루나’ 장소를 플레이 영역에 둡니다. 모든 조사자는 ‘라 벨라 루나’에서 시작합니다.',
+            'Set Clover Club Stage aside, out of play. Randomly choose one of the two Clover Club Lounge locations; put it into play and remove the other from the game. Put the Clover Club Bar, Clover Club Cardroom, and La Bella Luna locations into play. Each investigator begins play in La Bella Luna.')},
+      {x: L('도박장은 언제나 이긴다 조우 세트의 ‘프랜시스 모건 박사’, ‘피터 클로버’ 이야기 자산과 ‘어두운 복도’, ‘복도 뒤편 출입구’(모든 사본), ‘클로버 클럽 무대’ 장소를 비플레이 상태로 치워 둡니다.','Set the following cards in the The House Always Wins encounter set aside, out of play: the Dr. Francis Morgan and Peter Clover story assets, and the Darkened Hall, Back Hall Doorway (each copy), and Clover Club Stage locations.')},
+      {x: L('도전 모드 세트의 (‘동행’ 키워드를 가진) ‘프랜시스 모건 박사’, ‘나오미 오베니언’ 이야기 자산을 게임에서 제거합니다. (결말에서 사용합니다.)','Remove the Dr. Francis Morgan and Naomi O’Bannion story assets in the Challenge Mode set (the versions with the Partner keyword) from the game. (These cards are used during the resolution.)')},
+      {when: s => s.done.includes('ia'), fx: [addTok('tablet')], x: L('과외 활동(도전 모드)을 완료했다면, 혼돈 주머니에 {tok:tablet} 토큰을 1개 추가합니다.','If you have already completed Extracurricular Activity (Challenge Mode), add 1 {tok:tablet} token to the chaos bag.')},
+      {when: s => s.diff === 'easy' || s.diff === 'standard', x: L('쉬움/보통 난이도로 게임을 즐긴다면, ‘클로버 클럽 책임자’ 적을 ‘클로버 클럽 라운지’에 두고 ‘감시의 눈길’ 이야기 카드를 ‘클로버 클럽 라운지’에 부착합니다.','If you are playing on Easy or Standard difficulty, put the Clover Club Pit Boss enemy into play in the Clover Club Lounge and attach the Watchful Eyes story card to the Clover Club Lounge.')},
+      {when: s => s.diff === 'hard' || s.diff === 'expert', x: L('어려움/전문가 난이도로 게임을 즐긴다면, ‘클로버 클럽 책임자’ 적을 ‘라 벨라 루나’에 두고 ‘감시의 눈길’ 이야기 카드를 ‘클로버 클럽 카드게임방’에 부착합니다.','If you are playing on Hard or Expert difficulty, put the Clover Club Pit Boss enemy into play in La Bella Luna and attach the Watchful Eyes story card to the Clover Club Cardroom.')},
+      {x: L('‘도박장은 언제나 이긴다(도전 모드)’ 참조 카드를 주요목적 덱 근처에 둡니다. 추가 규칙: ‘뒷골목’은 승점 1점을 잃습니다. 조우 카드의 기능으로 혼돈 토큰을 공개할 때 축복·저주 토큰이 나오면 무시하고 새 토큰을 공개합니다(공개한 토큰은 주머니로 되돌립니다).',
+            'Place the “The House Always Wins (Challenge Mode)” reference card next to the act deck. Additional rules: Back Alley loses Victory 1. When chaos tokens are revealed by an ability on an encounter card, ignore any bless or curse token and reveal a new token (return the revealed token to the chaos bag).')},
+      {x: SHUFFLE},
+      {x: L('**주의:** 시작할 때 주요사건 1a는 모든 *범죄자* 적에게 ‘냉담한’ 키워드를 부여합니다. ‘냉담한’ 키워드를 잃은 적은 같은 장소의 조사자와 자동으로 교전합니다.','**Note:** At the start, agenda 1a grants each *Criminal* enemy the aloof keyword. Enemies that are no longer aloof will automatically engage investigators at their location.')}
+    ],
+    ask: {key:'cheated', q: L('이번 시나리오에서 한 플레이어라도 “속임수를 썼습니까”?','Did any player “cheat” during this scenario?'), yes: L('예, 속임수를 썼다','Yes, someone cheated'), no: L('아니오','No')},
+    res: (() => { const CH = {t:'if', when: s => s.ans.cheated === true, fx: [addTok('elderthing')]};
+      return [
+      {id:'none', name: L('아무 결말에도 도달하지 못했다 (각 조사자가 쓰러졌거나, 주요목적 3 이전에 후퇴했다) → 결말 1','No resolution was reached (each investigator was defeated, or resigned before act 3) → Resolution 1'), slot: L('I-B 결말 1','I-B Resolution 1'),
+       fx: [rec('obannion_grudge'), rec('morgan_kidnapped'), CH, xp(1, REFLECT), firstOr('ia','int1')]},
+      {id:'r1', name: L('결말 1','Resolution 1'), slot: L('I-B 결말 1','I-B Resolution 1'), fx: [rec('obannion_grudge'), rec('morgan_kidnapped'), CH, xp(1, REFLECT), firstOr('ia','int1')]},
+      {id:'r2', name: L('결말 2','Resolution 2'), slot: L('I-B 결말 2','I-B Resolution 2'), fx: [rec('obannion_grudge'), rec('morgan_rescued'), partner('morgan'), CH, xp(), go('ia')]},
+      {id:'r3', name: L('결말 3','Resolution 3'), slot: L('I-B 결말 3','I-B Resolution 3'), fx: [rec('naomi_back'), partner('naomi'), rec('morgan_kidnapped'), CH, xp(), go('int1')]},
+      {id:'r4', name: L('결말 4','Resolution 4'), slot: L('I-B 결말 4','I-B Resolution 4'), fx: [rec('obannion_grudge'), rec('morgan_rescued'), partner('morgan'), CH, trauma('physical'), rec('unconscious'), xp(1, REFLECT), firstOr('ia','int1')]}
+    ]; })()
+  }
+};
+
+/* ───────────── state ───────────── */
+const bagAdd = t => { if (!S.bag.length) S.bag = [...DIFF[S.diff].bag, ...BASE_SYMBOLS]; S.bag.push(t); };
+const KEY = 'fcg-v1';                      // 캠페인별 저장: fcg-v1:<id>
+// 캠페인 목록. 새 캠페인은 여기에 추가합니다(base = 본문 데이터 폴더).
+const CAMPAIGNS = {
+  dunwich: {name: L('던위치의 유산 도전 모드','The Dunwich Legacy Challenge Mode'), desc: L('「던위치의 유산」 + 「돌아온 던위치의 유산」 기반 · 시나리오 8개','Built on The Dunwich Legacy + Return to The Dunwich Legacy · 8 scenarios'), base: 'fan_campaign/dunwich/', legacy: 'dcm-guide-v1'}
+};
+const readSave = id => { try{ const c = CAMPAIGNS[id]; const o = JSON.parse(localStorage.getItem(KEY + ':' + id) || (c.legacy && localStorage.getItem(c.legacy)) || 'null'); return o && o.v === 1 ? o : null; }catch(e){ return null; } };
+function loadCamp(id){
+  DATA = null; BUNDLED = {ko:{}, en:{}}; const base = CAMPAIGNS[id].base;
+  fetch(base + 'data.json').then(r => r.json()).then(j => { if (S.camp === id){ DATA = j; render(); } }).catch(() => {});
+  for (const lang of ['ko','en']) fetch(`${base}narrative-${lang}.json`).then(r => r.ok ? r.json() : {}).then(j => { if (S.camp === id){ BUNDLED[lang] = j || {}; render(); } }).catch(() => {});
+}
+function openCamp(id){
+  const lang = S.lang; S = Object.assign(fresh(), readSave(id) || {}, {camp: id, lang, tab: 'guide'});
+  if (!Array.isArray(S.hist)) S.hist = [];
+  if (S.node === 'end'){ S.node = 'ii'; S.phase = 0; S.pick = null; }
+  loadCamp(id);
+}
+function pickerScreen(){
+  const ko = S.lang === 'ko';
+  return `<h2>${ko?'캠페인 선택':'Choose a campaign'}</h2><div class="opts">${Object.entries(CAMPAIGNS).map(([id, c]) => { const sv = readSave(id);
+    const st = !sv || sv.node === 'start' ? (ko?'새로 시작':'New campaign') : sv.node === 'fin' ? (ko?'캠페인 종료':'Finished') : (ko?'이어하기 · ':'Continue · ') + tr(NAMES[sv.node] || '');
+    return `<button class="opt" data-camp="${id}"><b>${esc(tr(c.name))}</b><br><span class="mute">${esc(tr(c.desc))}</span><br><span class="tok" style="margin-top:6px">${esc(st)}</span></button>`; }).join('')}</div>`;
+}
+const fresh = () => ({v:1, lang:'ko', tab:'guide', camp:null, node:'start', phase:0, diff:'standard', inv:[{name:'',xp:0,physical:0,mental:0}], log:[], partners:[], bag:[], done:[], ans:{}, pick:null, vp:0, applied:{}, logText:{}, sac:[], brood:0, result:null, hist:[]});
+let BUNDLED = {ko:{}, en:{}};
+const NV = (lang, k) => (BUNDLED[lang]||{})[k];
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({camp: S.camp, lang: S.lang})); if (S.camp) localStorage.setItem(KEY + ':' + S.camp, JSON.stringify(S)); }catch(e){} }
+const snap = () => { const c = JSON.parse(JSON.stringify(S)); delete c.hist; return c; };
+function push(){ S.hist.push(snap()); if (S.hist.length > 60) S.hist.shift(); }
+function undo(){ const h = S.hist.pop(); if(!h) return; const keep = {hist:S.hist, lang:S.lang, tab:S.tab}; S = Object.assign(h, keep); render(); }
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000); };
+
+/* ───────────── effects ───────────── */
+function applyFx(list, vp){
+  let dest = null;
+  for (const f of list){
+    if (f.t === 'rec'){ if(!S.log.includes(f.k)) S.log.push(f.k); }
+    else if (f.t === 'partner'){ if(!S.partners.includes(f.k)) S.partners.push(f.k); }
+    else if (f.t === 'tok'){ S.bag.push(f.k); }
+    else if (f.t === 'xp'){ S.inv.forEach(i => i.xp += (vp|0) + f.bonus); }
+    else if (f.t === 'trauma'){ S.inv.forEach(i => i[f.k] += 1); }
+    else if (f.t === 'if'){ if (f.when(S)){ const d = applyFx(f.fx, vp); if(d) dest = d; } }
+    else if (f.t === 'goto'){ dest = f.to(S); }
+  }
+  return dest;
+}
+function fxLines(list){
+  const out = [];
+  for (const f of list){
+    if (f.t === 'rec') out.push(S.lang==='ko' ? `캠페인 기록지에 <span class="rec">${esc(tr(RECORDS[f.k]))}</span>라고 기록합니다.` : `In your Campaign Log, record that <span class="rec">${esc(tr(RECORDS[f.k]))}</span>.`);
+    else if (f.t === 'partner') out.push(S.lang==='ko' ? `캠페인 기록지의 “동행” 항목에 <b>${esc(tr(PARTNERS[f.k]))}</b>을(를) 기록합니다.` : `Record <b>${esc(tr(PARTNERS[f.k]))}</b> under “Partners” in your Campaign Log.`);
+    else if (f.t === 'tok') out.push(S.lang==='ko' ? `캠페인이 끝날 때까지 혼돈 주머니에 ${tok(f.k)} 토큰을 1개 추가합니다.` : `Add 1 ${tok(f.k)} token to the chaos bag for the remainder of the campaign.`);
+    else if (f.t === 'xp') out.push((S.lang==='ko' ? '각 조사자는 승점 더미에 있는 카드의 승점값만큼 경험치를 얻습니다.' : 'Each investigator earns experience equal to the Victory X value of each card in the victory display.')
+      + (f.bonus ? (S.lang==='ko' ? ` 각 조사자는 ${esc(tr(f.why))}, 경험치를 추가로 ${f.bonus}씩 얻습니다.` : ` Each investigator earns ${f.bonus} bonus experience ${esc(tr(f.why))}.`) : ''));
+    else if (f.t === 'trauma') out.push(S.lang==='ko' ? '각 조사자는 육체적 트라우마를 1씩 겪습니다.' : 'Each investigator suffers 1 physical trauma.');
+    else if (f.t === 'note') out.push(fmt(f.text));
+    else if (f.t === 'narr') out.push(`<div class="narr">${esc(tr(f.text))}</div>`);
+    else if (f.t === 'if'){ if (f.when(S)) out.push(...fxLines(f.fx)); }
+    else if (f.t === 'goto') out.push((S.lang==='ko' ? '다음: ' : 'Next: ') + `<b>${esc(tr(NAMES[f.to(S)]))}</b>`);
+  }
+  return out;
+}
+
+/* ───────────── rendering ───────────── */
+const $ = id => document.getElementById(id);
+function narr(slot){
+  const k = tr(slot), v = NV(S.lang, k);
+  return v ? `<div class="card narr">${esc(v)}</div>` : `<div class="slot">${esc(tr(UI.slot).replace('{k}', k))}</div>`;
+}
+const steps = lines => `<ul class="steps">${lines.map(l => `<li>${l.h}</li>`).join('')}</ul>`;
+function setupLines(sc){
+  return sc.setup.filter(i => !i.when || i.when(S)).map(i => ({auto: !!i.when, h: fmt(typeof i.x === 'function' ? i.x(S) : i.x)}));
+}
+let view = {};      // what the footer buttons do for the current screen
+function screen(){
+  const n = S.node, ko = S.lang === 'ko';
+  view = {next: null, canNext: true, nextLabel: tr(UI.next)};
+  if (n === 'start'){
+    view.next = () => { S.bag = [...DIFF[S.diff].bag, ...BASE_SYMBOLS]; S.inv.forEach((v,i) => { if(!v.name.trim()) v.name = (ko?'조사자 ':'Investigator ')+(i+1); }); S.node = 'prologue'; };
+    view.nextLabel = ko ? '캠페인 시작' : 'Begin campaign';
+    return `<p class="crumb">${ko?'캠페인 준비':'Campaign Setup'}</p><h2>${ko?'조사자와 난이도':'Investigators and difficulty'}</h2>
+    <div class="card"><div class="field"><label for="f-count">${ko?'조사자 수':'Investigators'}</label><select id="f-count">${[1,2,3,4].map(i=>`<option${S.inv.length===i?' selected':''}>${i}</option>`).join('')}</select></div>
+    ${S.inv.map((v,i)=>`<div class="field"><label for="f-n${i}">${ko?'이름':'Name'} ${i+1}</label><input type="text" id="f-n${i}" data-inv="${i}" value="${esc(v.name)}" placeholder="${ko?'조사자 이름':'Investigator name'}"></div>`).join('')}
+    <div class="field"><label for="f-diff">${ko?'난이도':'Difficulty'}</label><select id="f-diff">${Object.entries(DIFF).map(([k,d])=>`<option value="${k}"${S.diff===k?' selected':''}>${esc(tr(d.name))}</option>`).join('')}</select></div></div>
+    <div class="card"><b>${ko?'혼돈 주머니':'Chaos bag'}</b><div class="bagrow" style="margin-top:8px">${[...DIFF[S.diff].bag, ...BASE_SYMBOLS].map(tok).join('')}</div></div>`;
+  }
+  if (n === 'prologue'){
+    view.canNext = !!S.pick;
+    view.next = () => { S.node = S.pick; S.pick = null; S.phase = 0; };
+    const o = (id, slot, ko_, en_) => `<button class="opt" data-pick="${id}" aria-pressed="${S.pick===id}">${NV(S.lang, tr(slot)) ? `<i>${esc(NV(S.lang, tr(slot)))}</i><br>` : ''}${ko ? ko_ : en_}</button>`;
+    return `<p class="crumb">${esc(tr(NAMES.prologue))}</p><h2>${esc(tr(NAMES.prologue))}</h2>${narr(L('서막','Prologue'))}
+    <h3>${ko?'조사자들은 다음 중 하나를 선택해야 합니다':'The investigators must decide (choose one)'}</h3><div class="opts">
+    ${o('ia', L('서막 선택 1','Prologue choice 1'), '워렌 라이스 교수를 먼저 찾는다 → <b>시나리오 I–A: 과외 활동</b>', 'Find Professor Warren Rice first → <b>Scenario I–A: Extracurricular Activity</b>')}
+    ${o('ib', L('서막 선택 2','Prologue choice 2'), '프랜시스 모건 박사를 먼저 찾는다 → <b>시나리오 I–B: 도박장은 언제나 이긴다</b>', 'Find Dr. Francis Morgan first → <b>Scenario I–B: The House Always Wins</b>')}</div>`;
+  }
+  if (n === 'ia' || n === 'ib'){
+    const sc = SCEN[n], head = `<p class="crumb">${esc(tr(NAMES[n]))}</p>`;
+    if (S.phase === 0){ view.next = () => { S.phase = 1; };
+      return head + `<h2>${ko?'도입부':'Intro'}</h2>${narr(sc.intro)}`; }
+    if (S.phase === 1){ view.next = () => { S.phase = 2; };
+      const av = S.partners.length ? S.partners.map(p => `<span class="tok">${esc(tr(PARTNERS[p]))}</span>`).join(' ') : `<span class="mute">${ko?'아직 사용 가능한 동행이 없습니다.':'No Partners are available yet.'}</span>`;
+      return head + `<h2>${ko?'조사자 준비':'Investigator Setup'}</h2><div class="card">${fmt(PARTNER_SETUP)}</div><div class="card"><b>${ko?'사용 가능한 동행':'Available Partners'}</b><div class="bagrow" style="margin-top:8px">${av}</div></div>`; }
+    if (S.phase === 2){
+      view.next = () => { if(!S.applied[n]){ sc.setup.forEach(i => { if (i.fx && (!i.when || i.when(S))) applyFx(i.fx, 0); }); S.applied[n] = true; } S.phase = 3; };
+      view.nextLabel = ko ? '준비 완료 · 게임 시작' : 'Setup done · Begin play';
+      return head + `<h2>${ko?'시나리오 준비':'Setup'}</h2><div class="card">${steps(setupLines(sc))}</div>`; }
+    if (S.phase === 3){
+      view.canNext = !!S.pick && (!sc.ask || S.ans[sc.ask.key] != null); view.next = () => { S.phase = 4; };
+      view.nextLabel = ko ? '결말 읽기' : 'Read resolution';
+      return head + `<h2>${ko?'시나리오 진행 중':'Scenario in progress'}</h2><div class="card warn"><b>${ko?'시나리오가 끝날 때까지 읽지 마시오':'Do not read until the end of the scenario'}</b><br><span class="mute">${ko?'게임이 끝나면 도달한 결말을 고르세요.':'When the game ends, choose the resolution you reached.'}</span></div>
+      <div class="opts">${sc.res.map(r => `<button class="opt" data-pick="${r.id}" aria-pressed="${S.pick===r.id}">${esc(tr(r.name))}</button>`).join('')}</div>
+      ${sc.ask ? `<h3>${esc(tr(sc.ask.q))}</h3><div class="opts"><button class="opt" data-ans="1" aria-pressed="${S.ans[sc.ask.key]===true}">${esc(tr(sc.ask.yes))}</button><button class="opt" data-ans="0" aria-pressed="${S.ans[sc.ask.key]===false}">${esc(tr(sc.ask.no))}</button></div>` : ''}`; }
+    if (S.phase === 4){
+      const r = sc.res.find(x => x.id === S.pick);
+      view.next = () => { const dest = applyFx(r.fx, S.vp); S.done.push(n); S.node = dest; S.phase = 0; S.pick = null; S.vp = 0; };
+      view.nextLabel = ko ? '기록하고 계속' : 'Record and continue';
+      const hasXp = r.fx.some(f => f.t === 'xp');
+      return head + `<h2>${esc(tr(r.name).split(' →').pop().trim().replace(/^(결말 1|Resolution 1)$/, m => m))}</h2>${narr(r.slot)}
+      <div class="card">${steps(fxLines(r.fx).map(h => ({h})))}</div>
+      ${hasXp ? `<div class="card"><div class="field"><label for="f-vp">${ko?'승점 합계':'Victory total'}</label><input type="number" id="f-vp" min="0" max="30" inputmode="numeric" value="${S.vp}"></div><span class="mute">${ko?'승점 더미에 있는 카드의 승점 합계를 입력하세요. 추가 경험치는 자동으로 더해집니다.':'Enter the total Victory in the victory display. Bonus experience is added automatically.'}</span></div>` : ''}`; }
+  }
+  if (n === 'int1'){
+    const k = S.log.includes('unconscious') ? 1 : 2;
+    const fx = k === 1 ? [rec('armitage_kidnapped'), {t:'xpflat', n:2}] : [rec('armitage_rescued'), partner('armitage')];
+    view.next = () => { if (k === 1){ S.log.push('armitage_kidnapped'); S.inv.forEach(i => i.xp += 2); } else { S.log.push('armitage_rescued'); S.partners.push('armitage'); } S.done.push('int1'); S.node = 'ii'; S.phase = 0; S.pick = null; };
+    view.nextLabel = ko ? '기록하고 계속' : 'Record and continue';
+    const lines = fxLines(fx.filter(f => f.t !== 'xpflat'));
+    if (k === 1) lines.push(ko ? '윌버 웨이틀리의 일지를 읽고 숨겨진 신화의 세계에 대해 알게 되었습니다. 각 조사자는 경험치를 추가로 2씩 얻습니다.' : 'Reading Wilbur Whateley’s journal has given you insight into the hidden world of the Mythos. Each investigator earns 2 bonus experience.');
+    lines.push((ko?'다음: ':'Next: ') + `<b>${esc(tr(NAMES.ii))}</b>`);
+    return `<p class="crumb">${esc(tr(NAMES.int1))}</p><h2>${ko?`아미티지의 운명 ${k}`:`Armitage’s Fate ${k}`}</h2>
+    <div class="card">${k===1 ? fmt(L('캠페인 기록지를 확인합니다. {rec:unconscious}면, 아미티지의 운명 1로 이어집니다.','Check Campaign Log. If {rec:unconscious}: Read Armitage’s Fate 1.')) : fmt(L('캠페인 기록지를 확인합니다. {rec:unconscious}에 해당하지 않으므로, 아미티지의 운명 2로 건너뜁니다.','Check Campaign Log. It does not say that {rec:unconscious}, so skip to Armitage’s Fate 2.'))}</div>
+    ${narr(k===1 ? L('막간 I 아미티지의 운명 1','Interlude I Armitage’s Fate 1') : L('막간 I 아미티지의 운명 2','Interlude I Armitage’s Fate 2'))}<div class="card">${steps(lines.map(h=>({h})))}</div>`;
+  }
+  if (n === 'fin') return finScreen();
+  if (!DATA){ view.next = null; return `<div class="card mute">${ko?'불러오는 중…':'Loading…'}</div>`; }
+  if (n === 'int2') return int2Screen();
+  if (n === 'epi') return epiScreen();
+  if (GEN[n]) return genScreen(n);
+  view.next = null; return '';
+}
+/* ───────────── generic scenarios (text comes from data.json) ───────────── */
+let DATA = null;
+const recText = (html, n = 0) => { const m = [...String(html).matchAll(/<span class="rec">(.*?)<\/span>/g)][n]; return m ? m[1].replace(/<[^>]+>/g, '') : ''; };
+const blk = (sc, pred) => DATA[sc].findIndex(pred);
+const slotIdx = (sc, en) => blk(sc, b => b.t === 'slot' && b.en === en);
+// blocks of the h3 group that contains slot `en` (from its h3 up to the next h3 / h2 / sealed)
+function group(sc, en){
+  const B = DATA[sc]; let i = slotIdx(sc, en), a = i; while (a > 0 && B[a].t !== 'h3') a--;
+  let z = i + 1; while (z < B.length && !['h3','h2','sealed'].includes(B[z].t)) z++;
+  return B.slice(a, z);
+}
+const lines = g => g.filter(b => b.t === 'li');
+function addRec(id, html_ko, html_en, n = 0, x){
+  let ko = recText(html_ko, n), en = recText(html_en, n);
+  if (x != null){ ko = ko.replace('X', x); en = en.replace('X', x); }
+  S.logText[id] = {ko, en}; if (!S.log.includes(id)) S.log.push(id);
+}
+const recLine = (id, sc, slot, line, n = 0, x) => { const l = lines(group(sc, slot))[line]; addRec(id, l.ko, l.en, n, x); };
+const addPartner = k => { if (!S.partners.includes(k) && !S.sac.includes(k)) S.partners.push(k); };
+const dropPartner = k => { S.partners = S.partners.filter(p => p !== k); };
+const giveXp = n => S.inv.forEach(i => i.xp += n);
+const DIFFTOK = (e, s, h, x) => ({easy:e, standard:s, hard:h, expert:x});
+const hasP = k => S.partners.includes(k);
+const KIDNAP = {armitage:'armitage_kidnapped', rice:'rice_kidnapped', morgan:'morgan_kidnapped'};
+const askStolen = () => hasP('necro') ? [{id:'stolen', label: L('‘네크로노미콘’을 플레이 영역에 둔 조사자가 쓰러졌다','An investigator with The Necronomicon in play was defeated')}] : [];
+const askSac = () => ['armitage','rice','morgan','zebulon','earl'].filter(k => !S.sac.includes(k)).map(k => ({id:'sac_'+k, label: L(`제물로 바쳐짐: ${PARTNERS[k].ko}`, `Sacrificed: ${PARTNERS[k].en}`)}));
+function doSac(a){ for (const k of ['armitage','rice','morgan','zebulon','earl']) if (a['sac_'+k]){ if (!S.sac.includes(k)) S.sac.push(k); dropPartner(k); } }
+function doStolen(a, sc, slot, line){ if (a.stolen){ recLine('necro_stolen', sc, slot, line); dropPartner('necro'); } }
+const askInPlay = () => ['harold','adam'].map(k => ({id:k, label: L(`‘${PARTNERS[k].ko}’이(가) 조사자의 플레이 영역에 있다`, `An investigator has ${PARTNERS[k].en} in play`)}));
+
+const GEN = {
+  ii: {
+    introShow: en => en === 'II Intro 2' ? S.log.includes('armitage_kidnapped') : en === 'II Intro 3' ? S.log.includes('armitage_rescued') : true,
+    setupFx(){ if (S.done[1] === 'ia') bagAdd('tablet'); if (S.done[1] === 'ib') bagAdd('elderthing'); },
+    res: [
+      {id:'none', slot:'II No resolution', xp:0, next:'iii', apply(){ recLine('necro_failed','ii','II No resolution',0); }},
+      {id:'r1', slot:'II Resolution 1', xp:0, next:'iii', asks: askInPlay, apply(a){ recLine('necro_destroyed','ii','II Resolution 1',0); ['harold','adam'].forEach(k => a[k] && addPartner(k)); }},
+      {id:'r2', slot:'II Resolution 2', xp:0, next:'iii', asks: askInPlay, apply(a){ recLine('necro_custody','ii','II Resolution 2',0); addPartner('necro'); ['harold','adam'].forEach(k => a[k] && addPartner(k)); bagAdd('elderthing'); }}
+    ]
+  },
+  iii: {
+    setupFx(){ bagAdd(DIFFTOK('-2','-3','-4','-5')[S.diff]); },
+    pre: {slot:'III Investigator Defeat', show: a => S.inv.some((v,i) => a['def'+i]),
+      asks: () => [...S.inv.map((v,i) => ({id:'def'+i, label: L(`${v.name} 쓰러짐`, `${v.name} was defeated`)})), ...askStolen(),
+                   ...Object.keys(KIDNAP).filter(hasP).map(k => ({id:'kid_'+k, label: L(`‘${PARTNERS[k].ko}’ 카드를 플레이 영역에 둔 조사자가 쓰러졌다`, `An investigator with ${PARTNERS[k].en} in play was defeated`)}))],
+      apply(a){ S.inv.forEach((v,i) => { if (a['def'+i]) v.xp += 1; }); doStolen(a,'iii','III Investigator Defeat',2);
+        for (const k of Object.keys(KIDNAP)) if (a['kid_'+k]){ dropPartner(k); if (!S.log.includes(KIDNAP[k])) S.log.push(KIDNAP[k]); } }},
+    noRes: 'r2',
+    res: [
+      {id:'r1', slot:'III Resolution 1', xp:0, next:'iv', apply(){}},
+      {id:'r2', slot:'III Resolution 2', xp:0, next:'iv', apply(){ recLine('delayed','iii','III Resolution 2',0); }}
+    ]
+  },
+  iv: {
+    res: [
+      {id:'none', slot:'IV No resolution', xp:2, next:'v', asks: () => [...askSac(), ...askStolen()],
+       apply(a){ recLine('ritual_completed','iv','IV No resolution',0); doSac(a); if (!S.sac.includes('armitage')) recLine('armitage_survived','iv','IV No resolution',4); doStolen(a,'iv','IV No resolution',5); }},
+      {id:'r1', slot:'IV Resolution 1', xp:2, next:'int2', asks: () => [...askSac(), ...askStolen()], apply(a){ recLine('silas_misery','iv','IV Resolution 1',0); doSac(a); doStolen(a,'iv','IV Resolution 1',2); }},
+      {id:'r2', slot:'IV Resolution 2', xp:2, next:'int2', asks: askSac, apply(a){ recLine('silas_restored','iv','IV Resolution 2',0); doSac(a); }},
+      {id:'r3', slot:'IV Resolution 3', xp:2, next:'int2', asks: () => [...askSac(), ...askStolen()], apply(a){ recLine('silas_banished','iv','IV Resolution 3',0); doSac(a); doStolen(a,'iv','IV Resolution 3',2); }}
+    ]
+  },
+  v: {
+    introPick: [
+      {id:'calm', slot:'V Intro 2', label: L('주민들을 진정시키고 더 알아본다 (도입부 2)','Calm the townsfolk to learn more (Intro 2)'), apply(){ const b = DATA.v[slotIdx('v','V Intro 2')+1]; addRec('calmed', b.ko, b.en); }},
+      {id:'warn', slot:'V Intro 3', label: L('주민들에게 경고하고 대피시킨다 (도입부 3)','Warn the townsfolk and convince them to evacuate (Intro 3)'), apply(){ const b = DATA.v[slotIdx('v','V Intro 3')+1]; addRec('warned', b.ko, b.en); }}],
+    setupFx(){ if (S.sac.length >= 4) bagAdd('tablet'); },
+    noRes: 'r1',
+    res: [
+      {id:'r1', slot:'V Resolution 1', xp:0, next:'vi', num: {id:'brood', label: L('남은 ‘요그 소토스의 새끼’ 수 (플레이 상태 + 치워 둔 것)','Brood of Yog-Sothoth remaining (in play + set aside)'), max:5},
+       apply(a){ S.brood = a.brood|0; recLine('brood','v','V Resolution 1',0,0,String(S.brood)); }},
+      {id:'r2', slot:'V Resolution 2', xp:0, next:'vi', apply(){ S.brood = 0; recLine('no_brood','v','V Resolution 2',0); }}
+    ]
+  },
+  vi: {
+    introShow: en => en === 'VI Intro 2' ? (S.log.includes('naomi_back') && hasP('naomi')) : true,
+    setupFx(){ bagAdd(DIFFTOK('-3','-5','-6','-7')[S.diff]); },
+    noRes: 'r2',
+    res: [
+      {id:'r1', slot:'VI Resolution 1', xp:0, next:'vii', apply(){ recLine('entered_gate','vi','VI Resolution 1',0); }},
+      {id:'r2', slot:'VI Resolution 2', next:'fin', apply(){ recLine('yog_tore','vi','VI Resolution 2',0); S.result = 'lost'; }}
+    ]
+  },
+  vii: {
+    pre: {slot:'VII Investigator Defeat', show: a => !!a.anydef, asks: () => [{id:'anydef', label: L('쓰러진 조사자가 있다','An investigator was defeated')}], apply(){}},
+    extraNone: [{id:'none4', to:'r2', label: L('결말 없음 — 모든 조사자가 쓰러졌고, 주요목적 4였다 → 결말 2','No resolution — all defeated while at Act 4 → Resolution 2')},
+                {id:'none13', to:'r4', label: L('결말 없음 — 모든 조사자가 쓰러졌고, 주요목적 1~3이었다 → 결말 4','No resolution — all defeated while at Act 1, 2, or 3 → Resolution 4')}],
+    res: [
+      {id:'r1', slot:'VII Resolution 1', xp:5, next:'epi', apply(){ recLine('closed_tear','vii','VII Resolution 1',0); S.inv.forEach(i => { i.physical += 2; i.mental += 2; }); S.result = 'won'; }},
+      {id:'r2', slot:'VII Resolution 2', next:'epi', apply(){ S.result = 'won'; }},
+      {id:'r3', slot:'VII Resolution 3', next:'epi', apply(){ recLine('yog_fled','vii','VII Resolution 3',0); S.result = 'won'; }},
+      {id:'r4', slot:'VII Resolution 4', next:'fin', apply(){ recLine('yog_tore','vii','VII Resolution 4',0); S.result = 'lost'; }}
+    ]
+  }
+};
+const SURVIVORS = [['armitage','Interlude II Dr. Henry Armitage'],['rice','Interlude II Professor Warren Rice'],['morgan','Interlude II Dr. Francis Morgan'],['zebulon','Interlude II Zebulon Whateley'],['earl','Interlude II Earl Sawyer']];
+
+
+/* setup / intro lines that depend on the campaign so far: keep only what applies */
+const lo = () => S.diff === 'easy' || S.diff === 'standard', hi = () => !lo(), has = k => S.log.includes(k);
+const dtok = (e, s, h, x) => ({text: () => { const v = DIFFTOK(e, s, h, x)[S.diff].replace('-', '–'); return L(`${DIFF[S.diff].name.ko}: ${v}.`, `${DIFF[S.diff].name.en}: ${v}.`); }});
+const RULES = {
+  ii: {3: {sub: [() => has('armitage_kidnapped'), () => has('armitage_rescued')]},
+       19: {sub: [lo, hi]}, 22: () => S.done[1] === 'ia', 23: () => S.done[1] === 'ib'},
+  iii: {12: {sub: [() => S.diff === 'hard', () => S.diff === 'expert']}, 15: {sub: [dtok('-2','-3','-4','-5')]}},
+  iv: {14: {sub: [lo, hi]}, 20: () => has('delayed')},
+  v: {19: {sub: [() => S.sac.length >= 4, () => S.sac.length === 3, () => S.sac.length === 2, () => S.sac.length <= 1]},
+      22: {sub: [() => S.diff === 'hard', () => S.diff === 'expert']}, 26: () => S.sac.length >= 1},
+  vi: {3: {sub: [() => has('naomi_back') && hasP('naomi'), () => !(has('naomi_back') && hasP('naomi'))]},
+       16: {sub: [dtok('-3','-5','-6','-7')]},
+       17: {sub: [() => has('silas_restored'), () => !has('silas_restored') && (has('necro_failed') || has('necro_stolen')), () => !has('silas_restored') && !has('necro_failed') && !has('necro_stolen')]},
+       19: {when: () => S.brood > 0, note: () => L(` (탈출한 새끼 ${S.brood}마리 → 파멸 ${S.brood}개)`, ` (${S.brood} brood escaped → ${S.brood} doom)`)},
+       20: {sub: [hi]}, 21: () => has('silas_misery')},
+  vii: {12: {sub: [lo, hi]}, 16: () => has('ritual_completed')}
+};
+function filt(n, a, z){
+  const R = RULES[n] || {}, out = [];
+  for (let i = a; i < z; i++){
+    let b = DATA[n][i]; const r = R[i];
+    if (typeof r === 'function'){ if (!r()) continue; }
+    else if (r){
+      if (r.when && !r.when()) continue;
+      b = Object.assign({}, b);
+      if (r.note){ const x = r.note(); b.ko += x.ko; b.en += x.en; }
+      if (r.sub){ b.sub = b.sub.map((s, j) => { const q = r.sub[j]; if (!q) return s; if (q.text) return q.text(); return q() ? s : null; }).filter(Boolean); if (!b.sub.length) continue; }
+    }
+    out.push(b);
+  }
+  return out;
+}
+const noIcon = s => s.replace(/\s*이 세트(?:들)?에는 다음 아이콘이 그려져 있습니다\.\s*$/, '').replace(/\s*(?:These sets are|This set is) indicated by the following icons?:\s*$/, '');
+const H = b => noIcon(tr(b));                       // block text is trusted markup produced by the extractor
+const liHtml = b => `<li>${fmtTok(H(b))}${b.sub ? `<ul>${b.sub.map(liHtml).join('')}</ul>` : ''}</li>`;
+const PERI = () => `<i class="icon-per_investigator" role="img" aria-label="${S.lang === 'ko' ? '조사자당' : 'per investigator'}"></i>`;
+const fmtTok = s => s.replace(/\{tok:(\w+)\}/g, (_, k) => tok(k)).replace(/\{per\}/g, PERI());
+function blocksHtml(B, opt = {}){
+  let out = '', list = [];
+  const flush = () => { if (list.length){ out += `<div class="card"><ul class="steps">${list.join('')}</ul></div>`; list = []; } };
+  for (const b of B){
+    if (b.t === 'li'){ list.push(liHtml(b)); continue; }
+    flush();
+    if (b.t === 'h1') continue;
+    if (b.t === 'h2') out += `<h2>${fmtTok(H(b))}</h2>`;
+    else if (b.t === 'h3' || b.t === 'h4') out += `<h3>${fmtTok(H(b))}</h3>`;
+    else if (b.t === 'slot') out += narr(b);
+    else if (b.t === 'narr') out += `<div class="card narr">${fmtTok(H(b))}</div>`;
+    else if (b.t === 'p') out += opt.skipGoto && /Proceed to|이어집니다|건너뜁니다/.test(b.en + b.ko) && b.en.length < 60 ? '' : `<p>${fmtTok(H(b))}</p>`;
+  }
+  flush(); return out;
+}
+function asksHtml(asks, num){
+  let h = '';
+  if (asks.length) h += asks.map(q => `<label class="chk"><input type="checkbox" data-q="${q.id}"${S.ans[q.id] ? ' checked' : ''}> <span>${esc(tr(q.label))}</span></label>`).join('');
+  if (num) h += `<div class="field"><label for="f-num" style="min-width:0;flex:1">${esc(tr(num.label))}</label><input type="number" id="f-num" data-num="${num.id}" min="0" max="${num.max}" inputmode="numeric" value="${S.ans[num.id] ?? 0}"></div>`;
+  return h ? `<div class="card">${h}</div>` : '';
+}
+function genScreen(n){
+  const ko = S.lang === 'ko', B = DATA[n], cfg = GEN[n], head = `<p class="crumb">${esc(tr(NAMES[n]))}</p>`;
+  const iSetup = B.findIndex(b => b.t === 'h2'), setup = B.findIndex((b,i) => b.t === 'h2' && i > iSetup), sealed = B.findIndex(b => b.t === 'sealed');
+  if (S.phase === 0){
+    let h = head + `<h2>${ko?'도입부':'Intro'}</h2>`;
+    if (cfg.introPick){
+      const first = B.slice(1, B.findIndex((b,i) => b.t === 'h3' && i > 1));
+      h += blocksHtml(first.filter(b => b.t !== 'li')) + `<h3>${ko?'조사자들은 다음 중 하나를 선택해야 합니다':'The investigators must decide (choose one)'}</h3><div class="opts">${cfg.introPick.map(o => `<button class="opt" data-pick="${o.id}" aria-pressed="${S.pick===o.id}">${esc(tr(o.label))}</button>`).join('')}</div>`;
+      const o = cfg.introPick.find(x => x.id === S.pick);
+      if (o) h += blocksHtml(group(n, o.slot));
+      view.canNext = !!o; view.next = () => { o.apply(); S.pick = null; S.phase = 1; };
+      return h;
+    }
+    // split the intro into h3 groups and hide the ones that do not apply
+    const intro = filt(n, 1, iSetup); let cur = [], groups = [];
+    for (const b of intro){ if (b.t === 'h3' && cur.length){ groups.push(cur); cur = []; } cur.push(b); }
+    if (cur.length) groups.push(cur);
+    for (const g of groups){ const s = g.find(b => b.t === 'slot'); if (!cfg.introShow || !s || cfg.introShow(s.en)) h += blocksHtml(groups.length > 1 ? g : g.filter(b => b.t !== 'h3'), {skipGoto:true}); }
+    view.next = () => { S.phase = 1; }; return h;
+  }
+  if (S.phase === 1){ view.next = () => { S.phase = 2; };
+    const av = S.partners.length ? S.partners.map(p => `<span class="tok">${esc(tr(PARTNERS[p]))}</span>`).join(' ') : `<span class="mute">${ko?'사용 가능한 동행이 없습니다.':'No Partners are available.'}</span>`;
+    return head + blocksHtml(B.slice(iSetup, setup)) + `<div class="card"><b>${ko?'사용 가능한 동행':'Available Partners'}</b><div class="bagrow" style="margin-top:8px">${av}</div></div>`; }
+  if (S.phase === 2){
+    view.next = () => { if (!S.applied[n]){ cfg.setupFx && cfg.setupFx(); S.applied[n] = true; } S.phase = 3; };
+    view.nextLabel = ko ? '준비 완료 · 게임 시작' : 'Setup done · Begin play';
+    return head + blocksHtml(filt(n, setup, sealed)); }
+  const opts = [...cfg.res.map(r => ({id:r.id, label: r.id === 'none' ? (ko?'아무 결말에도 도달하지 못했다':'No resolution was reached') : tr(group(n, r.slot)[0]).replace(/<[^>]+>/g,'').replace(/[:：]\s*$/,'')})),
+                ...(cfg.noRes ? [{id:'none', label: (ko?'아무 결말에도 도달하지 못했다 → ':'No resolution was reached → ') + tr(group(n, cfg.res.find(r => r.id === cfg.noRes).slot)[0]).replace(/<[^>]+>/g,'').replace(/[:：(（].*$/,'').trim()}] : []),
+                ...(cfg.extraNone || [])];
+  const resolve = id => cfg.res.find(r => r.id === id) || cfg.res.find(r => r.id === (id === 'none' ? cfg.noRes : (cfg.extraNone || []).find(e => e.id === id)?.to));
+  if (S.phase === 3){
+    view.canNext = !!S.pick; view.next = () => { S.phase = 4; S.ans = {}; }; view.nextLabel = ko ? '결말 읽기' : 'Read resolution';
+    return head + `<h2>${ko?'시나리오 진행 중':'Scenario in progress'}</h2><div class="card warn"><b>${ko?'시나리오가 끝날 때까지 읽지 마시오':'Do not read until the end of the scenario'}</b><br><span class="mute">${ko?'게임이 끝나면 도달한 결말을 고르세요.':'When the game ends, choose the resolution you reached.'}</span></div>
+    <div class="opts">${opts.map(o => `<button class="opt" data-pick="${o.id}" aria-pressed="${S.pick===o.id}">${esc(typeof o.label === 'string' ? o.label : tr(o.label))}</button>`).join('')}</div>`;
+  }
+  const r = resolve(S.pick), pre = cfg.pre;
+  view.nextLabel = ko ? '기록하고 계속' : 'Record and continue';
+  view.next = () => { const a = Object.assign({}, S.ans); if (pre) pre.apply(a); r.apply(a); if (r.xp != null) giveXp((S.vp|0) + r.xp); S.done.push(n); S.node = r.next; S.phase = 0; S.pick = null; S.vp = 0; S.ans = {}; };
+  const isNone = !cfg.res.some(x => x.id === S.pick);
+  const preAsks = pre ? pre.asks() : [], showPre = pre && (isNone && n === 'vii' || pre.show(S.ans));
+  return head + (pre ? asksHtml(preAsks.slice(0, n === 'iii' ? S.inv.length : 1)) : '') + (showPre ? blocksHtml(group(n, pre.slot)) + asksHtml(preAsks.slice(n === 'iii' ? S.inv.length : 1)) : '') + blocksHtml(group(n, r.slot)) + asksHtml(r.asks ? r.asks() : [], r.num)
+    + (r.xp != null ? `<div class="card"><div class="field"><label for="f-vp">${ko?'승점 합계':'Victory total'}</label><input type="number" id="f-vp" min="0" max="30" inputmode="numeric" value="${S.vp}"></div><span class="mute">${ko?'승점 더미에 있는 카드의 승점 합계를 입력하세요. 추가 경험치는 자동으로 더해집니다.':'Enter the total Victory in the victory display. Bonus experience is added automatically.'}</span></div>` : '');
+}
+function int2Screen(){
+  const ko = S.lang === 'ko', B = DATA.int2, alive = SURVIVORS.filter(([k]) => !S.sac.includes(k));
+  view.nextLabel = ko ? '기록하고 계속' : 'Record and continue';
+  view.next = () => { for (const [k, slot] of alive){ const l = lines(group('int2', slot))[0]; addRec(k + '_survived', l.ko, l.en); addPartner(k); } S.done.push('int2'); S.node = 'v'; S.phase = 0; };
+  return `<p class="crumb">${esc(tr(NAMES.int2))}</p><h2>${esc(tr(NAMES.int2))}</h2>` + blocksHtml(B.slice(1, B.findIndex(b => b.t === 'h3')))
+    + (alive.length ? alive.map(([k, slot]) => blocksHtml(group('int2', slot))).join('') : `<div class="card">${ko?'살아남은 인물이 없습니다.':'No one survived.'}</div>`);
+}
+function epiScreen(){
+  const ko = S.lang === 'ko', k = S.log.includes('warned') ? 2 : 1;
+  view.next = () => { S.node = 'fin'; }; view.nextLabel = ko ? '마치기' : 'Finish';
+  return `<p class="crumb">${esc(tr(NAMES.epi))}</p><h2>${esc(tr(NAMES.epi))}</h2>` + blocksHtml(DATA.epi.filter(b => b.t === 'p' || b.t === 'li')) + blocksHtml(group('epi', 'Epilogue ' + k));
+}
+function finScreen(){
+  const ko = S.lang === 'ko'; view.next = null;
+  return `<p class="crumb">${ko?'캠페인 종료':'Campaign over'}</p><h2>${S.result === 'won' ? (ko?'조사자들은 캠페인에서 승리했습니다':'The investigators win the campaign') : (ko?'조사자들은 캠페인에서 패배했습니다':'The investigators lose the campaign')}</h2>
+  <div class="card">${ko?'전체 기록은 <b>기록지</b> 탭에서 볼 수 있습니다. 새 캠페인은 <b>설정</b> 탭에서 시작하세요.':'See the <b>Log</b> tab for the full record. Start a new campaign from <b>Settings</b>.'}</div>`;
+}
+
+function logTab(){
+  const ko = S.lang === 'ko';
+  return `<h2>${ko?'캠페인 기록지':'Campaign Log'}</h2>
+  <div class="card"><b>${ko?'조사자':'Investigators'}</b><table><tr><th>${ko?'이름':'Name'}</th><th class="n">XP</th><th class="n">${ko?'육체':'Phys.'}</th><th class="n">${ko?'정신':'Ment.'}</th></tr>
+  ${S.inv.map((v,i)=>`<tr><td>${esc(v.name||'—')}</td>${['xp','physical','mental'].map(k=>`<td class="n"><span class="step"><button data-adj="${i}:${k}:-1" aria-label="-">−</button>${v[k]}<button data-adj="${i}:${k}:1" aria-label="+">+</button></span></td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="card"><b>${ko?'캠페인 메모':'Campaign Notes'}</b>${S.log.length ? `<ul class="steps">${S.log.map(k=>`<li><span class="rec">${esc(tr(S.logText[k] || RECORDS[k]))}</span></li>`).join('')}</ul>` : `<p class="mute">${ko?'아직 기록이 없습니다.':'Nothing recorded yet.'}</p>`}</div>
+  <div class="card"><b>${ko?'동행':'Partners'}</b><div class="bagrow" style="margin-top:8px">${S.partners.length ? S.partners.map(p=>`<span class="tok">${esc(tr(PARTNERS[p]))}</span>`).join('') : `<span class="mute">${ko?'없음':'None'}</span>`}</div></div>
+  <div class="card"><b>${ko?'요그 소토스에게 바쳐진 제물':'Sacrificed to Yog-Sothoth'}</b><div class="bagrow" style="margin-top:8px">${S.sac.length ? S.sac.map(p=>`<span class="tok">${esc(tr(PARTNERS[p]))}</span>`).join('') : `<span class="mute">${ko?'없음':'None'}</span>`}</div></div>
+  <div class="card"><b>${ko?'완료한 시나리오':'Completed'}</b><div class="bagrow" style="margin-top:8px">${S.done.length ? S.done.map(d=>`<span class="tok">${esc(tr(NAMES[d]))}</span>`).join('') : `<span class="mute">${ko?'없음':'None'}</span>`}</div></div>`;
+}
+let lastDraw = '';
+function bagTab(){
+  const ko = S.lang === 'ko', bag = S.bag.length ? S.bag : [...DIFF[S.diff].bag, ...BASE_SYMBOLS];
+  const order = ['+1','0','-1','-2','-3','-4','-5','-6','-8','skull','cultist','tablet','elderthing','autofail','eldersign'];
+  const counts = {}; bag.forEach(t => counts[t] = (counts[t]||0) + 1);
+  return `<h2>${ko?'혼돈 주머니':'Chaos Bag'}</h2><div class="card"><div class="draw" aria-live="polite">${lastDraw ? (ICON[lastDraw] ? `<i class="icon-${ICON[lastDraw]}" aria-hidden="true"></i><small>${esc(tr(TOKENS[lastDraw]))}</small>` : esc(lastDraw.replace('-','−'))) : '·'}</div><button class="btn" id="draw" style="width:100%">${ko?'토큰 뽑기':'Draw a token'}</button></div>
+  <div class="card"><b>${ko?`내용물 (${bag.length}개)`:`Contents (${bag.length})`}</b><table>${order.filter(t=>counts[t]||TOKENS[t]).map(t=>`<tr><td>${tok(t)}${TOKENS[t] ? ` <span class="mute">${esc(tr(TOKENS[t]))}</span>` : ''}</td><td class="n"><span class="step"><button data-bag="${t}:-1" aria-label="-">−</button>${counts[t]||0}<button data-bag="${t}:1" aria-label="+">+</button></span></td></tr>`).join('')}</table></div>`;
+}
+function moreTab(){
+  const ko = S.lang === 'ko';
+  return `<h2>${ko?'설정':'Settings'}</h2>
+  <div class="card"><b>${ko?'기록 백업':'Backup'}</b><p class="mute">${ko?'브라우저 저장은 지워질 수 있습니다. 아래 코드를 복사해 두었다가 붙여 넣으면 복원됩니다.':'Browser storage can be cleared. Copy this code somewhere safe; paste it back to restore.'}</p>
+  <textarea id="f-code" spellcheck="false">${esc(JSON.stringify(snap()))}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="copy">${ko?'복사':'Copy'}</button><button class="btn sec" id="restore">${ko?'붙여 넣은 코드로 복원':'Restore from code'}</button></div></div>
+  <div class="card"><b>${ko?'새 캠페인':'New campaign'}</b><p class="mute">${ko?'모든 기록을 지우고 처음부터 시작합니다.':'Erase everything and start over.'}</p><button class="btn sec" id="reset" style="color:var(--red);border-color:var(--red)">${ko?'처음부터 다시':'Start over'}</button> <button class="btn sec" id="reset2" hidden>${ko?'정말 지우기':'Really erase'}</button></div>`;
+}
+function render(){
+  const ko = S.lang === 'ko';
+  document.documentElement.lang = S.lang;
+  const camp = CAMPAIGNS[S.camp], hub = ko ? '팬메이드 캠페인 안내서' : 'Fan-made Campaign Guides';
+  $('t-title').textContent = camp ? tr(camp.name) : hub;
+  $('t-sub').textContent = camp ? hub : ''; $('t-sub').hidden = !camp;
+  $('home').hidden = !camp; $('home').textContent = ko ? '캠페인 목록' : 'Campaigns'; document.querySelector('nav').hidden = !camp;
+  if (!camp){ $('lang').textContent = ko ? 'EN' : '한국어'; $('main').innerHTML = pickerScreen(); $('foot').hidden = true; return save(); }
+  $('lang').textContent = ko ? 'EN' : '한국어';
+  document.querySelectorAll('nav button').forEach(b => { b.textContent = tr(UI.tabs[b.dataset.tab]); b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
+  const g = S.tab === 'guide';
+  $('main').innerHTML = g ? screen() : S.tab === 'log' ? logTab() : S.tab === 'bag' ? bagTab() : moreTab();
+  $('foot').hidden = !g;
+  if (g){ $('back').textContent = tr(UI.back); $('back').disabled = !S.hist.length; $('next').textContent = view.nextLabel; $('next').hidden = !view.next; $('next').disabled = !view.canNext; }
+  save(); window.claude?.hot?.snapshot?.(() => S);
+}
+
+/* ───────────── events ───────────── */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.camp){ openCamp(b.dataset.camp); window.scrollTo(0,0); return render(); }
+  if (b.id === 'home'){ save(); const lang = S.lang; S = fresh(); S.lang = lang; window.scrollTo(0,0); return render(); }
+  if (b.id === 'lang'){ S.lang = S.lang === 'ko' ? 'en' : 'ko'; return render(); }
+  if (b.dataset.tab){ S.tab = b.dataset.tab; window.scrollTo(0,0); return render(); }
+  if (b.id === 'next' && view.next){ push(); view.next(); window.scrollTo(0,0); return render(); }
+  if (b.id === 'back') return undo();
+  if (b.dataset.pick){ S.pick = b.dataset.pick; return render(); }
+  if (b.dataset.ans){ S.ans[SCEN[S.node].ask.key] = b.dataset.ans === '1'; return render(); }
+  if (b.dataset.adj){ const [i,k,d] = b.dataset.adj.split(':'); S.inv[i][k] = Math.max(0, S.inv[i][k] + (+d)); return render(); }
+  if (b.dataset.bag){ const [t,d] = b.dataset.bag.split(':'); if(!S.bag.length) S.bag = [...DIFF[S.diff].bag, ...BASE_SYMBOLS]; if (+d > 0) S.bag.push(t); else { const i = S.bag.indexOf(t); if (i >= 0) S.bag.splice(i,1); } return render(); }
+  if (b.id === 'draw'){ const bag = S.bag.length ? S.bag : [...DIFF[S.diff].bag, ...BASE_SYMBOLS]; lastDraw = bag[Math.floor(Math.random()*bag.length)]; return render(); }
+  if (b.id === 'copy'){ const t = $('f-code'); t.select(); (navigator.clipboard?.writeText(t.value) || Promise.reject()).then(() => toast(S.lang==='ko'?'복사했습니다':'Copied'), () => toast(S.lang==='ko'?'코드를 길게 눌러 복사하세요':'Select the code and copy it')); return; }
+  if (b.id === 'restore'){ try{ const o = JSON.parse($('f-code').value); if (!o || o.v !== 1 || !Array.isArray(o.inv)) throw 0; S = Object.assign(fresh(), o, {hist:[], tab:'guide', camp:S.camp}); toast(S.lang==='ko'?'복원했습니다':'Restored'); render(); }catch(_){ toast(S.lang==='ko'?'코드를 읽을 수 없습니다':'Could not read that code'); } return; }
+  if (b.id === 'reset'){ $('reset2').hidden = false; return; }
+  if (b.id === 'reset2'){ const lang = S.lang, camp = S.camp; S = fresh(); S.lang = lang; S.camp = camp; return render(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'f-count'){ const n = +t.value; while (S.inv.length < n) S.inv.push({name:'',xp:0,physical:0,mental:0}); S.inv.length = n; render(); }
+  else if (t.id === 'f-diff'){ S.diff = t.value; render(); }
+  else if (t.dataset.q){ S.ans[t.dataset.q] = t.checked; render(); }
+  else if (t.dataset.num){ S.ans[t.dataset.num] = Math.max(0, Math.min(+t.max || 9, parseInt(t.value,10) || 0)); save(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.inv != null){ S.inv[+t.dataset.inv].name = t.value; save(); }
+  else if (t.id === 'f-vp'){ S.vp = Math.max(0, Math.min(30, parseInt(t.value,10) || 0)); save(); }
+});
+
+/* ───────────── boot ───────────── */
+function start(d){
+  S = fresh();
+  try{ const m = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; if (m.lang) S.lang = m.lang;
+    const id = (d && d.v === 1 && d.camp) || m.camp; if (CAMPAIGNS[id]){ if (d && d.v === 1 && d.camp) S = Object.assign(S, d, {hist: []}), loadCamp(id); else openCamp(id); } }catch(e){}
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
