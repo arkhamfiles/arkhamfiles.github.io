@@ -299,6 +299,86 @@ function push(){ S.hist.push(snap()); if (S.hist.length > 60) S.hist.shift(); }
 function undo(){ const h = S.hist.pop(); if(!h) return; const keep = {hist:S.hist, lang:S.lang, tab:S.tab}; S = Object.assign(h, keep); render(); }
 const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000); };
 
+/* ───────────── 기록 링크: 기록을 주소의 # 뒤에 담습니다(서버로 전송되지 않음) ───────────── */
+const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+// 링크·백업 코드는 외부 입력이므로, 아는 항목만 형식을 확인해 새 객체로 옮깁니다. 못 쓰는 기록이면 null.
+function cleanSave(o, camp){
+  if (!o || typeof o !== 'object' || o.v !== 1 || !Array.isArray(o.inv) || !o.inv.length) return null;
+  const s = fresh(), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v : [];
+  const int = (v, max) => Number.isFinite(v) ? Math.max(0, Math.min(max, Math.trunc(v))) : 0, word = k => /^[a-z]\w{0,39}$/i.test(k) && !(k in {});
+  s.camp = own(CAMPAIGNS, o.camp) ? o.camp : camp; if (!own(CAMPAIGNS, s.camp)) return null;
+  s.node = o.node === 'end' ? 'ii' : o.node; if (!['start','fin'].includes(s.node) && !own(NAMES, s.node)) return null;
+  if (own(DIFF, o.diff)) s.diff = o.diff;
+  s.inv = o.inv.slice(0, 4).map(v => { v = obj(v); return {name: typeof v.name === 'string' ? v.name.slice(0, 60) : '', xp: int(v.xp, 999), physical: int(v.physical, 99), mental: int(v.mental, 99)}; });
+  for (const [k, t] of Object.entries(obj(o.logText))) if (word(k) && t && typeof t.ko === 'string' && typeof t.en === 'string') s.logText[k] = {ko: t.ko.slice(0, 400), en: t.en.slice(0, 400)};
+  s.log = [...new Set(arr(o.log))].filter(k => own(RECORDS, k) || own(s.logText, k));
+  s.partners = [...new Set(arr(o.partners))].filter(k => own(PARTNERS, k)); s.sac = [...new Set(arr(o.sac))].filter(k => own(PARTNERS, k));
+  s.bag = arr(o.bag).filter(t => own(TOKENS, t) || /^(\+1|0|-[1-8])$/.test(t)).slice(0, 200);
+  s.done = arr(o.done).filter(k => own(NAMES, k)).slice(0, 30);
+  for (const k of Object.keys(obj(o.applied))) if (own(NAMES, k)) s.applied[k] = true;
+  for (const [k, v] of Object.entries(obj(o.ans))) if (word(k)) { if (typeof v === 'boolean') s.ans[k] = v; else if (Number.isFinite(v)) s.ans[k] = int(v, 9); }
+  s.vp = int(o.vp, 30); s.brood = int(o.brood, 9); s.phase = int(o.phase, 4); if (['won','lost'].includes(o.result)) s.result = o.result;
+  // 고른 선택지가 지금 화면에 있는 것인지 확인. 결말 화면인데 결말이 없으면 결말을 고르는 화면으로 돌립니다.
+  const n = s.node, g = own(GEN, n) ? GEN[n] : null, sc = own(SCEN, n) ? SCEN[n] : null;
+  const ids = n === 'prologue' ? ['ia','ib'] : s.phase < 3 ? (g && g.introPick || []).map(x => x.id) : sc ? sc.res.map(x => x.id) : g ? [...g.res.map(x => x.id), ...(g.noRes ? ['none'] : []), ...(g.extraNone || []).map(x => x.id)] : [];
+  if (ids.includes(o.pick)) s.pick = o.pick; else if (s.phase === 4) s.phase = 3;
+  return s;
+}
+const pump = async (bytes, stream, max) => { // 압축·해제. max 를 넘으면 중단(압축 폭탄 방지)
+  const rd = new Blob([bytes]).stream().pipeThrough(stream).getReader(), out = []; let n = 0;
+  for (;;){ const {done, value} = await rd.read(); if (done) break; n += value.length; if (n > max){ rd.cancel(); throw 0; } out.push(value); }
+  return new Uint8Array(await new Blob(out).arrayBuffer());
+};
+async function makeLink(){
+  const c = snap(), d = fresh(); for (const k of ['lang','tab']) delete c[k];
+  for (const k in c) if (!['v','inv','node'].includes(k) && JSON.stringify(c[k]) === JSON.stringify(d[k])) delete c[k];
+  let b = new TextEncoder().encode(JSON.stringify({t: Date.now(), s: c})), kind = 'j';
+  if (window.CompressionStream) try{ b = await pump(b, new CompressionStream('deflate-raw'), 1e6); kind = 'z'; }catch(e){}
+  let bin = ''; for (const x of b) bin += String.fromCharCode(x);
+  return location.href.split(/[?#]/)[0] + '#r=1' + kind + btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+const linkCode = str => (/#r=([\w-]*)/.exec(str) || [])[1];
+async function readLink(code){              // → {s, t} 또는 null
+  try{
+    const m = /^1([zj])([\w-]{1,30000})$/.exec(code); if (!m) return null;
+    let b = Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+    if (m[1] === 'z') b = await pump(b, new DecompressionStream('deflate-raw'), 2e5);
+    const o = JSON.parse(new TextDecoder().decode(b)), s = cleanSave(o.s);
+    return s && {s, t: Number.isFinite(o.t) ? o.t : 0};
+  }catch(e){ return null; }
+}
+let incoming = null;                       // 링크로 들어와 확인을 기다리는 기록: {s, t} 또는 {bad:true}
+async function checkHash(){ const code = linkCode(location.hash); if (code == null) return; incoming = await readLink(code) || {bad: true}; window.scrollTo(0,0); render(); }
+function closeIncoming(){ incoming = null; history.replaceState(history.state, '', location.href.split('#')[0]); window.scrollTo(0,0); }
+const PREV = id => KEY + ':' + id + ':prev';  // 불러오기로 바뀌기 직전 기록
+const started = s => !!s && (s.node !== 'start' || (s.inv || []).some(v => v.name));
+const readPrev = id => { try{ const o = JSON.parse(localStorage.getItem(PREV(id)) || 'null'); return o && o.v === 1 ? o : null; }catch(e){ return null; } };
+function applySave(s){                     // 지금 기록을 따로 남긴 뒤에만 바꿉니다
+  const old = readSave(s.camp), ko = S.lang === 'ko';
+  if (started(old)) try{ localStorage.setItem(PREV(s.camp), JSON.stringify(old)); }catch(e){ toast(ko?'지금 기록을 보관하지 못해 불러오지 않았습니다':'Could not keep the current record, so nothing was loaded'); return false; }
+  S = Object.assign(s, {lang: S.lang, tab: 'guide', hist: []}); loadCamp(S.camp); return true;
+}
+function restorePrev(id){                  // 지금 기록과 맞바꿉니다
+  const p = readPrev(id); if (!p) return;
+  try{ localStorage.setItem(PREV(id), JSON.stringify(S)); localStorage.setItem(KEY + ':' + id, JSON.stringify(p)); }catch(e){ return toast(S.lang==='ko'?'되돌리지 못했습니다':'Could not switch back'); }
+  openCamp(id); toast(S.lang==='ko'?'되돌렸습니다':'Switched back');
+}
+const stageName = s => s.node === 'start' ? tr(L('캠페인 준비','Campaign Setup')) : s.node === 'fin' ? tr(L('캠페인 종료','Finished')) : tr(NAMES[s.node] || '');
+function recCard(title, s, t){
+  const ko = S.lang === 'ko', row = (a, b) => `<tr><td class="mute">${a}</td><td>${b}</td></tr>`;
+  return `<div class="card"><b>${title}</b><table>${row(ko?'진행':'Progress', esc(stageName(s)))}${row(ko?'난이도':'Difficulty', esc(tr((DIFF[s.diff] || {}).name)))}
+  ${row(ko?'조사자':'Investigators', s.inv.map(v => esc((v.name || '—') + ' · XP ' + v.xp)).join('<br>'))}${t ? row(ko?'만든 때':'Created', esc(new Date(t).toLocaleString(ko?'ko-KR':'en-US', {dateStyle:'medium', timeStyle:'short'}))) : ''}</table></div>`;
+}
+function incomingScreen(){
+  const ko = S.lang === 'ko', {s, t, bad} = incoming;
+  if (bad) return `<h2>${ko?'기록 링크를 읽을 수 없습니다':'Could not read this link'}</h2><div class="card">${ko?'링크가 중간에 잘렸거나 이 브라우저가 너무 오래된 버전일 수 있습니다. 이 기기의 기록은 그대로입니다.':'The link may have been cut off, or this browser may be too old. The record on this device is unchanged.'}</div><button class="btn" id="in-no">${ko?'닫기':'Close'}</button>`;
+  const old = readSave(s.camp), has = started(old);
+  return `<p class="crumb">${esc(tr(CAMPAIGNS[s.camp].name))}</p><h2>${ko?'링크에 담긴 기록을 불러올까요?':'Load the record in this link?'}</h2>
+  ${/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent) ? `<div class="card warn" style="text-align:left">${ko?'지금은 메신저나 앱 안의 브라우저입니다. 여기서 불러오면 평소 쓰는 브라우저에는 기록이 남지 않습니다. 메뉴에서 <b>다른 브라우저로 열기</b>를 고른 뒤 불러오세요.':'This is an in-app browser. Records loaded here will not appear in your usual browser. Choose <b>Open in browser</b> from the menu first.'}</div>` : ''}
+  ${recCard(ko?'링크의 기록':'Record in the link', s, t)}${has ? recCard(ko?'이 기기의 기록':'Record on this device', old) + `<p>${ko?'불러오면 이 기기의 기록이 링크의 기록으로 바뀝니다. 바뀌기 전 기록은 보관되며 <b>설정</b> 탭에서 되돌릴 수 있습니다.':'Loading replaces the record on this device. The replaced record is kept, and you can switch back from <b>Settings</b>.'}</p>` : ''}
+  <div style="display:flex;gap:8px"><button class="btn sec" id="in-no">${has ? (ko?'이 기기 기록 유지':'Keep this device’s') : (ko?'취소':'Cancel')}</button><button class="btn" id="in-yes">${ko?'링크의 기록 불러오기':'Load from link'}</button></div>`;
+}
+
 /* ───────────── effects ───────────── */
 function applyFx(list, vp){
   let dest = null;
@@ -644,27 +724,35 @@ function bagTab(){
   <div class="card"><b>${ko?`내용물 (${bag.length}개)`:`Contents (${bag.length})`}</b><table>${order.filter(t=>counts[t]||TOKENS[t]).map(t=>`<tr><td>${tok(t)}${TOKENS[t] ? ` <span class="mute">${esc(tr(TOKENS[t]))}</span>` : ''}</td><td class="n"><span class="step"><button data-bag="${t}:-1" aria-label="-">−</button>${counts[t]||0}<button data-bag="${t}:1" aria-label="+">+</button></span></td></tr>`).join('')}</table></div>`;
 }
 function moreTab(){
-  const ko = S.lang === 'ko';
+  const ko = S.lang === 'ko', prev = readPrev(S.camp);
   return `<h2>${ko?'설정':'Settings'}</h2>
+  <div class="card"><b>${ko?'다른 기기에서 이어하기':'Continue on another device'}</b><p class="mute">${ko?'아래 링크를 다른 기기에서 열면 지금까지의 기록을 불러옵니다. 만든 순간의 기록만 담기므로, 더 진행했다면 새로 복사하세요. 링크를 받은 사람은 조사자 이름을 포함한 기록을 볼 수 있습니다.':'Open this link on another device to load your record. It holds the record as of now, so copy a new one after you play on. Anyone with the link can see the record, including investigator names.'}</p>
+  <div class="field"><input type="text" id="f-link" readonly aria-label="${ko?'기록 링크':'Record link'}"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="linkcopy" disabled>${ko?'링크 복사':'Copy link'}</button>${navigator.share ? `<button class="btn sec" id="linkshare" disabled>${ko?'공유':'Share'}</button>` : ''}</div></div>
+  ${prev ? `<div class="card"><b>${ko?'불러오기 전 기록':'Record before loading'}</b><p class="mute">${esc(stageName(prev))} · ${esc((prev.inv || []).map(v => v.name || '—').join(', '))}<br>${ko?'지금 기록과 맞바꿉니다. 다시 누르면 지금 기록으로 돌아옵니다.':'Swaps with the current record. Press again to swap back.'}</p><button class="btn sec" id="prev">${ko?'이 기록으로 되돌리기':'Switch to this record'}</button></div>` : ''}
   <div class="card"><b>${ko?'기록 백업':'Backup'}</b><p class="mute">${ko?'브라우저 저장은 지워질 수 있습니다. 아래 코드를 복사해 두었다가 붙여 넣으면 복원됩니다.':'Browser storage can be cleared. Copy this code somewhere safe; paste it back to restore.'}</p>
   <textarea id="f-code" spellcheck="false">${esc(JSON.stringify(snap()))}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="copy">${ko?'복사':'Copy'}</button><button class="btn sec" id="restore">${ko?'붙여 넣은 코드로 복원':'Restore from code'}</button></div></div>
   <div class="card"><b>${ko?'새 캠페인':'New campaign'}</b><p class="mute">${ko?'모든 기록을 지우고 처음부터 시작합니다.':'Erase everything and start over.'}</p><button class="btn sec" id="reset" style="color:var(--red);border-color:var(--red)">${ko?'처음부터 다시':'Start over'}</button> <button class="btn sec" id="reset2" hidden>${ko?'정말 지우기':'Really erase'}</button></div>`;
 }
-function render(){
+function fillLink(){
+  const f = $('f-link'); if (!f) return;
+  makeLink().then(u => { f.value = u; for (const id of ['linkcopy','linkshare']) if ($(id)) $(id).disabled = false; }, () => {});
+}
+function render(keep){                     // keep: 저장하지 않고 화면만 다시 그립니다
   const ko = S.lang === 'ko';
   document.documentElement.lang = S.lang;
   const camp = CAMPAIGNS[S.camp], hub = ko ? '팬메이드 캠페인 안내서' : 'Fan-made Campaign Guides';
   $('t-title').textContent = camp ? tr(camp.name) : hub;
   $('t-sub').textContent = camp ? hub : ''; $('t-sub').hidden = !camp;
   $('home').hidden = !camp; $('home').textContent = ko ? '캠페인 목록' : 'Campaigns'; document.querySelector('nav').hidden = !camp;
-  if (!camp){ $('lang').textContent = ko ? 'EN' : '한국어'; $('main').innerHTML = pickerScreen(); $('foot').hidden = true; return save(); }
+  if (incoming){ $('lang').textContent = ko ? 'EN' : '한국어'; $('home').hidden = true; document.querySelector('nav').hidden = true; $('foot').hidden = true; $('main').innerHTML = incomingScreen(); return; }
+  if (!camp){ $('lang').textContent = ko ? 'EN' : '한국어'; $('main').innerHTML = pickerScreen(); $('foot').hidden = true; return keep === true || save(); }
   $('lang').textContent = ko ? 'EN' : '한국어';
   document.querySelectorAll('nav button').forEach(b => { b.textContent = tr(UI.tabs[b.dataset.tab]); b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
   const g = S.tab === 'guide';
   $('main').innerHTML = g ? screen() : S.tab === 'log' ? logTab() : S.tab === 'bag' ? bagTab() : moreTab();
-  $('foot').hidden = !g;
+  $('foot').hidden = !g; fillLink();
   if (g){ $('back').textContent = tr(UI.back); $('back').disabled = !S.hist.length; $('next').textContent = view.nextLabel; $('next').hidden = !view.next; $('next').disabled = !view.canNext; }
-  save(); window.claude?.hot?.snapshot?.(() => S);
+  if (keep !== true) save(); window.claude?.hot?.snapshot?.(() => S);
 }
 
 /* ───────────── events ───────────── */
@@ -681,8 +769,13 @@ document.addEventListener('click', e => {
   if (b.dataset.adj){ const [i,k,d] = b.dataset.adj.split(':'); S.inv[i][k] = Math.max(0, S.inv[i][k] + (+d)); return render(); }
   if (b.dataset.bag){ const [t,d] = b.dataset.bag.split(':'); if(!S.bag.length) S.bag = [...DIFF[S.diff].bag, ...BASE_SYMBOLS]; if (+d > 0) S.bag.push(t); else { const i = S.bag.indexOf(t); if (i >= 0) S.bag.splice(i,1); } return render(); }
   if (b.id === 'draw'){ const bag = S.bag.length ? S.bag : [...DIFF[S.diff].bag, ...BASE_SYMBOLS]; lastDraw = bag[Math.floor(Math.random()*bag.length)]; return render(); }
+  if (b.id === 'in-no'){ closeIncoming(); return render(); }
+  if (b.id === 'in-yes'){ if (applySave(incoming.s)){ closeIncoming(); render(); toast(S.lang==='ko'?'불러왔습니다':'Loaded'); } return; }
+  if (b.id === 'prev'){ restorePrev(S.camp); window.scrollTo(0,0); return render(); }
+  if (b.id === 'linkcopy'){ const t = $('f-link'); t.select(); (navigator.clipboard?.writeText(t.value) || Promise.reject()).then(() => toast(S.lang==='ko'?'링크를 복사했습니다':'Link copied'), () => toast(S.lang==='ko'?'링크를 길게 눌러 복사하세요':'Select the link and copy it')); return; }
+  if (b.id === 'linkshare'){ navigator.share({url: $('f-link').value}).catch(() => {}); return; }
   if (b.id === 'copy'){ const t = $('f-code'); t.select(); (navigator.clipboard?.writeText(t.value) || Promise.reject()).then(() => toast(S.lang==='ko'?'복사했습니다':'Copied'), () => toast(S.lang==='ko'?'코드를 길게 눌러 복사하세요':'Select the code and copy it')); return; }
-  if (b.id === 'restore'){ try{ const o = JSON.parse($('f-code').value); if (!o || o.v !== 1 || !Array.isArray(o.inv)) throw 0; S = Object.assign(fresh(), o, {hist:[], tab:'guide', camp:S.camp}); toast(S.lang==='ko'?'복원했습니다':'Restored'); render(); }catch(_){ toast(S.lang==='ko'?'코드를 읽을 수 없습니다':'Could not read that code'); } return; }
+  if (b.id === 'restore'){ try{ const o = cleanSave(JSON.parse($('f-code').value), S.camp); if (!o) throw 0; if (applySave(o)){ toast(S.lang==='ko'?'복원했습니다':'Restored'); render(); } }catch(_){ toast(S.lang==='ko'?'코드를 읽을 수 없습니다':'Could not read that code'); } return; }
   if (b.id === 'reset'){ $('reset2').hidden = false; return; }
   if (b.id === 'reset2'){ const lang = S.lang, camp = S.camp; S = fresh(); S.lang = lang; S.camp = camp; return render(); }
 });
@@ -699,12 +792,20 @@ document.addEventListener('input', e => {
   else if (t.id === 'f-vp'){ S.vp = Math.max(0, Math.min(30, parseInt(t.value,10) || 0)); save(); }
 });
 
+window.addEventListener('hashchange', checkHash);
+// 다른 탭에서 기록이 바뀌면(예: 새 탭에서 링크를 연 경우) 따라갑니다. 옛 기록이 새 기록을 덮어쓰지 않게 합니다.
+window.addEventListener('storage', e => {
+  if (!S || !S.camp || e.key !== KEY + ':' + S.camp || !e.newValue) return;
+  const {camp, lang, tab} = S; S = Object.assign(fresh(), readSave(camp) || {}, {camp, lang, tab}); if (!Array.isArray(S.hist)) S.hist = [];
+  render(true);
+});
+
 /* ───────────── boot ───────────── */
 function start(d){
   S = fresh();
   try{ const m = JSON.parse(localStorage.getItem(KEY) || 'null') || {}; if (m.lang) S.lang = m.lang;
     const id = (d && d.v === 1 && d.camp) || m.camp; if (CAMPAIGNS[id]){ if (d && d.v === 1 && d.camp) S = Object.assign(S, d, {hist: []}), loadCamp(id); else openCamp(id); } }catch(e){}
-  render();
+  render(); checkHash();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
